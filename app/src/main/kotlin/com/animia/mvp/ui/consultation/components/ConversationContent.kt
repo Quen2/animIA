@@ -1,0 +1,135 @@
+package com.animia.mvp.ui.consultation.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.animia.mvp.ui.components.AnimalAvatar
+import com.animia.mvp.ui.components.ArticleCard
+import com.animia.mvp.ui.consultation.ChatMessage
+import com.animia.mvp.ui.consultation.ChatRole
+import com.animia.mvp.ui.consultation.ChatUiState
+import com.animia.mvp.ui.consultation.Status
+import com.animia.mvp.ui.theme.GreenPrimary
+import com.animia.mvp.ui.theme.TextMuted
+
+/** Réponse de l'IA + articles (Figma « Articles »). */
+@Composable
+fun ConversationContent(
+    state: ChatUiState,
+    padding: PaddingValues,
+    onToggleDetails: () -> Unit
+) {
+    val listState = rememberLazyListState()
+    // Remonte en haut à chaque nouvelle question/réponse
+    LaunchedEffect(state.messages.lastOrNull()?.id) {
+        listState.animateScrollToItem(0)
+    }
+
+    val lastUser = state.messages.lastOrNull { it.role == ChatRole.USER }
+    val lastAssistant = state.messages.lastOrNull { it.role == ChatRole.ASSISTANT }
+    val isIdle = state.status == Status.IDLE
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item { AnimalHeader(state.animalImageUrl, state.currentAnimal, state.currentScientificName) }
+
+        lastUser?.let { item { MessageBubble(message = it) } }
+
+        if (!isIdle) {
+            item { StatusIndicator(status = state.status) }
+        } else if (lastAssistant != null) {
+            val isExpanded = lastAssistant.id in state.expandedMessageIds
+            item { AssistantAnswer(lastAssistant, isExpanded, onToggleDetails) }
+            item { AnotherQuestionHint() }
+        }
+
+        if (state.articles.isNotEmpty()) {
+            item {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "${state.articles.size} articles",
+                    fontWeight = FontWeight.Bold,
+                    color = GreenPrimary,
+                    fontSize = 18.sp
+                )
+            }
+            items(state.articles, key = { it.id }) { article ->
+                ArticleCard(article = article, imageUrl = state.animalImageUrl)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnimalHeader(imageUrl: String?, name: String?, scientificName: String?) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        AnimalAvatar(imageUrl = imageUrl, size = 80.dp)
+        Column {
+            name?.let {
+                Text(text = it, color = GreenPrimary, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            }
+            scientificName?.let {
+                Text(text = it, color = TextMuted, fontSize = 13.sp, fontStyle = FontStyle.Italic)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AssistantAnswer(message: ChatMessage, isExpanded: Boolean, onToggleDetails: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val shown = if (isExpanded) message.expandedContent ?: message.content else message.content
+        MessageBubble(message = message.copy(content = shown))
+        OutlinedButton(
+            onClick = onToggleDetails,
+            shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, GreenPrimary),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
+        ) {
+            Text(if (isExpanded) "Voir moins" else "Voir plus de détails", fontSize = 13.sp)
+        }
+    }
+}
+
+@Composable
+private fun AnotherQuestionHint() {
+    Text(
+        text = "Une autre question ?",
+        color = GreenPrimary,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier.padding(vertical = 4.dp)
+    )
+}

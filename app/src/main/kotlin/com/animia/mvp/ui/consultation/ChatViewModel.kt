@@ -1,0 +1,257 @@
+package com.animia.mvp.ui.consultation
+
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.animia.mvp.AnimIAApplication
+import com.animia.mvp.data.ml.PhotoLoader
+import com.animia.mvp.domain.port.AnimalSoundRecognizer
+import com.animia.mvp.domain.usecase.AskAssistantUseCase
+import com.animia.mvp.domain.usecase.FindQuestionSubjectUseCase
+import com.animia.mvp.domain.usecase.IdentifyAnimalFromPhotoUseCase
+import com.animia.mvp.domain.usecase.LoadAnimalKnowledgeUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicLong
+
+/**
+ * État de l'écran de consultation. Ne fait qu'orchestrer : chaque règle métier
+ * est dans un cas d'usage du domaine, injecté par le constructeur.
+ */
+class ChatViewModel(
+    private val identifyAnimalFromPhoto: IdentifyAnimalFromPhotoUseCase,
+    private val loadAnimalKnowledge: LoadAnimalKnowledgeUseCase,
+    private val findQuestionSubject: FindQuestionSubjectUseCase,
+    private val askAssistant: AskAssistantUseCase,
+    private val soundRecognizer: AnimalSoundRecognizer,
+    private val photoLoader: PhotoLoader
+) : ViewModel() {
+
+    private val idGenerator = AtomicLong(0)
+    private var assistantContext: String = ""
+
+    private val _state = MutableStateFlow(ChatUiState())
+    val state: StateFlow<ChatUiState> = _state.asStateFlow()
+
+    // ---------- Question écrite ou dictée ----------
+
+    fun sendUserText(text: String) {
+        if (text.isBlank()) return
+        if (!askAssistant.isAvailable) {
+            _state.update { it.copy(error = "Clé Groq manquante. Voir INSTALLATION.md.") }
+            return
+        }
+        val question = text.trim()
+        appendMessage(ChatRole.USER, question)
+        viewModelScope.launch {
+            if (_state.value.articles.isEmpty()) loadKnowledgeForQuestion(question)
+            runChat()
+        }
+    }
+
+    fun onVoiceTranscript(text: String) = sendUserText(text)
+
+    private suspend fun loadKnowledgeForQuestion(question: String) {
+        _state.update { it.copy(status = Status.SEARCHING) }
+        val subject = findQuestionSubject(question)
+        _state.update {
+            it.copy(
+                currentAnimal = it.currentAnimal ?: subject.displayName,
+                currentScientificName = it.currentScientificName ?: subject.scientificName
+            )
+        }
+        loadKnowledge(scientificName = subject.scientificName, commonName = subject.searchName)
+    }
+
+    // ---------- Photo ----------
+
+    fun onImagePicked(uri: Uri) {
+        viewModelScope.launch {
+            _state.update { it.copy(status = Status.CLASSIFYING, error = null) }
+            val photo = photoLoader.load(uri)
+            if (photo == null) {
+                fail("Impossible de lire l'image.")
+                return@launch
+            }
+            try {
+                val animal = identifyAnimalFromPhoto(photo)
+                if (animal == null) {
+                    fail("Aucun animal détecté sur la photo.")
+                    return@launch
+                }
+                val intro = buildString {
+                    append("J'ai pris en photo : ${animal.displayName}")
+                    animal.scientificName?.let { append(" (*$it*)") }
+                    append(". Peux-tu m'en parler ?")
+                }
+                startConsultation(animal.displayName, animal.scientificName, animal.displayName, intro)
+            } catch (t: Throwable) {
+                fail(t.message ?: "Erreur inattendue.")
+            }
+        }
+    }
+
+    // ---------- Cri d'animal ----------
+
+    /** Enregistre ~4 s au micro. La permission RECORD_AUDIO doit déjà être accordée. */
+    fun recordAnimalSound() {
+        if (_state.value.status == Status.RECORDING) return
+        viewModelScope.launch {
+            try {
+                if (!soundRecognizer.isAvailable) {
+                    fail("Modèle de sons (yamnet.tflite) absent de assets/.")
+                    return@launch
+                }
+                _state.update { it.copy(status = Status.RECORDING, error = null) }
+                val heard = soundRecognizer.listenAndRecognize()
+                if (heard == null) {
+                    fail("Je n'ai pas reconnu de cri d'animal. Réessaie plus près du son.")
+                    return@launch
+                }
+                val intro = "J'ai entendu un cri qui ressemble à : ${heard.displayName}. Peux-tu m'en parler ?"
+                startConsultation(heard.displayName, null, heard.searchName, intro)
+            } catch (t: Throwable) {
+                fail(t.message ?: "Erreur lors de l'écoute.")
+            }
+        }
+    }
+
+    // ---------- Réponse détaillée ----------
+
+    /**
+     * Bascule entre version courte et détaillée de la dernière réponse.
+     * Premier clic : demande la version détaillée. Clics suivants : simple bascule.
+     */
+    fun toggleLastAnswerDetails() {
+        val last = _state.value.messages.lastOrNull { it.role == ChatRole.ASSISTANT } ?: return
+        if (last.expandedContent != null) {
+            _state.update { state ->
+                val expanded = state.expandedMessageIds
+                state.copy(expandedMessageIds = if (last.id in expanded) expanded - last.id else expanded + last.id)
+            }
+            return
+        }
+        viewModelScope.launch {
+            try {
+                _state.update { it.copy(status = Status.THINKING, error = null) }
+                val detailed = askAssistant.answerInDetail(
+                    animal = _state.value.currentAnimal,
+                    context = assistantContext,
+                    history = _state.value.messages.map { it.toTurn() }
+                )
+                _state.update { state ->
+                    if (detailed.isBlank()) return@update state.copy(status = Status.IDLE)
+                    state.copy(
+                        messages = state.messages.map {
+                            if (it.id == last.id) it.copy(expandedContent = detailed) else it
+                        },
+                        expandedMessageIds = state.expandedMessageIds + last.id,
+                        status = Status.IDLE
+                    )
+                }
+            } catch (t: Throwable) {
+                fail(t.message ?: "Erreur de l'assistant.")
+            }
+        }
+    }
+
+    // ---------- État de l'écran ----------
+
+    fun setListening(listening: Boolean) {
+        _state.update {
+            val status = when {
+                listening -> Status.LISTENING
+                it.status == Status.LISTENING -> Status.IDLE
+                else -> it.status
+            }
+            it.copy(status = status)
+        }
+    }
+
+    fun updatePartialVoice(text: String) = _state.update { it.copy(partialVoice = text) }
+
+    fun reportError(message: String) = fail(message)
+
+    fun clearError() = _state.update { it.copy(error = null) }
+
+    fun resetConversation() {
+        assistantContext = ""
+        _state.value = ChatUiState()
+    }
+
+    // ---------- Interne ----------
+
+    /** Étapes communes une fois l'animal reconnu : infos, message d'intro, réponse IA. */
+    private suspend fun startConsultation(
+        displayName: String,
+        scientificName: String?,
+        searchName: String,
+        intro: String
+    ) {
+        _state.update {
+            it.copy(currentAnimal = displayName, currentScientificName = scientificName, status = Status.SEARCHING)
+        }
+        loadKnowledge(scientificName = scientificName, commonName = searchName)
+        appendMessage(ChatRole.USER, intro)
+        runChat()
+    }
+
+    private suspend fun loadKnowledge(scientificName: String?, commonName: String?) {
+        val knowledge = loadAnimalKnowledge(scientificName, commonName)
+        assistantContext = knowledge.contextText
+        _state.update {
+            it.copy(articles = knowledge.articles, animalImageUrl = it.animalImageUrl ?: knowledge.imageUrl)
+        }
+    }
+
+    private fun runChat() {
+        viewModelScope.launch {
+            try {
+                _state.update { it.copy(status = Status.THINKING, error = null) }
+                val answer = askAssistant.answer(
+                    animal = _state.value.currentAnimal,
+                    context = assistantContext,
+                    history = _state.value.messages.map { it.toTurn() }
+                )
+                if (answer.isNotBlank()) appendMessage(ChatRole.ASSISTANT, answer)
+                _state.update { it.copy(status = Status.IDLE) }
+            } catch (t: Throwable) {
+                fail(t.message ?: "Erreur de l'assistant.")
+            }
+        }
+    }
+
+    private fun appendMessage(role: ChatRole, content: String) {
+        val message = ChatMessage(idGenerator.incrementAndGet(), role, content)
+        _state.update { it.copy(messages = it.messages + message) }
+    }
+
+    private fun fail(message: String) {
+        _state.update { it.copy(status = Status.IDLE, error = message) }
+    }
+
+    companion object {
+        /** Factory : construit le ViewModel à partir du conteneur de l'application. */
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as AnimIAApplication
+                with(app.container) {
+                    ChatViewModel(
+                        identifyAnimalFromPhoto = identifyAnimalFromPhoto,
+                        loadAnimalKnowledge = loadAnimalKnowledge,
+                        findQuestionSubject = findQuestionSubject,
+                        askAssistant = askAssistant,
+                        soundRecognizer = soundRecognizer,
+                        photoLoader = photoLoader
+                    )
+                }
+            }
+        }
+    }
+}
