@@ -1,0 +1,35 @@
+package com.animia.mvp.ui.consultation
+
+import com.animia.mvp.domain.model.ConversationTurn
+import com.animia.mvp.domain.model.ScientificArticle
+import com.animia.mvp.domain.model.Speaker
+
+enum class ChatRole { USER, ASSISTANT }
+
+data class ChatMessage(
+    val id: Long,
+    val role: ChatRole,
+    val content: String,
+    val expandedContent: String? = null
+) {
+    fun toTurn() = ConversationTurn(
+        speaker = if (role == ChatRole.USER) Speaker.USER else Speaker.ASSISTANT,
+        content = content
+    )
+}
+
+enum class Status { IDLE, CLASSIFYING, SEARCHING, THINKING, LISTENING, RECORDING }
+
+data class ChatUiState(
+    val messages: List<ChatMessage> = emptyList(),
+    val status: Status = Status.IDLE,
+    val currentAnimal: String? = null,
+    val currentScientificName: String? = null,
+    val animalImageUrl: String? = null,
+    val articles: List<ScientificArticle> = emptyList(),
+    val expandedMessageIds: Set<Long> = emptySet(),
+    val partialVoice: String = "",
+    val error: String? = null
+) {
+    val hasConversation: Boolean get() = messages.isNotEmpty()
+}

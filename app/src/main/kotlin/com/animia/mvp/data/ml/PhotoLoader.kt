@@ -1,0 +1,14 @@
+package com.animia.mvp.data.ml
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Décode une photo (caméra ou galerie) hors du thread principal, EXIF corrigé. */
+class PhotoLoader(private val context: Context) {
+    suspend fun load(uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
+        ImageLoader.load(context, uri)
+    }
+}

@@ -24,23 +24,29 @@ En résumé :
 
 ## Architecture
 
+Architecture hexagonale légère (ports & adaptateurs) + MVVM côté écran.
+Détail, règles et design patterns : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ```
 app/src/main/kotlin/com/animia/mvp/
-├── MainActivity.kt              Entrée — Compose setContent
-├── data/
-│   ├── AnimIARepository.kt      Orchestration Groq + PubMed + prompts système
-│   ├── groq/                    Client Retrofit Groq (Llama 3.3)
-│   └── pubmed/                  Client esearch / esummary / efetch
-├── ml/
-│   └── AnimalClassifier.kt      MediaPipe ImageClassifier (TFLite)
-├── audio/
-│   └── SpeechRecognizerHelper.kt  Reconnaissance vocale native
+├── AnimIAApplication.kt     Porte le conteneur de dépendances
+├── MainActivity.kt          Entrée Compose
+├── di/AppContainer.kt       Seul endroit qui assemble les classes concrètes
+├── domain/                  Cœur métier, sans réseau ni écran
+│   ├── model/               Animal, articles, conversation
+│   ├── port/                Interfaces dont le domaine a besoin
+│   └── usecase/             Identifier, charger les infos, interroger l'IA…
+├── data/                    Adaptateurs (implémentent les ports)
+│   ├── remote/groq/         Chat, vision, extraction du nom (Groq)
+│   ├── remote/pubmed/       Articles scientifiques
+│   ├── remote/wikipedia/    Fiche + photo de l'animal
+│   ├── ml/                  Modèles TFLite locaux, chargement des photos
+│   └── audio/               YAMNet (cris), reconnaissance vocale
 └── ui/
-    ├── theme/                   Couleurs vertes, thème Material 3
-    └── chat/
-        ├── ChatViewModel.kt     StateFlow + pipeline complet
-        ├── ChatScreen.kt        UI Compose
-        └── components/          Mascotte, bulles, cartes d'articles
+    ├── theme/               Couleurs, thème Material 3
+    ├── components/          Composants partagés (mascotte, carte article…)
+    ├── navigation/          Barre du bas
+    └── consultation/        Écran « Shazam des animaux » (ViewModel + composants)
 ```
 
 ## Pipeline d'une question
@@ -59,7 +65,7 @@ app/src/main/kotlin/com/animia/mvp/
                 PubMed esearch + esummary + efetch
                             │
                             ▼
-[Texte/Voix] ──► ChatViewModel ──► Groq Llama 3.3
+[Texte/Voix] ──► AskAssistantUseCase ──► Groq Llama 3.3
                                    (system prompt + abstracts + historique)
                             │
                             ▼
