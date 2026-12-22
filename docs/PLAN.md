@@ -12,10 +12,20 @@ Maquette : Figma « animaux ». Architecture à respecter : [ARCHITECTURE.md](AR
 
 ## Règles d'équipe
 
-**Branches**
-- `main` = toujours compilable. On n'y pousse jamais directement.
-- Une branche par US, partie de `main` à jour : `feature/US-05-chat-texte`, `fix/…`, `refacto/…`.
-- Pull request relue par l'autre avant fusion. Pas de PR de plus d'une US.
+**Branches (Git Flow)**
+- `main` = version stable, testée sur téléphone. On n'y pousse jamais directement : elle ne reçoit
+  que `develop`, quand un lot de fonctionnalités est terminé et testé.
+- `develop` = branche d'intégration. Toutes les branches de travail partent de `develop` à jour et
+  y reviennent par pull request.
+- Une branche par US : `feature/US-05-chat-texte`, `fix/…`, `refacto/…`.
+- Pull request vers `develop`, relue par l'autre avant fusion. Pas de PR de plus d'une US.
+
+```
+git switch develop && git pull
+git switch -c feature/US-05-chat-texte
+# … travail, commits …
+git push -u origin feature/US-05-chat-texte   # puis PR vers develop
+```
 
 **Commits** : `feat(consultation): …`, `fix(kidszone): …`, `refacto: …`, `test: …`, `docs: …`.
 
@@ -27,10 +37,11 @@ l'US, les critères d'acceptation ClickUp sont cochés, la tâche ClickUp passe 
 
 ## Ordre de travail
 
-### Étape 0 : fusionner la refacto (½ j, les deux ensemble)
-1. Ouvrir `refacto/architecture` dans Android Studio, *Build > Rebuild*, lancer sur un téléphone.
+### Étape 0 : vérifier la refacto (½ j, les deux ensemble)
+La refacto est fusionnée dans `main` et `develop`, et elle compile.
+1. Ouvrir `develop` dans Android Studio, *Build > Rebuild*, lancer sur un téléphone.
 2. Tester : question écrite, photo, galerie, voix, cri, « Voir plus de détails », reset.
-3. PR → relecture → fusion. Tout le monde repart de ce `main`.
+3. Corriger ce qui casse dans une branche `fix/…` tirée de `develop`.
 
 ### Étape 1 : les fondations (≈ 1 j, en parallèle)
 Ces deux US bloquent tous les écrans suivants.
