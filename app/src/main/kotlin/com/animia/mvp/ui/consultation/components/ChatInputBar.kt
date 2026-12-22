@@ -36,9 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.animia.mvp.ui.theme.GreenAccent
-import com.animia.mvp.ui.theme.GreenPrimary
-import com.animia.mvp.ui.theme.GreenSurface
+import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Barre de saisie : photo, galerie, cri, texte, voix, envoi. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,7 +60,7 @@ fun ChatInputBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(GreenSurface)
+            .background(AnimIATheme.colors.background)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -106,7 +104,7 @@ fun ChatInputBar(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(GreenPrimary)
+                    .background(AnimIATheme.colors.primary)
             ) {
                 Icon(Icons.Filled.Send, contentDescription = "Envoyer", tint = Color.White)
             }
@@ -128,8 +126,8 @@ private fun RoundIconButton(
         modifier = Modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(if (active) GreenAccent else Color.White)
+            .background(if (active) AnimIATheme.colors.accent else Color.White)
     ) {
-        Icon(icon, contentDescription = description, tint = if (active) Color.White else GreenPrimary)
+        Icon(icon, contentDescription = description, tint = if (active) Color.White else AnimIATheme.colors.primary)
     }
 }

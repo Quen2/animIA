@@ -31,8 +31,7 @@ import com.animia.mvp.ui.consultation.ChatMessage
 import com.animia.mvp.ui.consultation.ChatRole
 import com.animia.mvp.ui.consultation.ChatUiState
 import com.animia.mvp.ui.consultation.Status
-import com.animia.mvp.ui.theme.GreenPrimary
-import com.animia.mvp.ui.theme.TextMuted
+import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Réponse de l'IA + articles (Figma « Articles »). */
 @Composable
@@ -77,7 +76,7 @@ fun ConversationContent(
                 Text(
                     text = "${state.articles.size} articles",
                     fontWeight = FontWeight.Bold,
-                    color = GreenPrimary,
+                    color = AnimIATheme.colors.primary,
                     fontSize = 18.sp
                 )
             }
@@ -98,10 +97,10 @@ private fun AnimalHeader(imageUrl: String?, name: String?, scientificName: Strin
         AnimalAvatar(imageUrl = imageUrl, size = 80.dp)
         Column {
             name?.let {
-                Text(text = it, color = GreenPrimary, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Text(text = it, color = AnimIATheme.colors.primary, fontWeight = FontWeight.Bold, fontSize = 20.sp)
             }
             scientificName?.let {
-                Text(text = it, color = TextMuted, fontSize = 13.sp, fontStyle = FontStyle.Italic)
+                Text(text = it, color = AnimIATheme.colors.textMuted, fontSize = 13.sp, fontStyle = FontStyle.Italic)
             }
         }
     }
@@ -115,8 +114,8 @@ private fun AssistantAnswer(message: ChatMessage, isExpanded: Boolean, onToggleD
         OutlinedButton(
             onClick = onToggleDetails,
             shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(1.dp, GreenPrimary),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
+            border = BorderStroke(1.dp, AnimIATheme.colors.primary),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = AnimIATheme.colors.primary)
         ) {
             Text(if (isExpanded) "Voir moins" else "Voir plus de détails", fontSize = 13.sp)
         }
@@ -127,7 +126,7 @@ private fun AssistantAnswer(message: ChatMessage, isExpanded: Boolean, onToggleD
 private fun AnotherQuestionHint() {
     Text(
         text = "Une autre question ?",
-        color = GreenPrimary,
+        color = AnimIATheme.colors.primary,
         fontSize = 14.sp,
         fontWeight = FontWeight.Medium,
         modifier = Modifier.padding(vertical = 4.dp)
