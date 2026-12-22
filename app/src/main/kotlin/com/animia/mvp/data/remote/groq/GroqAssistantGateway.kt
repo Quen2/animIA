@@ -16,7 +16,7 @@ class GroqAssistantGateway(
         val response = api.chatCompletions(
             authorization = bearer(apiKey),
             request = GroqChatRequest(
-                model = CHAT_MODEL,
+                model = GroqModels.CHAT,
                 messages = turns.map { GroqMessage(it.speaker.toGroqRole(), it.content) }
             )
         )
@@ -31,7 +31,6 @@ class GroqAssistantGateway(
 
     companion object {
         const val BASE_URL = "https://api.groq.com/"
-        const val CHAT_MODEL = "llama-3.3-70b-versatile"
 
         fun bearer(apiKey: String): String = "Bearer $apiKey"
     }

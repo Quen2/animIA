@@ -29,9 +29,13 @@ Le plus gros modèle texte disponible pour la qualité des réponses ; le seul m
 dans deux adaptateurs. Le prochain retrait de modèle = une ligne à changer.
 
 ### 3. `User-Agent` posé par un intercepteur sur le client Wikipédia
-`AnimIA/<versionName> (projet étudiant Android)`, construit depuis `BuildConfig.VERSION_NAME`. Pas
+`AnimIA/<versionName> (Android student project)` (ASCII : un en-tête HTTP refuse les accents), construit depuis `BuildConfig.VERSION_NAME`. Pas
 d'adresse e-mail : ce serait une donnée personnelle. `RetrofitFactory.create` prend un paramètre
 optionnel `userAgent`.
+
+### 3 bis. Même User-Agent pour les images
+Les photos viennent de `upload.wikimedia.org`, qui refuse aussi les clients anonymes (403).
+`AnimIAApplication` fournit à Coil un `ImageLoader` construit avec le client de `RetrofitFactory`.
 
 ### 4. Repli nom latin : exclure les deux premiers mots d'une question plus longue
 Dans `FindQuestionSubjectUseCase`, une correspondance qui commence au tout début de la question
