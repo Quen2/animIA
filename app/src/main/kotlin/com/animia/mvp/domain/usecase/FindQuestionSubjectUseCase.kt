@@ -21,8 +21,17 @@ class FindQuestionSubjectUseCase(private val extractor: AnimalNameExtractor) {
         )
     }
 
-    /** Repère un nom latin « Genre espèce » (ex. « Felis catus »). */
-    private fun findBinomial(text: String): String? = BINOMIAL.find(text)?.value
+    /**
+     * Repère un nom latin « Genre espèce » (ex. « Felis catus »).
+     * Les deux premiers mots d'une question plus longue sont ignorés : « Parle moi du renard »
+     * ressemble à un nom latin mais n'en est pas un.
+     */
+    private fun findBinomial(text: String): String? {
+        val question = text.trim()
+        return BINOMIAL.findAll(question)
+            .firstOrNull { it.range.first > 0 || it.value.length == question.trimEnd('?', '!', '.', ' ').length }
+            ?.value
+    }
 
     private companion object {
         val BINOMIAL = Regex("""\b[A-Z][a-z]{2,}\s+[a-z]{3,}\b""")

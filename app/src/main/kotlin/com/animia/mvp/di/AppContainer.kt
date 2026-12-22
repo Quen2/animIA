@@ -56,7 +56,12 @@ class AppContainer(context: Context) {
     }
 
     private fun wikipediaApi(baseUrl: String): WikipediaApi =
-        RetrofitFactory.create(baseUrl, connectTimeoutSec = 10, readTimeoutSec = 15)
+        RetrofitFactory.create(
+            baseUrl,
+            connectTimeoutSec = 10,
+            readTimeoutSec = 15,
+            userAgent = RetrofitFactory.APP_USER_AGENT
+        )
 
     val photoLoader by lazy { PhotoLoader(appContext) }
 
