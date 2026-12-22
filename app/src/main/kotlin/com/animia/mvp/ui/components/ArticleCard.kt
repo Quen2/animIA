@@ -2,125 +2,100 @@ package com.animia.mvp.ui.components
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.animia.mvp.domain.model.ScientificArticle
-import com.animia.mvp.ui.theme.GreenMist
-import com.animia.mvp.ui.theme.GreenPrimary
-import com.animia.mvp.ui.theme.TextMuted
+import com.animia.mvp.ui.theme.AnimIATheme
 
+/**
+ * Carte article (Figma « article card ») : photo, titre, extrait. Un toucher ouvre la source.
+ * La taille dépliée ajoute auteurs, revue et année.
+ */
 @Composable
 fun ArticleCard(
     article: ScientificArticle,
     imageUrl: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    size: CardSize = CardSize.MEDIUM
 ) {
     val context = LocalContext.current
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(article.url))
-                context.startActivity(intent)
-            },
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+            .clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(article.url))) },
+        shape = RoundedCornerShape(CORNER),
+        colors = CardDefaults.cardColors(containerColor = AnimIATheme.colors.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column {
-            // Image bannière en haut
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(140.dp)
-                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                    .background(GreenMist),
-                contentAlignment = Alignment.Center
-            ) {
-                if (!imageUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = imageUrl,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxWidth().height(140.dp),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Filled.Pets,
-                        contentDescription = null,
-                        tint = GreenPrimary,
-                        modifier = Modifier.fillMaxWidth().padding(40.dp)
-                    )
-                }
-            }
-            Column(modifier = Modifier.padding(14.dp)) {
+        CardPhoto(imageUrl, height = if (size == CardSize.EXPANDED) 180.dp else 120.dp, corner = CORNER)
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = article.title,
+                style = AnimIATheme.typography.title,
+                color = AnimIATheme.colors.text,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            article.abstractText?.takeIf { it.isNotBlank() }?.let { summary ->
                 Text(
-                    text = article.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = androidx.compose.ui.graphics.Color.Black,
-                    maxLines = 2,
+                    text = summary.replace("\n", " "),
+                    style = AnimIATheme.typography.subtitle,
+                    color = AnimIATheme.colors.text,
+                    maxLines = size.summaryLines,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(Modifier.height(6.dp))
-                val meta = buildString {
-                    if (article.authors.isNotBlank()) append(article.authors)
-                    if (article.journal.isNotBlank()) {
-                        if (isNotEmpty()) append(" — ")
-                        append(article.journal)
-                    }
-                    if (article.year.isNotBlank()) {
-                        if (isNotEmpty()) append(" (")
-                        append(article.year)
-                        append(")")
-                    }
-                }
-                if (meta.isNotBlank()) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                article.abstractText?.takeIf { it.isNotBlank() }?.let { abs ->
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = abs.replace("\n", " ").take(200) +
-                            if (abs.length > 200) "…" else "",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis
-                    )
+            }
+            if (size == CardSize.EXPANDED) {
+                source(article)?.let {
+                    Text(text = it, style = AnimIATheme.typography.description, color = AnimIATheme.colors.textMuted)
                 }
             }
+        }
+    }
+}
+
+private val CORNER = 20.dp
+
+private fun source(article: ScientificArticle): String? = listOfNotNull(
+    article.authors.takeIf { it.isNotBlank() },
+    article.journal.takeIf { it.isNotBlank() },
+    article.year.takeIf { it.isNotBlank() }
+).joinToString(" — ").takeIf { it.isNotBlank() }
+
+@Preview(showBackground = true, backgroundColor = 0xFFF4F4F4, heightDp = 900)
+@Composable
+private fun ArticleCardPreview() {
+    val article = ScientificArticle(
+        id = "1",
+        title = "Lorem ipsum dolor sit",
+        authors = "Dupont A, Martin B",
+        journal = "Journal of Zoology",
+        year = "2024",
+        url = "https://pubmed.ncbi.nlm.nih.gov/",
+        abstractText = "Lorem ipsum dolor sit amet consectetur. Tempor purus aliquet nibh rutrum pharetra eu. " +
+            "Arcu tortor vulputate leo posuere suspendisse et. Diam laoreet felis nam tincidunt."
+    )
+    AnimIATheme {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ArticleCard(article, imageUrl = null, size = CardSize.COMPACT)
+            ArticleCard(article, imageUrl = null, size = CardSize.MEDIUM)
+            ArticleCard(article, imageUrl = null, size = CardSize.EXPANDED)
         }
     }
 }

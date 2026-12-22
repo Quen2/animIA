@@ -20,8 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.animia.mvp.ui.theme.GreenMist
-import com.animia.mvp.ui.theme.GreenPrimary
+import com.animia.mvp.ui.theme.AnimIATheme
 
 /**
  * Barre de navigation du bas (Figma « Navbar States »).
@@ -32,7 +31,7 @@ fun AnimIABottomBar(onCenterClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(GreenPrimary)
+            .background(AnimIATheme.colors.primary)
             .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
@@ -42,11 +41,11 @@ fun AnimIABottomBar(onCenterClick: () -> Unit) {
             modifier = Modifier
                 .size(52.dp)
                 .clip(CircleShape)
-                .background(GreenMist),
+                .background(AnimIATheme.colors.pale),
             contentAlignment = Alignment.Center
         ) {
             IconButton(onClick = onCenterClick) {
-                Icon(Icons.Outlined.Public, contentDescription = "Nouveau scan", tint = GreenPrimary)
+                Icon(Icons.Outlined.Public, contentDescription = "Nouveau scan", tint = AnimIATheme.colors.primary)
             }
         }
         Icon(Icons.Outlined.Settings, contentDescription = "Réglages", tint = Color.White)

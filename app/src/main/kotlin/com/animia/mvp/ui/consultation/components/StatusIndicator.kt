@@ -16,7 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.consultation.Status
-import com.animia.mvp.ui.theme.GreenPrimary
+import com.animia.mvp.ui.theme.AnimIATheme
 
 @Composable
 fun StatusIndicator(status: Status, modifier: Modifier = Modifier) {
@@ -38,7 +38,7 @@ fun StatusIndicator(status: Status, modifier: Modifier = Modifier) {
     ) {
         CircularProgressIndicator(
             modifier = Modifier.size(16.dp),
-            color = GreenPrimary,
+            color = AnimIATheme.colors.primary,
             strokeWidth = 2.dp
         )
         Text(text = label, style = MaterialTheme.typography.bodySmall)

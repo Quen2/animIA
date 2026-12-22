@@ -13,7 +13,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.animia.mvp.R
-import com.animia.mvp.ui.theme.GreenMist
+import com.animia.mvp.ui.theme.AnimIATheme
 
 @Composable
 fun Mascot(size: Dp = 160.dp, withBackground: Boolean = true) {
@@ -22,7 +22,7 @@ fun Mascot(size: Dp = 160.dp, withBackground: Boolean = true) {
             modifier = Modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(GreenMist),
+                .background(AnimIATheme.colors.pale),
             contentAlignment = Alignment.Center
         ) {
             Image(

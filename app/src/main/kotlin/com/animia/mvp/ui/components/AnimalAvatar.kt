@@ -13,8 +13,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.animia.mvp.ui.theme.GreenAccent
-import com.animia.mvp.ui.theme.GreenMist
+import com.animia.mvp.ui.theme.AnimIATheme
 
 /**
  * Avatar circulaire pour l'animal en cours :
@@ -27,8 +26,8 @@ fun AnimalAvatar(imageUrl: String?, size: Dp = 72.dp) {
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(GreenMist)
-            .border(2.dp, GreenAccent, CircleShape),
+            .background(AnimIATheme.colors.pale)
+            .border(2.dp, AnimIATheme.colors.accent, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         if (!imageUrl.isNullOrBlank()) {
