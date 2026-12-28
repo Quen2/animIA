@@ -6,7 +6,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -25,7 +24,6 @@ import com.animia.mvp.ui.consultation.components.ChatInputBar
 import com.animia.mvp.ui.consultation.components.ConsultationHome
 import com.animia.mvp.ui.consultation.components.ConsultationTopBar
 import com.animia.mvp.ui.consultation.components.ConversationContent
-import com.animia.mvp.ui.navigation.AnimIABottomBar
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -74,40 +72,37 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = { ConsultationTopBar(onReset = viewModel::resetConversation) },
         bottomBar = {
-            Column {
-                ChatInputBar(
-                    onSend = viewModel::sendUserText,
-                    onCamera = {
-                        if (cameraPermission.status.isGranted) {
-                            val uri = createImageUri(context)
-                            pendingPhotoUri = uri
-                            takePicture.launch(uri)
-                        } else {
-                            cameraPermission.launchPermissionRequest()
-                        }
-                    },
-                    onGallery = {
-                        pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
-                    onVoiceToggle = {
-                        when {
-                            state.status == Status.LISTENING -> speechHelper.stop()
-                            micPermission.status.isGranted -> speechHelper.start()
-                            else -> micPermission.launchPermissionRequest()
-                        }
-                    },
-                    isListening = state.status == Status.LISTENING,
-                    onSoundRecord = {
-                        if (micPermission.status.isGranted) {
-                            viewModel.recordAnimalSound()
-                        } else {
-                            micPermission.launchPermissionRequest()
-                        }
-                    },
-                    isRecording = state.status == Status.RECORDING
-                )
-                AnimIABottomBar(onCenterClick = viewModel::resetConversation)
-            }
+            ChatInputBar(
+                onSend = viewModel::sendUserText,
+                onCamera = {
+                    if (cameraPermission.status.isGranted) {
+                        val uri = createImageUri(context)
+                        pendingPhotoUri = uri
+                        takePicture.launch(uri)
+                    } else {
+                        cameraPermission.launchPermissionRequest()
+                    }
+                },
+                onGallery = {
+                    pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                },
+                onVoiceToggle = {
+                    when {
+                        state.status == Status.LISTENING -> speechHelper.stop()
+                        micPermission.status.isGranted -> speechHelper.start()
+                        else -> micPermission.launchPermissionRequest()
+                    }
+                },
+                isListening = state.status == Status.LISTENING,
+                onSoundRecord = {
+                    if (micPermission.status.isGranted) {
+                        viewModel.recordAnimalSound()
+                    } else {
+                        micPermission.launchPermissionRequest()
+                    }
+                },
+                isRecording = state.status == Status.RECORDING
+            )
         }
     ) { padding ->
         if (state.hasConversation) {
