@@ -1,0 +1,4 @@
+- [ ] 1.1 `AssistantPrompts.FUN_FACT`, `FunFacts.FALLBACK`.
+- [ ] 1.2 `GetFunFactUseCase` + tests (consigne, mot interdit, trop long, vide, erreur).
+- [ ] 1.3 `KidsZoneViewModel` ; bulle branchée (chargement, toucher, à chaque visite).
+- [ ] 1.4 Build + tests ; émulateur : anecdote à l'ouverture, toucher → nouvelle, mode avion → secours.
