@@ -10,7 +10,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.animia.mvp.AnimIAApplication
 import com.animia.mvp.data.ml.PhotoLoader
 import com.animia.mvp.domain.port.AnimalSoundRecognizer
+import com.animia.mvp.domain.model.ConsultationKind
+import com.animia.mvp.domain.model.SavedConsultation
 import com.animia.mvp.domain.model.ScientificArticle
+import com.animia.mvp.domain.model.Speaker
+import com.animia.mvp.domain.port.ConsultationHistory
 import com.animia.mvp.domain.usecase.AskAssistantUseCase
 import com.animia.mvp.domain.usecase.SummarizeArticleUseCase
 import com.animia.mvp.domain.usecase.FindQuestionSubjectUseCase
@@ -33,6 +37,7 @@ class ChatViewModel(
     private val findQuestionSubject: FindQuestionSubjectUseCase,
     private val askAssistant: AskAssistantUseCase,
     private val summarizeArticle: SummarizeArticleUseCase,
+    private val consultationHistory: ConsultationHistory,
     private val soundRecognizer: AnimalSoundRecognizer,
     private val photoLoader: PhotoLoader
 ) : ViewModel() {
@@ -43,6 +48,9 @@ class ChatViewModel(
     private var retryAction: (() -> Unit)? = null
     /** Résumés d'articles déjà rédigés pendant cette consultation (id → résumé). */
     private val articleSummaries = mutableMapOf<String, String>()
+    /** Consultation en cours dans l'historique (US-13) : même id → même entrée, mise à jour. */
+    private var consultationId: Long? = null
+    private var consultationKind = ConsultationKind.SEARCH
 
     private val _state = MutableStateFlow(ChatUiState())
     val state: StateFlow<ChatUiState> = _state.asStateFlow()
@@ -56,6 +64,7 @@ class ChatViewModel(
             return
         }
         val question = text.trim()
+        if (!_state.value.hasConversation) consultationKind = ConsultationKind.SEARCH
         appendMessage(ChatRole.USER, question)
         viewModelScope.launch {
             if (_state.value.articles.isEmpty()) loadKnowledgeForQuestion(question)
@@ -83,6 +92,7 @@ class ChatViewModel(
     // ---------- Photo ----------
 
     fun onImagePicked(uri: Uri) {
+        if (!_state.value.hasConversation) consultationKind = ConsultationKind.PHOTO
         val photoMessageId = appendMessage(ChatRole.USER, "", imageUri = uri.toString())
         identifyPhoto(uri, photoMessageId)
     }
@@ -132,6 +142,7 @@ class ChatViewModel(
                     _state.update { it.copy(status = Status.IDLE) }
                     return@launch
                 }
+                if (!_state.value.hasConversation) consultationKind = ConsultationKind.PHOTO
                 val intro = "J'ai entendu un cri qui ressemble à : ${heard.displayName}. Peux-tu m'en parler ?"
                 startConsultation(heard.displayName, null, heard.searchName, intro)
             } catch (e: LinkageError) {
@@ -240,7 +251,50 @@ class ChatViewModel(
             state.copy(openedArticle = change(opened))
         }
 
+    // ---------- Historique ----------
+
+    /** Rouvre une consultation enregistrée, sans appel réseau (spec US-14). */
+    fun restore(saved: SavedConsultation) {
+        articleSummaries.clear()
+        consultationId = saved.id
+        consultationKind = saved.kind
+        assistantContext = saved.articles.mapIndexed { i, a ->
+            "[${i + 1}] ${a.title}\n${a.abstractText.orEmpty()}"
+        }.joinToString("\n\n")
+        val messages = saved.turns.map { turn ->
+            val role = if (turn.speaker == Speaker.USER) ChatRole.USER else ChatRole.ASSISTANT
+            ChatMessage(idGenerator.incrementAndGet(), role, turn.content, sentAt = saved.savedAt)
+        }
+        _state.value = ChatUiState(
+            messages = messages,
+            currentAnimal = saved.animal,
+            currentScientificName = saved.scientificName,
+            animalImageUrl = saved.imageUrl,
+            articles = saved.articles
+        )
+    }
+
+    private fun saveToHistory() {
+        val state = _state.value
+        val id = consultationId ?: System.currentTimeMillis().also { consultationId = it }
+        val saved = SavedConsultation(
+            id = id,
+            kind = consultationKind,
+            savedAt = System.currentTimeMillis(),
+            animal = state.currentAnimal,
+            scientificName = state.currentScientificName,
+            imageUrl = state.animalImageUrl,
+            turns = history(),
+            articles = state.articles
+        )
+        viewModelScope.launch {
+            // L'historique est un confort : un échec d'écriture ne doit pas gêner la consultation.
+            runCatching { consultationHistory.save(saved) }
+        }
+    }
+
     fun resetConversation() {
+        consultationId = null
         articleSummaries.clear()
         assistantContext = ""
         _state.value = ChatUiState()
@@ -290,6 +344,7 @@ class ChatViewModel(
                 )
                 if (answer.isNotBlank()) appendMessage(ChatRole.ASSISTANT, answer)
                 _state.update { it.copy(status = Status.IDLE) }
+                if (answer.isNotBlank()) saveToHistory()
             } catch (t: Throwable) {
                 fail(t, "L'IA n'a pas pu répondre.") { runChat() }
             }
@@ -340,6 +395,7 @@ class ChatViewModel(
                         findQuestionSubject = findQuestionSubject,
                         askAssistant = askAssistant,
                         summarizeArticle = summarizeArticle,
+                        consultationHistory = consultationHistory,
                         soundRecognizer = soundRecognizer,
                         photoLoader = photoLoader
                     )

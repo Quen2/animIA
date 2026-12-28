@@ -6,6 +6,8 @@ import com.animia.mvp.domain.model.ConversationTurn
 import com.animia.mvp.domain.model.EncyclopediaEntry
 import com.animia.mvp.domain.model.HeardAnimal
 import com.animia.mvp.domain.model.RecognizedAnimal
+import com.animia.mvp.domain.model.SavedConsultation
+import kotlinx.coroutines.flow.Flow
 
 /*
  * Ports (architecture hexagonale) : ce dont le domaine a besoin, sans dire comment.
@@ -47,4 +49,14 @@ interface AssistantGateway {
 /** Trouve l'animal dont parle une question écrite. */
 interface AnimalNameExtractor {
     suspend fun extract(question: String): AnimalNames
+}
+
+/** Historique des consultations, conservé sur le téléphone (spec US-13 à US-15). */
+interface ConsultationHistory {
+    /** Toutes les consultations, plus récentes d'abord. */
+    fun observe(): Flow<List<SavedConsultation>>
+    /** Ajoute ou remplace (même id) une consultation. */
+    suspend fun save(consultation: SavedConsultation)
+    suspend fun delete(id: Long)
+    suspend fun clear()
 }
