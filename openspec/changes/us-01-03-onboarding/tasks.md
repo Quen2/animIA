@@ -1,0 +1,5 @@
+- [ ] 1.1 Port `OnboardingStore` + `SharedPrefsOnboardingStore` + branchement dans `AppContainer`.
+- [ ] 1.2 `OnboardingFlow` + tests.
+- [ ] 1.3 `OnboardingScreen` (forêt, titre, chenille, bulles empilées, points, Suivant, Passer, Débuter).
+- [ ] 1.4 `AnimIAApp` : tutoriel au premier lancement, sans barre ; « Revoir le tutoriel » dans les Réglages.
+- [ ] 1.5 Build + tests ; émulateur : premier lancement, Suivant ×2, Débuter, relance → accueil ; Réglages → Revoir.
