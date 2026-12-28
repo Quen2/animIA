@@ -60,3 +60,9 @@ interface ConsultationHistory {
     suspend fun delete(id: Long)
     suspend fun clear()
 }
+
+/** Mémorise que le tutoriel d'introduction a été vu (spec US-03). */
+interface OnboardingStore {
+    val isDone: Boolean
+    fun markDone()
+}
