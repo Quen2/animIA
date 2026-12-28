@@ -1,0 +1,5 @@
+- [ ] 1.1 `ErrorMessages.kt` + tests (401, 403, 429, 500, IOException, cause enveloppée, autre).
+- [ ] 1.2 `canRetry` + `retryAction` / `retry()` dans le ViewModel ; messages traduits dans tous les `catch`.
+- [ ] 1.3 Snackbar avec « Réessayer » dans `ChatScreen`.
+- [ ] 1.4 Message « aucun article » dans le fil.
+- [ ] 1.5 Build + tests ; émulateur : mode avion → message + Réessayer → réponse.
