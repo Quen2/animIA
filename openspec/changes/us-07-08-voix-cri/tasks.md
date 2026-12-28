@@ -1,0 +1,4 @@
+- [ ] 1.1 ViewModel : `voiceDraft` au lieu d'envoyer ; messages assistant pour l'échec du cri.
+- [ ] 1.2 `ChatInputBar` : texte partiel en direct, texte final copié dans le champ.
+- [ ] 1.3 `ChatScreen` : permissions avec action en attente et message de refus.
+- [ ] 1.4 Build + tests ; émulateur : refus du micro → message ; cri → message dans le fil.
