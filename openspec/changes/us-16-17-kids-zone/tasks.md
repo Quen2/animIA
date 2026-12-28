@@ -1,0 +1,4 @@
+- [ ] 1.1 `KidsZoneScreen` : titre, aperçu, JOUER, bulle FUN FACT.
+- [ ] 1.2 Route Kids Zone + message provisoire de JOUER.
+- [ ] 1.3 Barre d'état claire dans la Kids Zone.
+- [ ] 1.4 Build + tests ; émulateur : globe → écran Kids, JOUER → message, icônes claires.
