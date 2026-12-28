@@ -1,6 +1,5 @@
 package com.animia.mvp.domain.port
 
-import android.graphics.Bitmap
 import com.animia.mvp.domain.model.AnimalNames
 import com.animia.mvp.domain.model.ArticleSearchResult
 import com.animia.mvp.domain.model.ConversationTurn
@@ -13,13 +12,13 @@ import com.animia.mvp.domain.model.RecognizedAnimal
  * Les adaptateurs du package `data` les implémentent (Groq, PubMed, Wikipédia, TFLite…).
  * Chaque interface est petite et ciblée (ISP).
  *
- * Compromis assumé : Bitmap est un type Android. Le sortir du domaine demanderait un
- * type image maison et une conversion de plus, sans gain réel pour ce projet.
+ * Le domaine n'importe rien d'Android : le port photo est générique sur le type d'image (P),
+ * les adaptateurs le fixent à Bitmap. C'est ce qui permet de tester les règles sans téléphone.
  */
 
-/** Reconnaît un animal sur une photo. Renvoie null si rien n'est reconnu. */
-interface AnimalImageRecognizer {
-    suspend fun recognize(photo: Bitmap): RecognizedAnimal?
+/** Reconnaît un animal sur une photo de type [P]. Renvoie null si rien n'est reconnu. */
+interface AnimalImageRecognizer<in P> {
+    suspend fun recognize(photo: P): RecognizedAnimal?
 }
 
 /** Écoute le micro et reconnaît un animal à son cri. */

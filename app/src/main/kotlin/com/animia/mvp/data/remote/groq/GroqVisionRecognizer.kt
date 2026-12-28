@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
 class GroqVisionRecognizer(
     private val api: GroqApi,
     private val apiKey: String
-) : AnimalImageRecognizer {
+) : AnimalImageRecognizer<Bitmap> {
 
     override suspend fun recognize(photo: Bitmap): RecognizedAnimal? {
         if (apiKey.isBlank()) return null
