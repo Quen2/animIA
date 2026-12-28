@@ -22,6 +22,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.animia.mvp.ui.consultation.ChatScreen
 import com.animia.mvp.ui.navigation.placeholder.ComingSoonScreen
+import com.animia.mvp.ui.settings.SettingsScreen
 import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Racine de l'app : les écrans des onglets en plein écran, la barre flottante posée par-dessus. */
@@ -43,7 +44,7 @@ fun AnimIAApp(navController: NavHostController = rememberNavController()) {
                 NavHost(navController = navController, startDestination = HomeRoute) {
                     composable<HomeRoute> { ChatScreen() }
                     composable<KidsZoneRoute> { ComingSoonScreen("la Kids Zone") }
-                    composable<SettingsRoute> { ComingSoonScreen("les réglages") }
+                    composable<SettingsRoute> { SettingsScreen() }
                 }
             }
             if (!keyboardOpen) {
