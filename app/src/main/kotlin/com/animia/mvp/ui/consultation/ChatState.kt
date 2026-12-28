@@ -39,7 +39,18 @@ data class ChatUiState(
     val voiceDraft: String? = null,
     val error: String? = null,
     /** Vrai si le message d'erreur peut proposer « Réessayer ». */
-    val canRetry: Boolean = false
+    val canRetry: Boolean = false,
+    /** Article ouvert dans l'écran de détail (US-12), null si le fil est affiché. */
+    val openedArticle: ArticleDetailState? = null
 ) {
     val hasConversation: Boolean get() = messages.isNotEmpty()
+}
+
+/** Écran de détail d'un article : résumé en français rédigé par l'IA (spec US-12). */
+data class ArticleDetailState(
+    val article: ScientificArticle,
+    val summary: String? = null,
+    val isSummarizing: Boolean = false
+) {
+    val hasAbstract: Boolean get() = !article.abstractText.isNullOrBlank()
 }

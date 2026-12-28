@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.animia.mvp.ui.consultation.article.ArticleDetailScreen
 import com.animia.mvp.ui.consultation.components.AskActions
 import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -125,6 +127,8 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
     val showHome = !state.hasConversation && !writing
     BackHandler(enabled = writing && !state.hasConversation) { writing = false }
 
+    // L'écran d'article se pose par-dessus : le fil reste composé et garde sa position (spec US-12).
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = AnimIATheme.colors.surface,
         contentWindowInsets = WindowInsets(0),
@@ -171,13 +175,28 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
                 state = state,
                 padding = padding,
                 onToggleDetails = viewModel::toggleLastAnswerDetails,
-                onAnotherQuestion = { focusSignal++ }
+                onAnotherQuestion = { focusSignal++ },
+                onOpenArticle = viewModel::openArticle
             )
             else -> Box(Modifier.fillMaxSize().padding(padding))
         }
     }
+    state.openedArticle?.let { detail ->
+        ArticleDetailScreen(
+            detail = detail,
+            animalImageUrl = state.animalImageUrl,
+            onBack = viewModel::closeArticle,
+            onLinkUnavailable = { viewModel.reportError(LINK_UNAVAILABLE) }
+        )
+        SnackbarHost(
+            snackbarHostState,
+            Modifier.align(Alignment.BottomCenter).padding(bottom = LocalNavBarClearance.current)
+        ) { data -> Snackbar(data, actionColor = AnimIATheme.colors.pale) }
+    }
+    }
 }
 
+private const val LINK_UNAVAILABLE = "Le lien de cet article n'est pas disponible."
 private const val CAMERA_DENIED =
     "Sans accès à l'appareil photo, je ne peux pas voir l'animal. Tu peux l'autoriser dans les réglages du téléphone."
 private const val MIC_DENIED =
