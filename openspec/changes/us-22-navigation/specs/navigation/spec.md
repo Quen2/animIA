@@ -57,6 +57,10 @@ Changer de destination MUST NOT effacer la consultation en cours.
 - **WHEN** une réponse de l'IA est affichée, que l'utilisateur va dans Réglages puis revient à l'Accueil
 - **THEN** la question, la réponse et les articles sont toujours affichés
 
+#### Scenario: Question en cours de saisie
+- **WHEN** l'utilisateur a commencé à taper une question, va dans la Kids Zone puis revient à l'Accueil
+- **THEN** le texte tapé est toujours dans le champ de saisie
+
 ### Requirement: Écrans d'attente
 Tant que leurs US ne sont pas livrées, Kids Zone (US-16) et Réglages (US-23) SHALL afficher un
 écran d'attente avec la mascotte et un court texte, sans bouton mort.
