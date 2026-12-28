@@ -1,0 +1,5 @@
+- [ ] 1.1 `PickAnimalsWithPhotosUseCase` + tests ; `QuizViewModel` l'utilise.
+- [ ] 1.2 `MemoryGame` + tests (12 cartes, bonne paire, mauvaise paire bloquante, essais, fin).
+- [ ] 1.3 `MemoryViewModel` + `MemoryScreen` (grille, dos de carte, fin, TalkBack).
+- [ ] 1.4 Menu des jeux ; JOUER → menu ; Retour remonte d'un niveau.
+- [ ] 1.5 Build + tests ; émulateur : menu, partie complète, mauvaise paire, rejouer, retour.
