@@ -10,13 +10,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.consultation.components.AskActions
 import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,10 +74,16 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
     }
 
     LaunchedEffect(state.error) {
-        state.error?.let {
-            snackbarHostState.showSnackbar(it)
-            viewModel.clearError()
-        }
+        val message = state.error ?: return@LaunchedEffect
+        val canRetry = state.canRetry
+        val result = snackbarHostState.showSnackbar(
+            message = message,
+            actionLabel = if (canRetry) "Réessayer" else null,
+            duration = if (canRetry) SnackbarDuration.Long else SnackbarDuration.Short
+        )
+        // Effacer après l'affichage : effacer avant annulerait ce LaunchedEffect (sa clé change).
+        viewModel.clearError()
+        if (result == SnackbarResult.ActionPerformed) viewModel.retry()
     }
 
     val startCamera = {
@@ -108,7 +118,11 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
         containerColor = AnimIATheme.colors.surface,
         contentWindowInsets = WindowInsets(0),
         snackbarHost = {
-            SnackbarHost(snackbarHostState, Modifier.padding(bottom = LocalNavBarClearance.current))
+            // Sur l'accueil (sans barre de saisie), on s'écarte nous-mêmes de la barre de navigation.
+            SnackbarHost(
+                snackbarHostState,
+                Modifier.padding(bottom = if (showHome) LocalNavBarClearance.current else 0.dp)
+            ) { data -> Snackbar(data, actionColor = AnimIATheme.colors.pale) }
         },
         topBar = { if (!showHome) ConsultationTopBar(onReset = { viewModel.resetConversation(); writing = false }) },
         bottomBar = {
