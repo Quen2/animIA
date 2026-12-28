@@ -1,0 +1,6 @@
+- [ ] 1.1 Domaine : `SavedConsultation`, `ConsultationKind`, port `ConsultationHistory`.
+- [ ] 1.2 `JsonFileConsultationHistory` + tests (enregistrer, mettre à jour, ordre, supprimer, tout effacer, fichier illisible, relecture).
+- [ ] 1.3 `ChatViewModel` : enregistrement après réponse, `restore`.
+- [ ] 1.4 `HistoryViewModel` + `HistoryScreen` (sections, cartes, supprimer, tout effacer, vide).
+- [ ] 1.5 Bouton « Historique » sur l'accueil ; branchement dans `ChatScreen`.
+- [ ] 1.6 Build + tests ; émulateur : question → historique → rouvrir → supprimer → redémarrage.
