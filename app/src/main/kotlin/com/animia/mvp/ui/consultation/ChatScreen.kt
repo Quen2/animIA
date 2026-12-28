@@ -105,7 +105,7 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
     BackHandler(enabled = writing && !state.hasConversation) { writing = false }
 
     Scaffold(
-        containerColor = AnimIATheme.colors.background,
+        containerColor = AnimIATheme.colors.surface,
         contentWindowInsets = WindowInsets(0),
         snackbarHost = {
             SnackbarHost(snackbarHostState, Modifier.padding(bottom = LocalNavBarClearance.current))

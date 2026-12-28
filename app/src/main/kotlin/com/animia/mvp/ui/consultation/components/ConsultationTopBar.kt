@@ -21,7 +21,7 @@ fun ConsultationTopBar(onReset: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(AnimIATheme.colors.background)
+            .background(AnimIATheme.colors.surface)
             .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
