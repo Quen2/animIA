@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.consultation
 
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -25,7 +26,7 @@ import java.util.concurrent.atomic.AtomicLong
  * est dans un cas d'usage du domaine, injecté par le constructeur.
  */
 class ChatViewModel(
-    private val identifyAnimalFromPhoto: IdentifyAnimalFromPhotoUseCase,
+    private val identifyAnimalFromPhoto: IdentifyAnimalFromPhotoUseCase<Bitmap>,
     private val loadAnimalKnowledge: LoadAnimalKnowledgeUseCase,
     private val findQuestionSubject: FindQuestionSubjectUseCase,
     private val askAssistant: AskAssistantUseCase,

@@ -1,6 +1,5 @@
 package com.animia.mvp.domain.usecase
 
-import android.graphics.Bitmap
 import com.animia.mvp.domain.model.RecognizedAnimal
 import com.animia.mvp.domain.port.AnimalImageRecognizer
 
@@ -10,21 +9,22 @@ import com.animia.mvp.domain.port.AnimalImageRecognizer
  * 2. sinon [fallback] (modèles locaux, marche hors ligne) ;
  * 3. sinon la réponse peu sûre de [primary], faute de mieux.
  */
-class IdentifyAnimalFromPhotoUseCase(
-    private val primary: AnimalImageRecognizer,
-    private val fallback: AnimalImageRecognizer,
+class IdentifyAnimalFromPhotoUseCase<P>(
+    private val primary: AnimalImageRecognizer<P>,
+    private val fallback: AnimalImageRecognizer<P>,
     private val minConfidence: Int = DEFAULT_MIN_CONFIDENCE
 ) {
 
-    suspend operator fun invoke(photo: Bitmap): RecognizedAnimal? {
-        val online = runCatching { primary.recognize(photo) }.getOrNull()
+    suspend operator fun invoke(photo: P): RecognizedAnimal? {
+        val online = primary.tryRecognize(photo)
         if (online != null && online.confidence >= minConfidence) return online
 
-        val local = runCatching { fallback.recognize(photo) }.getOrNull()
-        if (local != null) return local
-
-        return online?.takeIf { it.isIdentified }
+        return fallback.tryRecognize(photo) ?: online
     }
+
+    /** Une erreur ou une réponse sans nom d'animal comptent comme « rien reconnu ». */
+    private suspend fun AnimalImageRecognizer<P>.tryRecognize(photo: P): RecognizedAnimal? =
+        runCatching { recognize(photo) }.getOrNull()?.takeIf { it.isIdentified }
 
     companion object {
         /** Confiance minimale (0-100) pour accepter la vision IA sans repli local. */

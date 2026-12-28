@@ -9,7 +9,7 @@ import com.animia.mvp.domain.port.AnimalImageRecognizer
  * Adaptateur : reconnaissance hors ligne avec les modèles TFLite locaux (MediaPipe).
  * Les modèles ne sont chargés qu'au premier usage.
  */
-class TfliteImageRecognizer(private val context: Context) : AnimalImageRecognizer, AutoCloseable {
+class TfliteImageRecognizer(private val context: Context) : AnimalImageRecognizer<Bitmap>, AutoCloseable {
 
     private val classifier: AnimalClassifier? by lazy {
         runCatching { AnimalClassifier(context) }.getOrNull()

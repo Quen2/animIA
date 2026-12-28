@@ -28,8 +28,8 @@ Côté écran, Android impose déjà **MVVM** : `Screen` (vue Compose) → `View
 service externe dans un cas d'usage, on crée un **port** dans `domain/port`, puis son adaptateur
 dans `data`.
 
-Compromis assumé : le port photo reçoit un `android.graphics.Bitmap`. Créer un type image maison
-ajouterait une conversion sans rien apporter ici.
+Le domaine n'importe rien d'Android. Le port photo est générique (`AnimalImageRecognizer<P>`) :
+les adaptateurs Groq et TFLite le fixent à `Bitmap`, les tests à une simple `String`.
 
 ## Où mettre quoi
 
@@ -79,6 +79,14 @@ avec cache (`CachedArticleRepository` qui enveloppe `PubMedArticleRepository`).
 
 ## Tester
 
-Les cas d'usage ne dépendent que d'interfaces : on les teste avec de faux adaptateurs écrits à la
-main, sans réseau. Exemple : un faux `AnimalImageRecognizer` qui renvoie un animal à 10 % de
-confiance permet de vérifier que `IdentifyAnimalFromPhotoUseCase` passe bien au repli local.
+- **Lancer** : `./gradlew testDebugUnitTest` (ou clic droit sur `app/src/test` > *Run Tests* dans
+  Android Studio). Aucun téléphone ni émulateur nécessaire.
+- **Ranger** : `app/src/test/kotlin/…`, dans le même package que la classe testée
+  (`domain/usecase/XxxUseCaseTest.kt`).
+- **Outils** : JUnit 4, et `runTest` de `kotlinx-coroutines-test` pour les fonctions `suspend`.
+- **Faux plutôt que mocks** : les cas d'usage ne dépendent que d'interfaces, donc on écrit à la
+  main un petit faux adaptateur (voir `FakeRecognizer` dans `IdentifyAnimalFromPhotoUseCaseTest`).
+  Pas de bibliothèque de mock.
+- **Un test par scénario de la spec** OpenSpec du ticket, avec un nom qui se lit comme une phrase.
+- Le domaine ne doit importer aucune classe `android.*` : sinon ses règles ne sont plus testables
+  sur la JVM.
