@@ -26,11 +26,11 @@ import com.animia.mvp.ui.consultation.components.ConsultationHome
 import com.animia.mvp.ui.consultation.components.ConsultationTopBar
 import com.animia.mvp.ui.consultation.components.ConversationContent
 import com.animia.mvp.ui.navigation.AnimIABottomBar
-import com.animia.mvp.ui.theme.GreenSurface
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import java.io.File
+import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Écran de consultation : branche l'UI sur le ViewModel et gère caméra, galerie, micro. */
 @OptIn(ExperimentalPermissionsApi::class)
@@ -70,7 +70,7 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
     }
 
     Scaffold(
-        containerColor = GreenSurface,
+        containerColor = AnimIATheme.colors.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = { ConsultationTopBar(onReset = viewModel::resetConversation) },
         bottomBar = {

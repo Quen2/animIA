@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.consultation.ChatMessage
 import com.animia.mvp.ui.consultation.ChatRole
-import com.animia.mvp.ui.theme.GreenPrimary
+import com.animia.mvp.ui.theme.AnimIATheme
 
 @Composable
 fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
@@ -34,7 +34,7 @@ fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
                     if (isUser) RoundedCornerShape(18.dp, 4.dp, 18.dp, 18.dp)
                     else RoundedCornerShape(4.dp, 18.dp, 18.dp, 18.dp)
                 )
-                .background(if (isUser) Color.White else GreenPrimary)
+                .background(if (isUser) Color.White else AnimIATheme.colors.primary)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             contentAlignment = Alignment.CenterStart
         ) {

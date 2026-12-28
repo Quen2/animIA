@@ -12,30 +12,28 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.animia.mvp.ui.theme.GreenPrimary
-import com.animia.mvp.ui.theme.GreenSurface
+import com.animia.mvp.ui.theme.AnimIATheme
 
 @Composable
 fun ConsultationTopBar(onReset: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(GreenSurface)
+            .background(AnimIATheme.colors.background)
+            .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = "AnimIA",
-            color = GreenPrimary,
-            fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
+            color = AnimIATheme.colors.primary,
+            style = AnimIATheme.typography.appTitle,
             modifier = Modifier.weight(1f)
         )
         IconButton(onClick = onReset) {
-            Icon(Icons.Outlined.RestartAlt, contentDescription = "Nouvelle conversation", tint = GreenPrimary)
+            Icon(Icons.Outlined.RestartAlt, contentDescription = "Nouvelle conversation", tint = AnimIATheme.colors.primary)
         }
     }
 }

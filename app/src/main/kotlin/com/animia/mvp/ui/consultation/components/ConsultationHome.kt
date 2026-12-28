@@ -16,8 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.consultation.Status
-import com.animia.mvp.ui.theme.GreenPrimary
-import com.animia.mvp.ui.theme.TextMuted
+import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Accueil de la consultation, avant la première question (Figma « Deuxième consultation »). */
 @Composable
@@ -34,13 +33,13 @@ fun ConsultationHome(padding: PaddingValues, status: Status) {
         Spacer(Modifier.height(24.dp))
         Text(
             text = "Salut ! Pose-moi une question sur un animal,",
-            color = GreenPrimary,
+            color = AnimIATheme.colors.primary,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
         Text(
             text = "ou prends-le en photo pour que je l'identifie.",
-            color = TextMuted,
+            color = AnimIATheme.colors.textMuted,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
