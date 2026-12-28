@@ -1,0 +1,5 @@
+- [ ] 1.1 Banque `KidsAnimals` (18 animaux).
+- [ ] 1.2 `QuizGame` + tests (5 questions distinctes, 3 choix dont la bonne, score, fin, rejouer).
+- [ ] 1.3 `QuizViewModel` (photos en parallèle, remplacement, erreur réseau, réessayer).
+- [ ] 1.4 `QuizScreen` (chargement, question, retour visuel, fin) ; JOUER → quiz, Retour → Kids Zone.
+- [ ] 1.5 Build + tests ; émulateur : partie complète, mauvaise réponse, rejouer, mode avion.
