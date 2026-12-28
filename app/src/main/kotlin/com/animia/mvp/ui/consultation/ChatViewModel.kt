@@ -75,6 +75,11 @@ class ChatViewModel(
     // ---------- Photo ----------
 
     fun onImagePicked(uri: Uri) {
+        val photoMessageId = appendMessage(ChatRole.USER, "", imageUri = uri.toString())
+        identifyPhoto(uri, photoMessageId)
+    }
+
+    private fun identifyPhoto(uri: Uri, photoMessageId: Long) {
         viewModelScope.launch {
             _state.update { it.copy(status = Status.CLASSIFYING, error = null) }
             val photo = photoLoader.load(uri)
@@ -85,7 +90,8 @@ class ChatViewModel(
             try {
                 val animal = identifyAnimalFromPhoto(photo)
                 if (animal == null) {
-                    fail("Aucun animal détecté sur la photo.")
+                    appendMessage(ChatRole.ASSISTANT, NO_ANIMAL_ANSWER)
+                    _state.update { it.copy(status = Status.IDLE) }
                     return@launch
                 }
                 val intro = buildString {
@@ -93,9 +99,9 @@ class ChatViewModel(
                     animal.scientificName?.let { append(" (*$it*)") }
                     append(". Peux-tu m'en parler ?")
                 }
-                startConsultation(animal.displayName, animal.scientificName, animal.displayName, intro)
+                startConsultation(animal.displayName, animal.scientificName, animal.displayName, intro, photoMessageId)
             } catch (t: Throwable) {
-                fail(t, "Je n'ai pas pu identifier la photo.") { onImagePicked(uri) }
+                fail(t, "Je n'ai pas pu identifier la photo.") { identifyPhoto(uri, photoMessageId) }
             }
         }
     }
@@ -146,7 +152,7 @@ class ChatViewModel(
                 val detailed = askAssistant.answerInDetail(
                     animal = _state.value.currentAnimal,
                     context = assistantContext,
-                    history = _state.value.messages.map { it.toTurn() }
+                    history = history()
                 )
                 _state.update { state ->
                     if (detailed.isBlank()) return@update state.copy(status = Status.IDLE)
@@ -202,13 +208,21 @@ class ChatViewModel(
         displayName: String,
         scientificName: String?,
         searchName: String,
-        intro: String
+        intro: String,
+        photoMessageId: Long? = null
     ) {
         _state.update {
             it.copy(currentAnimal = displayName, currentScientificName = scientificName, status = Status.SEARCHING)
         }
         loadKnowledge(scientificName = scientificName, commonName = searchName)
-        appendMessage(ChatRole.USER, intro)
+        if (photoMessageId != null) {
+            // La photo est déjà dans le fil : on lui donne sa légende.
+            _state.update { state ->
+                state.copy(messages = state.messages.map { if (it.id == photoMessageId) it.copy(content = intro) else it })
+            }
+        } else {
+            appendMessage(ChatRole.USER, intro)
+        }
         runChat()
     }
 
@@ -227,7 +241,7 @@ class ChatViewModel(
                 val answer = askAssistant.answer(
                     animal = _state.value.currentAnimal,
                     context = assistantContext,
-                    history = _state.value.messages.map { it.toTurn() }
+                    history = history()
                 )
                 if (answer.isNotBlank()) appendMessage(ChatRole.ASSISTANT, answer)
                 _state.update { it.copy(status = Status.IDLE) }
@@ -237,10 +251,14 @@ class ChatViewModel(
         }
     }
 
-    private fun appendMessage(role: ChatRole, content: String) {
-        val message = ChatMessage(idGenerator.incrementAndGet(), role, content)
+    private fun appendMessage(role: ChatRole, content: String, imageUri: String? = null): Long {
+        val message = ChatMessage(idGenerator.incrementAndGet(), role, content, imageUri = imageUri)
         _state.update { it.copy(messages = it.messages + message) }
+        return message.id
     }
+
+    /** Historique envoyé à l'IA, sans les photos pas encore légendées. */
+    private fun history() = _state.value.messages.filter { it.content.isNotBlank() }.map { it.toTurn() }
 
     private fun fail(message: String) {
         retryAction = null
@@ -255,6 +273,9 @@ class ChatViewModel(
     }
 
     companion object {
+        const val NO_ANIMAL_ANSWER =
+            "Je ne reconnais pas d'animal sur cette photo. Essaie avec une photo plus nette, l'animal bien au centre."
+
         /** Factory : construit le ViewModel à partir du conteneur de l'application. */
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {

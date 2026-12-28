@@ -11,6 +11,8 @@ data class ChatMessage(
     val role: ChatRole,
     val content: String,
     val expandedContent: String? = null,
+    /** Photo envoyée avec le message (URI Android), affichée dans la bulle. */
+    val imageUri: String? = null,
     /** Heure d'envoi (millisecondes depuis 1970). */
     val sentAt: Long = System.currentTimeMillis()
 ) {

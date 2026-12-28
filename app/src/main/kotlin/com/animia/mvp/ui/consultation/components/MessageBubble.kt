@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -18,10 +19,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.animia.mvp.R
 import com.animia.mvp.ui.consultation.ChatMessage
 import com.animia.mvp.ui.consultation.ChatRole
@@ -40,8 +43,20 @@ fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
 private fun UserBubble(message: ChatMessage, modifier: Modifier) {
     val colors = AnimIATheme.colors
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
-        Text(
-            text = message.content,
+        message.imageUri?.let { uri ->
+            AsyncImage(
+                model = uri,
+                contentDescription = "Photo envoyée",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .widthIn(max = 220.dp)
+                    .heightIn(max = 260.dp)
+                    .clip(RoundedCornerShape(16.dp))
+            )
+            if (message.content.isNotBlank()) Spacer(Modifier.height(6.dp))
+        }
+        if (message.content.isNotBlank()) Text(
+            text = lightMarkdown(message.content),
             color = colors.onPrimary,
             fontSize = 14.sp,
             modifier = Modifier
