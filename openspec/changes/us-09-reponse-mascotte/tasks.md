@@ -1,0 +1,4 @@
+- [ ] 1.1 `mascot_book.xml` exporté de Figma.
+- [ ] 1.2 `AnswerCard` (illustration, bulle verte, heure, lien) et branchement dans le fil.
+- [ ] 1.3 `focusSignal` dans `ChatInputBar` relié au lien.
+- [ ] 1.4 Build + tests ; émulateur : réponse présentée par la mascotte, lien → clavier.
