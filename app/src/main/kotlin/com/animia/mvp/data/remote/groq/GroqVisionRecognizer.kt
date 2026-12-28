@@ -31,7 +31,7 @@ class GroqVisionRecognizer(
 
     private suspend fun ask(base64Jpeg: String): String {
         val request = GroqVisionRequest(
-            model = VISION_MODEL,
+            model = GroqModels.VISION,
             messages = listOf(
                 GroqVisionMessage(
                     role = "user",
@@ -50,7 +50,6 @@ class GroqVisionRecognizer(
     }
 
     private companion object {
-        const val VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
 
         val PROMPT = """
             Tu es un zoologiste expert en identification d'animaux à partir de photos.

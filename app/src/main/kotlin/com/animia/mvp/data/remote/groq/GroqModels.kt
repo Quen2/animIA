@@ -3,12 +3,23 @@ package com.animia.mvp.data.remote.groq
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/**
+ * Modèles Groq utilisés par l'app. Groq retire régulièrement des modèles :
+ * un retrait = une ligne à changer ici (liste à jour : GET https://api.groq.com/openai/v1/models).
+ */
+object GroqModels {
+    /** Texte : questions, réponses détaillées, extraction du nom d'animal. */
+    const val CHAT = "openai/gpt-oss-120b"
+    /** Photo : seul modèle de Groq qui accepte des images (2026-12). */
+    const val VISION = "qwen/qwen3.8-27b"
+}
+
 @Serializable
 data class GroqChatRequest(
     val model: String,
     val messages: List<GroqMessage>,
     val temperature: Double = 0.4,
-    @SerialName("max_tokens") val maxTokens: Int = 800,
+    @SerialName("max_tokens") val maxTokens: Int = 1500,
     val stream: Boolean = false
 )
 
