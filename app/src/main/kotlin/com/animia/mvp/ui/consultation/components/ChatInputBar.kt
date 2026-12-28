@@ -27,7 +27,11 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,9 +52,13 @@ fun ChatInputBar(
     onVoiceToggle: () -> Unit,
     isListening: Boolean,
     onSoundRecord: () -> Unit,
-    isRecording: Boolean
+    isRecording: Boolean,
+    autoFocus: Boolean = false,
+    modifier: Modifier = Modifier
 ) {
     var text by rememberSaveable { mutableStateOf("") }
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(autoFocus) { if (autoFocus) focusRequester.requestFocus() }
     val send = {
         if (text.isNotBlank()) {
             onSend(text)
@@ -58,7 +66,7 @@ fun ChatInputBar(
         }
     }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(AnimIATheme.colors.background)
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -77,7 +85,9 @@ fun ChatInputBar(
         TextField(
             value = text,
             onValueChange = { text = it },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester),
             placeholder = { Text("Poser une question") },
             singleLine = false,
             maxLines = 4,
