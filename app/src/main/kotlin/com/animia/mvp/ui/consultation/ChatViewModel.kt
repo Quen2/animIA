@@ -58,7 +58,10 @@ class ChatViewModel(
         }
     }
 
-    fun onVoiceTranscript(text: String) = sendUserText(text)
+    /** Fin de la dictée : le texte va dans le champ, l'utilisateur le corrige puis l'envoie. */
+    fun onVoiceTranscript(text: String) = _state.update { it.copy(voiceDraft = text.trim(), partialVoice = "") }
+
+    fun consumeVoiceDraft() = _state.update { it.copy(voiceDraft = null) }
 
     private suspend fun loadKnowledgeForQuestion(question: String) {
         _state.update { it.copy(status = Status.SEARCHING) }
@@ -90,7 +93,7 @@ class ChatViewModel(
             try {
                 val animal = identifyAnimalFromPhoto(photo)
                 if (animal == null) {
-                    appendMessage(ChatRole.ASSISTANT, NO_ANIMAL_ANSWER)
+                    appendMessage(ChatRole.ASSISTANT, NO_ANIMAL_ANSWER, isInfo = true)
                     _state.update { it.copy(status = Status.IDLE) }
                     return@launch
                 }
@@ -114,17 +117,22 @@ class ChatViewModel(
         viewModelScope.launch {
             try {
                 if (!soundRecognizer.isAvailable) {
-                    fail("Modèle de sons (yamnet.tflite) absent de assets/.")
+                    appendMessage(ChatRole.ASSISTANT, SOUND_UNAVAILABLE, isInfo = true)
                     return@launch
                 }
                 _state.update { it.copy(status = Status.RECORDING, error = null) }
                 val heard = soundRecognizer.listenAndRecognize()
                 if (heard == null) {
-                    fail("Je n'ai pas reconnu de cri d'animal. Réessaie plus près du son.")
+                    appendMessage(ChatRole.ASSISTANT, NO_SOUND_ANSWER, isInfo = true)
+                    _state.update { it.copy(status = Status.IDLE) }
                     return@launch
                 }
                 val intro = "J'ai entendu un cri qui ressemble à : ${heard.displayName}. Peux-tu m'en parler ?"
                 startConsultation(heard.displayName, null, heard.searchName, intro)
+            } catch (e: LinkageError) {
+                // Bibliothèque native du modèle absente (ex. émulateur x86_64)
+                appendMessage(ChatRole.ASSISTANT, SOUND_UNAVAILABLE, isInfo = true)
+                _state.update { it.copy(status = Status.IDLE) }
             } catch (t: Throwable) {
                 fail(t, "Je n'ai pas pu écouter le cri.") { recordAnimalSound() }
             }
@@ -251,14 +259,20 @@ class ChatViewModel(
         }
     }
 
-    private fun appendMessage(role: ChatRole, content: String, imageUri: String? = null): Long {
-        val message = ChatMessage(idGenerator.incrementAndGet(), role, content, imageUri = imageUri)
+    private fun appendMessage(
+        role: ChatRole,
+        content: String,
+        imageUri: String? = null,
+        isInfo: Boolean = false
+    ): Long {
+        val message = ChatMessage(idGenerator.incrementAndGet(), role, content, imageUri = imageUri, isInfo = isInfo)
         _state.update { it.copy(messages = it.messages + message) }
         return message.id
     }
 
     /** Historique envoyé à l'IA, sans les photos pas encore légendées. */
-    private fun history() = _state.value.messages.filter { it.content.isNotBlank() }.map { it.toTurn() }
+    private fun history() =
+        _state.value.messages.filter { it.content.isNotBlank() && !it.isInfo }.map { it.toTurn() }
 
     private fun fail(message: String) {
         retryAction = null
@@ -273,6 +287,8 @@ class ChatViewModel(
     }
 
     companion object {
+        const val NO_SOUND_ANSWER = "Je n'ai pas reconnu de cri d'animal. Approche-toi du son et réessaie."
+        const val SOUND_UNAVAILABLE = "La reconnaissance des cris n'est pas disponible sur cet appareil."
         const val NO_ANIMAL_ANSWER =
             "Je ne reconnais pas d'animal sur cette photo. Essaie avec une photo plus nette, l'animal bien au centre."
 
