@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.ImeAction
@@ -57,6 +58,7 @@ fun ChatInputBar(
     onSoundRecord: () -> Unit,
     isRecording: Boolean,
     autoFocus: Boolean = false,
+    focusSignal: Int = 0,
     liveText: String = "",
     dictatedText: String? = null,
     onDictationConsumed: () -> Unit = {},
@@ -66,6 +68,13 @@ fun ChatInputBar(
     var text by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(autoFocus) { if (autoFocus) focusRequester.requestFocus() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(focusSignal) {
+        if (focusSignal > 0) {
+            focusRequester.requestFocus()
+            keyboard?.show()
+        }
+    }
     // Fin de dictée : le texte reconnu remplace le champ, l'utilisateur peut le corriger.
     LaunchedEffect(dictatedText) {
         dictatedText?.let {

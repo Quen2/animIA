@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -119,6 +120,8 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
 
     // Accueil tant que rien n'est demandé ; « writing » = chat ouvert depuis l'accueil, encore vide.
     var writing by rememberSaveable { mutableStateOf(false) }
+    // Incrémenté par « Une autre question ? » : redonne le focus au champ de saisie.
+    var focusSignal by remember { mutableIntStateOf(0) }
     val showHome = !state.hasConversation && !writing
     BackHandler(enabled = writing && !state.hasConversation) { writing = false }
 
@@ -143,6 +146,7 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
                     isListening = state.status == Status.LISTENING,
                     onSoundRecord = recordSound,
                     isRecording = state.status == Status.RECORDING,
+                    focusSignal = focusSignal,
                     liveText = state.partialVoice,
                     dictatedText = state.voiceDraft,
                     onDictationConsumed = viewModel::consumeVoiceDraft,
@@ -166,7 +170,8 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
             state.hasConversation -> ConversationContent(
                 state = state,
                 padding = padding,
-                onToggleDetails = viewModel::toggleLastAnswerDetails
+                onToggleDetails = viewModel::toggleLastAnswerDetails,
+                onAnotherQuestion = { focusSignal++ }
             )
             else -> Box(Modifier.fillMaxSize().padding(padding))
         }

@@ -102,7 +102,7 @@ private fun AssistantBubble(message: ChatMessage, modifier: Modifier) {
 }
 
 @Composable
-private fun SentTime(sentAt: Long) {
+internal fun SentTime(sentAt: Long) {
     Text(
         text = TIME_FORMAT.format(Instant.ofEpochMilli(sentAt).atZone(ZoneId.systemDefault())),
         color = AnimIATheme.colors.textMuted,
