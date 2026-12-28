@@ -100,6 +100,12 @@ US-25 à US-30 de ClickUp : tests unitaires des cas d'usage et des parseurs (`La
 `PubMedParser`), adaptateurs Groq/PubMed avec faux serveur, états d'erreur, UI Compose, persistance,
 mini-jeux. Chacun écrit les tests de sa piste au fil de l'eau ; cette étape comble les trous.
 
+### Étape 4 : finition visuelle (≈ 1 j, ensemble)
+US-32 : une fois tous les écrans faits, on compare chaque écran à Figma et on polit l'ensemble
+(espacements, animations, textes de l'IA, images, contraste). Les défauts visuels repérés pendant
+les autres US sont notés dans la carte US-32 plutôt que corrigés au fil de l'eau, sauf s'ils
+bloquent l'US en cours.
+
 ## Planning indicatif
 
 | Semaine | Dev A | Dev B |
@@ -107,11 +113,14 @@ mini-jeux. Chacun écrit les tests de sa piste au fil de l'eau ; cette étape co
 | 1 | Étape 0 · US-24 · US-04 · US-05 · US-10 | Étape 0 · US-22 · US-31 · US-16 · US-17 |
 | 2 | US-06 · US-07 · US-08 · US-09 | US-20 · US-18-0 · US-18 · US-18a |
 | 3 | US-11 · US-12 · US-13 | US-19 · US-18b · US-21 |
-| 4 | US-14 · US-15 · US-23 · US-03 · tests | US-01 · US-02 · US-18c · tests |
+| 4 | US-14 · US-15 · US-23 · US-03 · tests · US-32 | US-01 · US-02 · US-18c · tests · US-32 |
 
 Base : ≈ 12 h de dev par personne et par semaine. À recaler chaque semaine selon ClickUp.
 
-## Points à trancher ensemble avant l'étape 2
-1. Contenu Fun Fact / Kids : textes écrits à la main (recommandé, sûr pour des enfants) ou générés par l'IA ?
-2. Détail d'article (US-12) : écran dans l'app ou lien PubMed externe ?
-3. Qui prend quelle piste.
+## Décisions (2026-12-28)
+1. **Fun Fact / textes Kids** : générés par l'IA (Groq), avec garde-fous enfants dans la spec
+   d'US-19 : consigne adaptée à 6-10 ans, phrases courtes, aucun sujet violent ou effrayant, et
+   une petite liste d'anecdotes écrites à la main en secours si l'IA ne répond pas.
+2. **Détail d'article (US-12)** : écran dans l'appli, avec un résumé de l'article rédigé par l'IA
+   en français simple, et un lien « Lire l'article complet » vers PubMed.
+3. **Répartition des pistes** : toujours ouverte, à décider en binôme.

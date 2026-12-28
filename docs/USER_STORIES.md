@@ -271,10 +271,24 @@
 **État / notes** : ⚙️ `ui/theme/` (Color, Theme) déjà là · à compléter pour la Kids Zone.
 **Estimation** : 5 h · **Priorité** : 🟠
 
+### US-32 · Passe de finition visuelle (toute l'appli)
+**En tant qu'**utilisateur, **je veux** une appli soignée et agréable à regarder, **afin d'**avoir envie de l'utiliser et de la montrer.
+**Écrans Figma** : tous (comparaison écran par écran avec la maquette).
+**Critères d'acceptation**
+- [ ] Chaque écran est comparé à sa maquette Figma (capture côte à côte) ; les écarts d'espacement, de tailles, d'arrondis et d'ombres sont corrigés.
+- [ ] Une seule échelle d'espacements et de tailles de texte, appliquée partout (plus de valeurs au hasard).
+- [ ] Transitions et animations légères : changement d'onglet, arrivée des bulles, chargement.
+- [ ] Textes de l'IA propres : pas d'astérisques Markdown visibles, réponses courtes, nom de l'animal en français.
+- [ ] Images allégées (miniatures Wikipédia au lieu de l'original) et cadrage soigné.
+- [ ] Barre d'état lisible dans la Kids Zone (icônes claires sur fond prune).
+- [ ] Contraste et tailles de toucher conformes (texte ≥ 4,5:1, cibles ≥ 48 dp).
+**État / notes** : 🆕 🎨 · à faire à la fin, quand tous les écrans existent. Les écarts relevés en route (cf. PR des US) sont listés ici au fil de l'eau.
+**Estimation** : 8 h · **Priorité** : 🟠
+
 ---
 
 ## ❓ Points à cadrer avant dev
 1. **Concept du mini-jeu (US-18)** : quiz d'identification ? cherche-et-trouve dans le décor ? memory ? → l'estimation en dépend fortement.
 2. **Historique (EPIC 4)** : quelle persistance (Room vs DataStore) et quelles données garder ?
-3. **Contenu Fun Fact / Kids** : anecdotes rédigées à la main ou générées par l'IA (avec garde-fous enfants) ?
-4. **Détail article (US-12)** : ouverture in-app ou lien externe PubMed ?
+3. ~~**Contenu Fun Fact / Kids**~~ → **décidé** : générés par l'IA, avec garde-fous enfants (voir `PLAN.md`).
+4. ~~**Détail article (US-12)**~~ → **décidé** : écran dans l'appli, résumé par l'IA + lien PubMed.
