@@ -1,0 +1,4 @@
+- [ ] 1.1 `imageUri` sur `ChatMessage` ; historique sans messages vides.
+- [ ] 1.2 Flux photo : bulle immédiate, légende après identification, réponse « aucun animal ».
+- [ ] 1.3 `MessageBubble` : image dans la bulle utilisateur.
+- [ ] 1.4 Build + tests ; émulateur : galerie → renard (photo + légende + réponse).
