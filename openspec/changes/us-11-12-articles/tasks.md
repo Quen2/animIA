@@ -1,0 +1,4 @@
+- [ ] 1.1 `SummarizeArticleUseCase` + consigne + tests.
+- [ ] 1.2 État et ViewModel : `openedArticle`, `articleSummaries`, ouverture, fermeture, réessai.
+- [ ] 1.3 `ArticleDetailScreen` + `ArticleCard(onClick)` + branchement dans `ChatScreen`.
+- [ ] 1.4 Build + tests ; émulateur : ouvrir un article, résumé, lien, Retour.
