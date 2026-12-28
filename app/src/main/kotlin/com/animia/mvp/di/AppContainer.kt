@@ -22,6 +22,7 @@ import com.animia.mvp.domain.port.OnboardingStore
 import com.animia.mvp.domain.port.ConsultationHistory
 import com.animia.mvp.domain.port.EncyclopediaRepository
 import com.animia.mvp.domain.usecase.AskAssistantUseCase
+import com.animia.mvp.domain.usecase.GetFunFactUseCase
 import java.io.File
 import com.animia.mvp.domain.usecase.SummarizeArticleUseCase
 import com.animia.mvp.domain.usecase.FindQuestionSubjectUseCase
@@ -94,6 +95,7 @@ class AppContainer(context: Context) {
 
     val askAssistant by lazy { AskAssistantUseCase(assistant) }
     val summarizeArticle by lazy { SummarizeArticleUseCase(assistant) }
+    val getFunFact by lazy { GetFunFactUseCase(assistant) }
 
     /** « Tutoriel vu » (US-03). */
     val onboardingStore: OnboardingStore by lazy { SharedPrefsOnboardingStore(appContext) }

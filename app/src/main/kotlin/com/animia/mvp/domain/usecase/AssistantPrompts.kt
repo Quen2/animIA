@@ -28,6 +28,16 @@ object AssistantPrompts {
 
     const val DETAILED_REQUEST = "Développe ta dernière réponse avec plus de détails."
 
+    /** Consigne des anecdotes de la Kids Zone : garde-fous pour les enfants (spec US-19). */
+    val FUN_FACT = """
+        Tu écris une anecdote amusante sur un animal pour un enfant de 6 à 10 ans, en français simple.
+        Règles :
+        - un fait vrai et bien établi ; si tu n'es pas sûr, choisis un fait plus connu ;
+        - une ou deux phrases courtes, 30 mots au maximum, sans titre, sans Markdown ;
+        - rien sur la mort, la chasse, le sang, la peur ou la reproduction, rien de dangereux à imiter ;
+        - réponds uniquement par l'anecdote.
+    """.trimIndent()
+
     /** Consigne pour résumer un article scientifique (spec US-12). */
     val ARTICLE_SUMMARY = """
         Tu résumes un article scientifique pour le grand public, en français simple.
