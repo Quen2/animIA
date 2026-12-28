@@ -271,6 +271,20 @@
 **État / notes** : ⚙️ `ui/theme/` (Color, Theme) déjà là · à compléter pour la Kids Zone.
 **Estimation** : 5 h · **Priorité** : 🟠
 
+### US-32 · Passe de finition visuelle (toute l'appli)
+**En tant qu'**utilisateur, **je veux** une appli soignée et agréable à regarder, **afin d'**avoir envie de l'utiliser et de la montrer.
+**Écrans Figma** : tous (comparaison écran par écran avec la maquette).
+**Critères d'acceptation**
+- [ ] Chaque écran est comparé à sa maquette Figma (capture côte à côte) ; les écarts d'espacement, de tailles, d'arrondis et d'ombres sont corrigés.
+- [ ] Une seule échelle d'espacements et de tailles de texte, appliquée partout (plus de valeurs au hasard).
+- [ ] Transitions et animations légères : changement d'onglet, arrivée des bulles, chargement.
+- [ ] Textes de l'IA propres : pas d'astérisques Markdown visibles, réponses courtes, nom de l'animal en français.
+- [ ] Images allégées (miniatures Wikipédia au lieu de l'original) et cadrage soigné.
+- [ ] Barre d'état lisible dans la Kids Zone (icônes claires sur fond prune).
+- [ ] Contraste et tailles de toucher conformes (texte ≥ 4,5:1, cibles ≥ 48 dp).
+**État / notes** : 🆕 🎨 · à faire à la fin, quand tous les écrans existent. Les écarts relevés en route (cf. PR des US) sont listés ici au fil de l'eau.
+**Estimation** : 8 h · **Priorité** : 🟠
+
 ---
 
 ## ❓ Points à cadrer avant dev

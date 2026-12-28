@@ -100,6 +100,12 @@ US-25 à US-30 de ClickUp : tests unitaires des cas d'usage et des parseurs (`La
 `PubMedParser`), adaptateurs Groq/PubMed avec faux serveur, états d'erreur, UI Compose, persistance,
 mini-jeux. Chacun écrit les tests de sa piste au fil de l'eau ; cette étape comble les trous.
 
+### Étape 4 : finition visuelle (≈ 1 j, ensemble)
+US-32 : une fois tous les écrans faits, on compare chaque écran à Figma et on polit l'ensemble
+(espacements, animations, textes de l'IA, images, contraste). Les défauts visuels repérés pendant
+les autres US sont notés dans la carte US-32 plutôt que corrigés au fil de l'eau, sauf s'ils
+bloquent l'US en cours.
+
 ## Planning indicatif
 
 | Semaine | Dev A | Dev B |
@@ -107,7 +113,7 @@ mini-jeux. Chacun écrit les tests de sa piste au fil de l'eau ; cette étape co
 | 1 | Étape 0 · US-24 · US-04 · US-05 · US-10 | Étape 0 · US-22 · US-31 · US-16 · US-17 |
 | 2 | US-06 · US-07 · US-08 · US-09 | US-20 · US-18-0 · US-18 · US-18a |
 | 3 | US-11 · US-12 · US-13 | US-19 · US-18b · US-21 |
-| 4 | US-14 · US-15 · US-23 · US-03 · tests | US-01 · US-02 · US-18c · tests |
+| 4 | US-14 · US-15 · US-23 · US-03 · tests · US-32 | US-01 · US-02 · US-18c · tests · US-32 |
 
 Base : ≈ 12 h de dev par personne et par semaine. À recaler chaque semaine selon ClickUp.
 
