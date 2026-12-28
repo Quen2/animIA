@@ -290,5 +290,5 @@
 ## ❓ Points à cadrer avant dev
 1. **Concept du mini-jeu (US-18)** : quiz d'identification ? cherche-et-trouve dans le décor ? memory ? → l'estimation en dépend fortement.
 2. **Historique (EPIC 4)** : quelle persistance (Room vs DataStore) et quelles données garder ?
-3. **Contenu Fun Fact / Kids** : anecdotes rédigées à la main ou générées par l'IA (avec garde-fous enfants) ?
-4. **Détail article (US-12)** : ouverture in-app ou lien externe PubMed ?
+3. ~~**Contenu Fun Fact / Kids**~~ → **décidé** : générés par l'IA, avec garde-fous enfants (voir `PLAN.md`).
+4. ~~**Détail article (US-12)**~~ → **décidé** : écran dans l'appli, résumé par l'IA + lien PubMed.

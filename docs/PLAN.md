@@ -117,7 +117,10 @@ bloquent l'US en cours.
 
 Base : ≈ 12 h de dev par personne et par semaine. À recaler chaque semaine selon ClickUp.
 
-## Points à trancher ensemble avant l'étape 2
-1. Contenu Fun Fact / Kids : textes écrits à la main (recommandé, sûr pour des enfants) ou générés par l'IA ?
-2. Détail d'article (US-12) : écran dans l'app ou lien PubMed externe ?
-3. Qui prend quelle piste.
+## Décisions (2026-12-28)
+1. **Fun Fact / textes Kids** : générés par l'IA (Groq), avec garde-fous enfants dans la spec
+   d'US-19 : consigne adaptée à 6-10 ans, phrases courtes, aucun sujet violent ou effrayant, et
+   une petite liste d'anecdotes écrites à la main en secours si l'IA ne répond pas.
+2. **Détail d'article (US-12)** : écran dans l'appli, avec un résumé de l'article rédigé par l'IA
+   en français simple, et un lien « Lire l'article complet » vers PubMed.
+3. **Répartition des pistes** : toujours ouverte, à décider en binôme.
