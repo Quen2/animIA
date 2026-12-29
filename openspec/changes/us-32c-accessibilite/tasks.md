@@ -1,0 +1,4 @@
+- [ ] 1.1 `primaryStrong` + `ContrastTest` (toutes les paires utilisées).
+- [ ] 1.2 Bulles, boutons pleins et textes verts de petite taille passent sur `primaryStrong`.
+- [ ] 1.3 Audit des zones de toucher sur les 11 écrans dans l'émulateur ; corrections.
+- [ ] 1.4 Build + tests ; captures avant / après.
