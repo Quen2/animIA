@@ -1,5 +1,9 @@
 package com.animia.mvp.ui.navigation
 
+import com.animia.mvp.ui.kidszone.quiz.QuizViewModel
+import com.animia.mvp.ui.kidszone.quiz.QuizScreen
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.mutableIntStateOf
 import com.animia.mvp.ui.kidszone.KidsZoneScreen
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.platform.LocalView
@@ -61,11 +65,7 @@ fun AnimIAApp(navController: NavHostController = rememberNavController()) {
             CompositionLocalProvider(LocalNavBarClearance provides clearance) {
                 NavHost(navController = navController, startDestination = HomeRoute) {
                     composable<HomeRoute> { ChatScreen() }
-                    composable<KidsZoneRoute> {
-                        // JOUER et la bulle seront branchés sur les jeux (US-18) et le Fun Fact (US-19).
-                        var funFact by rememberSaveable { mutableStateOf(KIDS_WELCOME) }
-                        KidsZoneScreen(funFact = funFact, onPlay = { funFact = "Les jeux arrivent bientôt !" })
-                    }
+                    composable<KidsZoneRoute> { KidsZoneTab() }
                     composable<SettingsRoute> { SettingsScreen(onReplayTutorial = { showOnboarding = true }) }
                 }
             }
@@ -84,6 +84,20 @@ fun AnimIAApp(navController: NavHostController = rememberNavController()) {
                 )
             }
         }
+    }
+}
+
+/** Onglet Kids Zone : accueil, ou partie de quiz par-dessus (spec US-18). La bulle sera branchée par US-19. */
+@Composable
+private fun KidsZoneTab() {
+    // Chaque JOUER crée une nouvelle partie (nouvelle clé de ViewModel).
+    var round by rememberSaveable { mutableIntStateOf(0) }
+    var playing by rememberSaveable { mutableStateOf(false) }
+    if (playing) {
+        val quiz: QuizViewModel = viewModel(key = "quiz$round", factory = QuizViewModel.Factory)
+        QuizScreen(quiz, onBack = { playing = false })
+    } else {
+        KidsZoneScreen(funFact = KIDS_WELCOME, onPlay = { round++; playing = true })
     }
 }
 

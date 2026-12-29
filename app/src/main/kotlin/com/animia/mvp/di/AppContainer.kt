@@ -20,6 +20,7 @@ import com.animia.mvp.data.local.JsonFileConsultationHistory
 import com.animia.mvp.data.local.SharedPrefsOnboardingStore
 import com.animia.mvp.domain.port.OnboardingStore
 import com.animia.mvp.domain.port.ConsultationHistory
+import com.animia.mvp.domain.port.EncyclopediaRepository
 import com.animia.mvp.domain.usecase.AskAssistantUseCase
 import java.io.File
 import com.animia.mvp.domain.usecase.SummarizeArticleUseCase
@@ -82,11 +83,11 @@ class AppContainer(context: Context) {
         )
     }
 
+    /** Wikipédia : fiches et photos (consultation, jeux de la Kids Zone). */
+    val encyclopedia: EncyclopediaRepository by lazy { WikipediaEncyclopediaRepository(wikipediaEditions) }
+
     val loadAnimalKnowledge by lazy {
-        LoadAnimalKnowledgeUseCase(
-            articles = PubMedArticleRepository(pubMedApi),
-            encyclopedia = WikipediaEncyclopediaRepository(wikipediaEditions)
-        )
+        LoadAnimalKnowledgeUseCase(articles = PubMedArticleRepository(pubMedApi), encyclopedia = encyclopedia)
     }
 
     val findQuestionSubject by lazy { FindQuestionSubjectUseCase(LlmAnimalNameExtractor(assistant)) }
