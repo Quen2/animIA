@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.components
 
+import com.animia.mvp.R
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -34,6 +36,8 @@ fun AnimalAvatar(imageUrl: String?, size: Dp = 72.dp) {
             AsyncImage(
                 model = imageUrl,
                 contentDescription = "Photo de l'animal",
+                // La chenille tant que la photo charge : plus de rond vide (spec US-42).
+                placeholder = painterResource(R.drawable.mascot),
                 modifier = Modifier
                     .size(size)
                     .clip(CircleShape),

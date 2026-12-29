@@ -132,7 +132,8 @@ class ChatViewModel(
                     animal.scientificName?.let { append(" (*$it*)") }
                     append(". Peux-tu m'en parler ?")
                 }
-                startConsultation(animal.displayName, animal.scientificName, animal.displayName, intro, photoMessageId)
+                val caption = "Identifié : ${animal.displayName}" + animal.scientificName?.let { " · $it" }.orEmpty()
+                startConsultation(animal.displayName, animal.scientificName, animal.displayName, intro, photoMessageId, caption)
             } catch (t: Throwable) {
                 fail(t, "Je n'ai pas pu identifier la photo.") { identifyPhoto(uri, photoMessageId) }
             }
@@ -160,7 +161,7 @@ class ChatViewModel(
                 }
                 if (!_state.value.hasConversation) consultationKind = ConsultationKind.PHOTO
                 val intro = "J'ai entendu un cri qui ressemble à : ${heard.displayName}. Peux-tu m'en parler ?"
-                startConsultation(heard.displayName, null, heard.searchName, intro)
+                startConsultation(heard.displayName, null, heard.searchName, intro, caption = "Cri reconnu : ${heard.displayName}")
             } catch (e: LinkageError) {
                 // Bibliothèque native du modèle absente (ex. émulateur x86_64)
                 appendMessage(ChatRole.ASSISTANT, SOUND_UNAVAILABLE, isInfo = true)
@@ -326,7 +327,8 @@ class ChatViewModel(
         scientificName: String?,
         searchName: String,
         intro: String,
-        photoMessageId: Long? = null
+        photoMessageId: Long? = null,
+        caption: String? = null
     ) {
         _state.update {
             it.copy(currentAnimal = displayName, currentScientificName = scientificName, status = Status.SEARCHING)
@@ -335,10 +337,14 @@ class ChatViewModel(
         if (photoMessageId != null) {
             // La photo est déjà dans le fil : on lui donne sa légende.
             _state.update { state ->
-                state.copy(messages = state.messages.map { if (it.id == photoMessageId) it.copy(content = intro) else it })
+                state.copy(
+                    messages = state.messages.map {
+                        if (it.id == photoMessageId) it.copy(content = intro, caption = caption) else it
+                    }
+                )
             }
         } else {
-            appendMessage(ChatRole.USER, intro)
+            appendMessage(ChatRole.USER, intro, caption = caption)
         }
         runChat()
     }
@@ -384,9 +390,12 @@ class ChatViewModel(
         role: ChatRole,
         content: String,
         imageUri: String? = null,
-        isInfo: Boolean = false
+        isInfo: Boolean = false,
+        caption: String? = null
     ): Long {
-        val message = ChatMessage(idGenerator.incrementAndGet(), role, content, imageUri = imageUri, isInfo = isInfo)
+        val message = ChatMessage(
+            idGenerator.incrementAndGet(), role, content, imageUri = imageUri, isInfo = isInfo, caption = caption
+        )
         // Un nouveau message de l'utilisateur efface l'erreur affichée dans le fil.
         _state.update {
             it.copy(messages = it.messages + message, inlineError = if (role == ChatRole.USER) null else it.inlineError)

@@ -1,5 +1,16 @@
 package com.animia.mvp.ui.history
 
+import com.animia.mvp.ui.navigation.LocalNavBarClearance
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import com.animia.mvp.ui.components.surfaceCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -55,32 +66,63 @@ fun HistoryScreen(
     if (onBack != null) BackHandler(onBack = onBack)
     val consultations by viewModel.consultations.collectAsState()
     var confirmClear by rememberSaveable { mutableStateOf(false) }
-    ForestPage(
-        title = "Historique",
-        onBack = onBack,
-        actions = {
-            if (!consultations.isNullOrEmpty()) {
-                TextButton(onClick = { confirmClear = true }) { Text("Tout effacer", color = Color.White) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    // Suppression annulable quelques secondes (spec US-42).
+    val delete: (SavedConsultation) -> Unit = { item ->
+        viewModel.delete(item)
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            val result = snackbar.showSnackbar("« ${item.title} » supprimé", actionLabel = "Annuler", duration = SnackbarDuration.Short)
+            if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete()
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        ForestPage(
+            title = "Historique",
+            onBack = onBack,
+            actions = {
+                if (!consultations.isNullOrEmpty()) {
+                    TextButton(onClick = { confirmClear = true }) { Text("Tout effacer", color = Color.White) }
+                }
+            }
+        ) {
+            val list = consultations ?: return@ForestPage
+            if (list.isEmpty()) {
+                EmptyMessage()
+            } else {
+                Section("Photo", list.filter { it.kind == ConsultationKind.PHOTO }, onOpen, delete)
+                Section("Recherche", list.filter { it.kind == ConsultationKind.SEARCH }, onOpen, delete)
             }
         }
-    ) {
-        val list = consultations ?: return@ForestPage
-        if (list.isEmpty()) {
-            EmptyMessage()
-        } else {
-            Section("Photo", list.filter { it.kind == ConsultationKind.PHOTO }, onOpen, viewModel::delete)
-            Section("Recherche", list.filter { it.kind == ConsultationKind.SEARCH }, onOpen, viewModel::delete)
+        SnackbarHost(
+            snackbar,
+            Modifier.align(Alignment.BottomCenter).padding(bottom = LocalNavBarClearance.current).navigationBarsPadding()
+        ) { data ->
+            Snackbar(
+                data,
+                containerColor = AnimIATheme.colors.surface,
+                contentColor = AnimIATheme.colors.text,
+                actionColor = AnimIATheme.colors.primary
+            )
         }
     }
     if (confirmClear) {
+        val colors = AnimIATheme.colors
+        // Aux couleurs de l'app, plus le violet clair par défaut (spec US-42).
         AlertDialog(
             onDismissRequest = { confirmClear = false },
+            containerColor = colors.surface,
+            titleContentColor = colors.text,
+            textContentColor = colors.soft,
             title = { Text("Effacer tout l'historique ?") },
-            text = { Text("Toutes les consultations enregistrées seront supprimées.") },
+            text = { Text("Toutes les consultations enregistrées seront supprimées. On ne pourra pas les retrouver.") },
             confirmButton = {
-                TextButton(onClick = { viewModel.clearAll(); confirmClear = false }) { Text("Effacer") }
+                TextButton(onClick = { viewModel.clearAll(); confirmClear = false }) {
+                    Text("Tout effacer", color = colors.primary, fontWeight = FontWeight.SemiBold)
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Annuler") } }
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Annuler", color = colors.text) } }
         )
     }
 }
@@ -103,7 +145,7 @@ private fun Section(
     label: String,
     items: List<SavedConsultation>,
     onOpen: (SavedConsultation) -> Unit,
-    onDelete: (Long) -> Unit
+    onDelete: (SavedConsultation) -> Unit
 ) {
     Column(Modifier.padding(top = 24.dp)) {
         Text(
@@ -129,7 +171,7 @@ private fun Section(
                         onClick = { onOpen(item) }
                     )
                     IconButton(
-                        onClick = { onDelete(item.id) },
+                        onClick = { onDelete(item) },
                         modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)
                     ) {
                         Icon(

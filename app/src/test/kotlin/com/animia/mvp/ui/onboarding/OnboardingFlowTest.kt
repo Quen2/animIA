@@ -5,22 +5,21 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Spec US-02 « Tutoriel au premier lancement ». */
+/** Spec US-02 « Tutoriel au premier lancement », US-42 « une seule bulle ». */
 class OnboardingFlowTest {
 
     @Test
-    fun `premiere etape - une bulle, etape 1 sur 3`() {
+    fun `premiere etape - bulle de presentation, etape 1 sur 3`() {
         val flow = OnboardingFlow()
-        assertEquals(1, flow.visibleSteps.size)
-        assertTrue(flow.visibleSteps.first().startsWith("Salut ! Moi c'est Chenille"))
+        assertTrue(flow.currentText.startsWith("Salut ! Moi c'est Chenille"))
         assertEquals("Étape 1 sur 3", flow.progressLabel)
         assertFalse(flow.isLast)
     }
 
     @Test
-    fun `suivant deux fois - trois bulles, derniere etape`() {
+    fun `suivant deux fois - seule la bulle de l etape 3, derniere etape`() {
         val flow = OnboardingFlow().next().next()
-        assertEquals(OnboardingFlow.STEPS, flow.visibleSteps)
+        assertEquals(OnboardingFlow.STEPS.last(), flow.currentText)
         assertTrue(flow.isLast)
         assertEquals("Étape 3 sur 3", flow.progressLabel)
     }

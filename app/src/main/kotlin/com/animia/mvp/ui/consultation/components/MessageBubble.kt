@@ -1,18 +1,14 @@
 package com.animia.mvp.ui.consultation.components
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,12 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.animia.mvp.R
 import com.animia.mvp.ui.consultation.ChatMessage
 import com.animia.mvp.ui.consultation.ChatRole
 import com.animia.mvp.ui.theme.AnimIATheme
@@ -54,6 +48,21 @@ private fun UserBubble(message: ChatMessage, modifier: Modifier) {
                     .clip(RoundedCornerShape(16.dp))
             )
             if (message.content.isNotBlank()) Spacer(Modifier.height(6.dp))
+        }
+        // Résultat de l'identification : une étiquette, pas une phrase prêtée à l'utilisateur (spec US-42).
+        if (message.caption != null) {
+            Text(
+                text = message.caption,
+                color = colors.text,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .widthIn(max = 280.dp)
+                    .border(1.dp, colors.lineStrong, RoundedCornerShape(50))
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+            )
+            SentTime(message.sentAt)
+            return@Column
         }
         if (message.content.isNotBlank()) Text(
             text = lightMarkdown(message.content),
