@@ -1,0 +1,3 @@
+- [ ] 1.1 `ShortAnswer.clip` + tests (court inchangé, phrases entières, phrase unique coupée, sans ponctuation, Markdown conservé).
+- [ ] 1.2 `AskAssistantUseCase.answer` applique `clip` ; `answerInDetail` non ; consigne renforcée.
+- [ ] 1.3 Build + tests ; émulateur : « Parle-moi du renard roux » ≤ 45 mots, puis « Voir plus de détails » long.
