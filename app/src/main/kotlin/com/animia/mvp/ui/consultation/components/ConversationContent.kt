@@ -73,6 +73,16 @@ fun ConversationContent(
             item { AnotherQuestionHint() }
         }
 
+        if (isIdle && lastAssistant != null && state.articles.isEmpty()) {
+            item {
+                Text(
+                    text = "Aucun article scientifique trouvé pour cet animal.",
+                    color = AnimIATheme.colors.textMuted,
+                    fontSize = 14.sp
+                )
+            }
+        }
+
         if (state.articles.isNotEmpty()) {
             item {
                 Spacer(Modifier.height(4.dp))

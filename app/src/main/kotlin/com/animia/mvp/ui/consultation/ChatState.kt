@@ -31,7 +31,9 @@ data class ChatUiState(
     val articles: List<ScientificArticle> = emptyList(),
     val expandedMessageIds: Set<Long> = emptySet(),
     val partialVoice: String = "",
-    val error: String? = null
+    val error: String? = null,
+    /** Vrai si le message d'erreur peut proposer « Réessayer ». */
+    val canRetry: Boolean = false
 ) {
     val hasConversation: Boolean get() = messages.isNotEmpty()
 }

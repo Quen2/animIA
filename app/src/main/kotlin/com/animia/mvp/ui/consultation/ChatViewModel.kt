@@ -37,6 +37,8 @@ class ChatViewModel(
     private val idGenerator = AtomicLong(0)
     private var assistantContext: String = ""
 
+    private var retryAction: (() -> Unit)? = null
+
     private val _state = MutableStateFlow(ChatUiState())
     val state: StateFlow<ChatUiState> = _state.asStateFlow()
 
@@ -93,7 +95,7 @@ class ChatViewModel(
                 }
                 startConsultation(animal.displayName, animal.scientificName, animal.displayName, intro)
             } catch (t: Throwable) {
-                fail(t.message ?: "Erreur inattendue.")
+                fail(t, "Je n'ai pas pu identifier la photo.") { onImagePicked(uri) }
             }
         }
     }
@@ -118,7 +120,7 @@ class ChatViewModel(
                 val intro = "J'ai entendu un cri qui ressemble à : ${heard.displayName}. Peux-tu m'en parler ?"
                 startConsultation(heard.displayName, null, heard.searchName, intro)
             } catch (t: Throwable) {
-                fail(t.message ?: "Erreur lors de l'écoute.")
+                fail(t, "Je n'ai pas pu écouter le cri.") { recordAnimalSound() }
             }
         }
     }
@@ -157,7 +159,7 @@ class ChatViewModel(
                     )
                 }
             } catch (t: Throwable) {
-                fail(t.message ?: "Erreur de l'assistant.")
+                fail(t, "L'IA n'a pas pu détailler sa réponse.") { toggleLastAnswerDetails() }
             }
         }
     }
@@ -179,7 +181,14 @@ class ChatViewModel(
 
     fun reportError(message: String) = fail(message)
 
-    fun clearError() = _state.update { it.copy(error = null) }
+    fun clearError() = _state.update { it.copy(error = null, canRetry = false) }
+
+    /** Relance la dernière action échouée (bouton « Réessayer »). */
+    fun retry() {
+        val action = retryAction ?: return
+        retryAction = null
+        action()
+    }
 
     fun resetConversation() {
         assistantContext = ""
@@ -223,7 +232,7 @@ class ChatViewModel(
                 if (answer.isNotBlank()) appendMessage(ChatRole.ASSISTANT, answer)
                 _state.update { it.copy(status = Status.IDLE) }
             } catch (t: Throwable) {
-                fail(t.message ?: "Erreur de l'assistant.")
+                fail(t, "L'IA n'a pas pu répondre.") { runChat() }
             }
         }
     }
@@ -234,7 +243,15 @@ class ChatViewModel(
     }
 
     private fun fail(message: String) {
-        _state.update { it.copy(status = Status.IDLE, error = message) }
+        retryAction = null
+        _state.update { it.copy(status = Status.IDLE, error = message, canRetry = false) }
+    }
+
+    /** Erreur technique : message compréhensible, et « Réessayer » si ça a une chance de marcher. */
+    private fun fail(error: Throwable, fallback: String, retry: () -> Unit) {
+        val retryable = isRetryable(error)
+        retryAction = if (retryable) retry else null
+        _state.update { it.copy(status = Status.IDLE, error = userMessageFor(error, fallback), canRetry = retryable) }
     }
 
     companion object {
