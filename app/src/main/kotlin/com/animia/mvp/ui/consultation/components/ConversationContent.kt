@@ -38,7 +38,8 @@ import com.animia.mvp.ui.theme.AnimIATheme
 fun ConversationContent(
     state: ChatUiState,
     padding: PaddingValues,
-    onToggleDetails: () -> Unit
+    onToggleDetails: () -> Unit,
+    onAnotherQuestion: () -> Unit
 ) {
     val listState = rememberLazyListState()
     // La dernière réponse de l'IA, seulement si c'est le dernier message (pas un message d'information).
@@ -65,7 +66,7 @@ fun ConversationContent(
 
         items(state.messages, key = { "m${it.id}" }) { message ->
             if (message == lastAssistant) {
-                AssistantAnswer(message, message.id in state.expandedMessageIds, onToggleDetails)
+                AnswerCard(message, message.id in state.expandedMessageIds, onToggleDetails, onAnotherQuestion)
             } else {
                 MessageBubble(message = message)
             }
@@ -73,8 +74,6 @@ fun ConversationContent(
 
         if (!isIdle) {
             item { StatusIndicator(status = state.status) }
-        } else if (lastAssistant != null) {
-            item { AnotherQuestionHint() }
         }
 
         if (isIdle && lastAssistant != null && state.articles.isEmpty()) {
@@ -123,30 +122,3 @@ private fun AnimalHeader(imageUrl: String?, name: String?, scientificName: Strin
     }
 }
 
-@Composable
-private fun AssistantAnswer(message: ChatMessage, isExpanded: Boolean, onToggleDetails: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val shown = if (isExpanded) message.expandedContent ?: message.content else message.content
-        MessageBubble(message = message.copy(content = shown))
-        OutlinedButton(
-            modifier = Modifier.padding(start = 46.dp),
-            onClick = onToggleDetails,
-            shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(1.dp, AnimIATheme.colors.primary),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = AnimIATheme.colors.primary)
-        ) {
-            Text(if (isExpanded) "Voir moins" else "Voir plus de détails", fontSize = 13.sp)
-        }
-    }
-}
-
-@Composable
-private fun AnotherQuestionHint() {
-    Text(
-        text = "Une autre question ?",
-        color = AnimIATheme.colors.primary,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Medium,
-        modifier = Modifier.padding(vertical = 4.dp)
-    )
-}
