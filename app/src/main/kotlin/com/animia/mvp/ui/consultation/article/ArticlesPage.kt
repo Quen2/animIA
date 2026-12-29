@@ -40,7 +40,7 @@ fun ArticlesPage(
     ForestPage(title = "Articles", onBack = onBack) {
         Text(
             "${articles.size} articles scientifiques sur cet animal",
-            color = AnimIATheme.colors.textMuted,
+            color = AnimIATheme.colors.soft,
             fontSize = 14.sp,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
         )
@@ -81,4 +81,5 @@ private fun ArticleRow(article: ScientificArticle, title: String, onClick: () ->
 }
 
 private fun source(article: ScientificArticle): String? =
-    listOf(article.journal, article.year).filter { it.isNotBlank() }.joinToString(" · ").takeIf { it.isNotBlank() }
+    // L'année d'abord : la revue, souvent longue et en anglais, est coupée en fin de ligne (spec US-43).
+    listOf(article.year, article.journal).filter { it.isNotBlank() }.joinToString(" · ").takeIf { it.isNotBlank() }

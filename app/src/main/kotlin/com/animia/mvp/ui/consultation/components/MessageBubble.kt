@@ -29,12 +29,27 @@ import java.time.format.DateTimeFormatter
 
 /** Bulle du fil (Figma « ChatBox ») : utilisateur à droite en vert, AnimIA à gauche avec avatar et nom. */
 @Composable
-fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier) {
-    if (message.role == ChatRole.USER) UserBubble(message, modifier) else AssistantBubble(message, modifier)
+fun MessageBubble(message: ChatMessage, modifier: Modifier = Modifier, showTime: Boolean = true) {
+    if (message.role == ChatRole.USER) UserBubble(message, modifier, showTime) else AssistantBubble(message, modifier)
+}
+
+/**
+ * Messages dont l'heure s'affiche : le premier, puis ceux dont la minute change (spec US-43).
+ * L'heure sous chaque message chargeait le fil pour rien.
+ */
+internal fun messagesWithTime(messages: List<ChatMessage>): Set<Long> {
+    var previous: String? = null
+    return buildSet {
+        messages.forEach { message ->
+            val minute = formatTime(message.sentAt)
+            if (minute != previous) add(message.id)
+            previous = minute
+        }
+    }
 }
 
 @Composable
-private fun UserBubble(message: ChatMessage, modifier: Modifier) {
+private fun UserBubble(message: ChatMessage, modifier: Modifier, showTime: Boolean) {
     val colors = AnimIATheme.colors
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
         message.imageUri?.let { uri ->
@@ -61,7 +76,7 @@ private fun UserBubble(message: ChatMessage, modifier: Modifier) {
                     .border(1.dp, colors.lineStrong, RoundedCornerShape(50))
                     .padding(horizontal = 14.dp, vertical = 8.dp)
             )
-            SentTime(message.sentAt)
+            if (showTime) SentTime(message.sentAt)
             return@Column
         }
         if (message.content.isNotBlank()) Text(
@@ -74,7 +89,7 @@ private fun UserBubble(message: ChatMessage, modifier: Modifier) {
                 .background(colors.primary)
                 .padding(horizontal = 14.dp, vertical = 10.dp)
         )
-        SentTime(message.sentAt)
+        if (showTime) SentTime(message.sentAt)
     }
 }
 
@@ -87,11 +102,14 @@ private fun AssistantBubble(message: ChatMessage, modifier: Modifier) {
 @Composable
 internal fun SentTime(sentAt: Long) {
     Text(
-        text = TIME_FORMAT.format(Instant.ofEpochMilli(sentAt).atZone(ZoneId.systemDefault())),
+        text = formatTime(sentAt),
         color = AnimIATheme.colors.textMuted,
         fontSize = 11.sp,
         modifier = Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp)
     )
 }
+
+private fun formatTime(sentAt: Long): String =
+    TIME_FORMAT.format(Instant.ofEpochMilli(sentAt).atZone(ZoneId.systemDefault()))
 
 private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")

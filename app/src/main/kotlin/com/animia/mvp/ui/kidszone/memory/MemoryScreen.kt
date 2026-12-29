@@ -63,6 +63,13 @@ fun MemoryScreen(viewModel: MemoryViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun Board(game: MemoryGame, onFlip: (Int) -> Unit) {
+    // Consigne : la grille de « ? » seule ne disait pas quoi faire (spec US-43).
+    Text(
+        "Retourne deux cartes pour trouver les paires d'animaux.",
+        color = AnimIATheme.colors.text,
+        fontSize = 16.sp,
+        textAlign = TextAlign.Center
+    )
     Text("Essais : ${game.tries} · Paires : ${game.matched.size / 2} sur ${game.pairs}",
         color = AnimIATheme.colors.text, fontSize = 15.sp)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
