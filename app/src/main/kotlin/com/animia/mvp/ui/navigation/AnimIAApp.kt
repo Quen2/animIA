@@ -1,5 +1,11 @@
 package com.animia.mvp.ui.navigation
 
+import com.animia.mvp.ui.onboarding.OnboardingScreen
+import com.animia.mvp.AnimIAApplication
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,6 +30,7 @@ import com.animia.mvp.ui.consultation.ChatScreen
 import com.animia.mvp.ui.navigation.placeholder.ComingSoonScreen
 import com.animia.mvp.ui.settings.SettingsScreen
 import com.animia.mvp.ui.theme.AnimIATheme
+import com.animia.mvp.ui.theme.Universe
 
 /** Racine de l'app : les écrans des onglets en plein écran, la barre flottante posée par-dessus. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -34,7 +41,11 @@ fun AnimIAApp(navController: NavHostController = rememberNavController()) {
         backStackEntry?.destination?.hasRoute(destination.route::class) == true
     } ?: TopLevelDestination.HOME
 
-    AnimIATheme(current.universe) {
+    val onboardingStore = (LocalContext.current.applicationContext as AnimIAApplication).container.onboardingStore
+    // Tutoriel au premier lancement, ou rouvert depuis les Réglages (spec US-03).
+    var showOnboarding by rememberSaveable { mutableStateOf(!onboardingStore.isDone) }
+
+    AnimIATheme(if (showOnboarding) Universe.CONSULTATION else current.universe) {
         // Clavier ouvert : la barre se cache pour laisser la saisie collée au clavier.
         val keyboardOpen = WindowInsets.isImeVisible
         val clearance = if (keyboardOpen) 0.dp else
@@ -44,10 +55,17 @@ fun AnimIAApp(navController: NavHostController = rememberNavController()) {
                 NavHost(navController = navController, startDestination = HomeRoute) {
                     composable<HomeRoute> { ChatScreen() }
                     composable<KidsZoneRoute> { ComingSoonScreen("la Kids Zone") }
-                    composable<SettingsRoute> { SettingsScreen() }
+                    composable<SettingsRoute> { SettingsScreen(onReplayTutorial = { showOnboarding = true }) }
                 }
             }
-            if (!keyboardOpen) {
+            if (showOnboarding) {
+                // Par-dessus le NavHost : la conversation et l'onglet courant sont conservés.
+                OnboardingScreen(onFinish = {
+                    onboardingStore.markDone()
+                    showOnboarding = false
+                    navController.navigateToTab(TopLevelDestination.HOME)
+                })
+            } else if (!keyboardOpen) {
                 AnimIABottomBar(
                     current = current,
                     onSelect = navController::navigateToTab,

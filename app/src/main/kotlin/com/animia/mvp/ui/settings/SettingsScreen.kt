@@ -41,7 +41,7 @@ import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Onglet « Réglages » : autorisations et à propos (spec US-23). */
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(onReplayTutorial: () -> Unit) {
     // Relu à chaque retour dans l'appli : l'utilisateur a pu changer une permission dans le téléphone.
     var resumeCount by remember { mutableIntStateOf(0) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -55,6 +55,11 @@ fun SettingsScreen() {
         SettingsCard("Autorisations") {
             PermissionRow("Appareil photo", context.isGranted(Manifest.permission.CAMERA, resumeCount), context)
             PermissionRow("Micro", context.isGranted(Manifest.permission.RECORD_AUDIO, resumeCount), context)
+        }
+        SettingsCard("Tutoriel") {
+            OutlinedButton(onClick = onReplayTutorial, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text("Revoir le tutoriel", color = AnimIATheme.colors.primary)
+            }
         }
         SettingsCard("À propos") { About() }
     }

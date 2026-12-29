@@ -78,7 +78,7 @@ private fun HistoryButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun AppTitle() {
+internal fun AppTitle() {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = "AnimIA",

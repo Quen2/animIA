@@ -17,6 +17,8 @@ import com.animia.mvp.data.remote.wikipedia.WikipediaEncyclopediaRepository
 import com.animia.mvp.domain.port.AnimalSoundRecognizer
 import com.animia.mvp.domain.port.AssistantGateway
 import com.animia.mvp.data.local.JsonFileConsultationHistory
+import com.animia.mvp.data.local.SharedPrefsOnboardingStore
+import com.animia.mvp.domain.port.OnboardingStore
 import com.animia.mvp.domain.port.ConsultationHistory
 import com.animia.mvp.domain.usecase.AskAssistantUseCase
 import java.io.File
@@ -91,6 +93,9 @@ class AppContainer(context: Context) {
 
     val askAssistant by lazy { AskAssistantUseCase(assistant) }
     val summarizeArticle by lazy { SummarizeArticleUseCase(assistant) }
+
+    /** « Tutoriel vu » (US-03). */
+    val onboardingStore: OnboardingStore by lazy { SharedPrefsOnboardingStore(appContext) }
 
     /** Historique des consultations (US-13), dans le stockage privé de l'appli. */
     val consultationHistory: ConsultationHistory by lazy {
