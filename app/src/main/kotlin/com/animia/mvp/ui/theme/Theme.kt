@@ -49,6 +49,28 @@ fun AnimIATheme(universe: Universe = Universe.CONSULTATION, content: @Composable
     }
 }
 
+/**
+ * Couleurs d'un jeu de la Kids Zone (spec US-35) : chaque rôle glisse vers la palette cible, pour
+ * que le fond, le carré et la barre changent de thème en douceur.
+ */
+@Composable
+fun KidsPalette(target: AnimIAColors, content: @Composable () -> Unit) {
+    @Composable
+    fun anim(c: androidx.compose.ui.graphics.Color) =
+        androidx.compose.animation.animateColorAsState(c, androidx.compose.animation.core.tween(PALETTE_MS), label = "theme").value
+    val colors = target.copy(
+        background = anim(target.background),
+        primary = anim(target.primary),
+        action = anim(target.action),
+        pale = anim(target.pale),
+        accent = anim(target.accent),
+        primaryStrong = anim(target.primaryStrong)
+    )
+    CompositionLocalProvider(LocalColors provides colors, content = content)
+}
+
+private const val PALETTE_MS = 450
+
 /** Accès aux couleurs et polices de l'univers courant : `AnimIATheme.colors.primary`. */
 object AnimIATheme {
     val colors: AnimIAColors

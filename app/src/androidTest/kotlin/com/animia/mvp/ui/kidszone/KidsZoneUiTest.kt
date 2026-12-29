@@ -1,10 +1,14 @@
 package com.animia.mvp.ui.kidszone
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.animia.mvp.ui.kidszone.games.GamesMenu
+import com.animia.mvp.ui.kidszone.decor.DecorState
 import com.animia.mvp.ui.kidszone.games.KidsGame
 import com.animia.mvp.ui.theme.AnimIATheme
 import com.animia.mvp.ui.theme.Universe
@@ -12,20 +16,23 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-/** Spec US-25-30 « Interface testée » : accueil Kids Zone et menu des jeux. */
+/** Spec US-35 « Un onglet par jeu » et accueil Kids Zone. */
 class KidsZoneUiTest {
 
     @get:Rule
     val compose = createComposeRule()
 
     @Test
-    fun menuAfficheLesTroisJeuxEtTransmetLeChoix() {
-        var picked: KidsGame? = null
-        compose.setContent { AnimIATheme(Universe.KIDS) { GamesMenu(onPick = { picked = it }, onBack = {}) } }
-
-        KidsGame.entries.forEach { compose.onNodeWithText(it.title).assertIsDisplayed() }
-        compose.onNodeWithText("Memory des animaux").performClick()
-
+    fun ongletMemorySelectionneLeJeu() {
+        var picked = KidsGame.QUIZ
+        compose.setContent {
+            var selected by remember { mutableStateOf(KidsGame.QUIZ) }
+            AnimIATheme(Universe.KIDS) {
+                GameCard(selected, onSelect = { selected = it; picked = it }, decor = DecorState(), onTapAnimal = {})
+            }
+        }
+        compose.onNodeWithText("Memory").performClick()
+        compose.onNodeWithText("Memory").assertIsSelected()
         assertEquals(KidsGame.MEMORY, picked)
     }
 
@@ -38,10 +45,8 @@ class KidsZoneUiTest {
                 KidsZoneScreen(funFact = "Le savais-tu ? Test.", onPlay = { played++ }, onFunFactTap = { tapped++ })
             }
         }
-
         compose.onNodeWithText("JOUER").performClick()
         compose.onNodeWithText("Le savais-tu ? Test.").performClick()
-
         assertEquals(1, played)
         assertEquals(1, tapped)
     }

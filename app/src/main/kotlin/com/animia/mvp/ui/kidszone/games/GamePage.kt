@@ -34,7 +34,7 @@ import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import com.animia.mvp.ui.navigation.LocalPageActive
 import com.animia.mvp.ui.theme.AnimIATheme
 
-/** Page commune des jeux de la Kids Zone : fond prune, flèche Retour, titre, contenu défilant. */
+/** Page commune des jeux de la Kids Zone : fond au thème du jeu, flèche Retour, titre ; ne défile pas (spec US-35). */
 @Composable
 fun GamePage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     BackHandler(enabled = LocalPageActive.current, onBack = onBack)
@@ -43,11 +43,10 @@ fun GamePage(title: String, onBack: () -> Unit, content: @Composable ColumnScope
             .fillMaxSize()
             .background(AnimIATheme.colors.background)
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
-            .padding(bottom = LocalNavBarClearance.current + 16.dp),
+            .padding(horizontal = 20.dp)
+            .padding(bottom = LocalNavBarClearance.current + 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {

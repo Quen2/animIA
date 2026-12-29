@@ -29,6 +29,10 @@ object KidsScenes {
         0.2f to 0.72f, 0.5f to 0.8f, 0.8f to 0.72f
     )
 
+    fun indexOf(habitat: Habitat): Int = ALL.indexOfFirst { it.habitat == habitat }.coerceAtLeast(0)
+
+    fun forHabitat(habitat: Habitat): KidsScene = ALL[indexOf(habitat)]
+
     fun next(index: Int): Int = (index + 1).mod(ALL.size)
 
     fun previous(index: Int): Int = (index - 1).mod(ALL.size)

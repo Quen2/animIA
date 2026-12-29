@@ -36,6 +36,8 @@ import com.animia.mvp.ui.kidszone.KidsZoneTab
 import com.animia.mvp.ui.onboarding.OnboardingScreen
 import com.animia.mvp.ui.settings.SettingsScreen
 import com.animia.mvp.ui.theme.AnimIATheme
+import com.animia.mvp.ui.theme.KidsPalette
+import com.animia.mvp.ui.kidszone.games.KidsGame
 import kotlinx.coroutines.launch
 
 /**
@@ -55,6 +57,8 @@ fun AnimIAApp() {
     var showOnboarding by rememberSaveable { mutableStateOf(!onboardingStore.isDone) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var overlayOnPage by rememberSaveable { mutableStateOf(false) }
+    // Jeu choisi dans la Kids Zone : donne aussi son thème à la barre (spec US-35).
+    var kidsGame by rememberSaveable { mutableStateOf(KidsGame.QUIZ) }
     // Partagé avec l'Accueil (même ViewModel au niveau de l'activité) : rouvrir une consultation.
     val chat: ChatViewModel = viewModel(factory = ChatViewModel.Factory)
 
@@ -86,14 +90,17 @@ fun AnimIAApp() {
                                     onOpenSettings = { showSettings = true },
                                     onOverlayChange = { overlayOnPage = it }
                                 )
-                                TopLevelDestination.KIDS_ZONE -> KidsZoneTab()
+                                TopLevelDestination.KIDS_ZONE -> KidsZoneTab(kidsGame, onSelect = { kidsGame = it })
                             }
                         }
                     }
                 }
             }
             if (!showOnboarding && !keyboardOpen && !overlayOnPage) {
-                AnimIABottomBar(current = current, onSelect = goTo, modifier = Modifier.align(Alignment.BottomCenter))
+                val bar = @Composable {
+                    AnimIABottomBar(current = current, onSelect = goTo, modifier = Modifier.align(Alignment.BottomCenter))
+                }
+                if (current == TopLevelDestination.KIDS_ZONE) KidsPalette(kidsGame.palette) { bar() } else bar()
             }
             if (showSettings) {
                 AnimIATheme(TopLevelDestination.HOME.universe) {
