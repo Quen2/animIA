@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.kidszone.decor
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,74 +29,44 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.animia.mvp.domain.model.KidsAnimal
+import com.animia.mvp.domain.model.KidsScene
 import com.animia.mvp.ui.theme.AnimIATheme
 import kotlin.math.abs
 
 internal val MEDALLION = 84.dp
-private const val SWIPE_THRESHOLD_PX = 80f
 
-/** Décor interactif : fond, 3 animaux touchables, bulle du nom, flèches et glissement (spec US-20, US-21). */
+/**
+ * Scène d'un décor (spec US-20, US-21, US-35) : fond, particules, 3 animaux touchables et bulle du nom.
+ * Occupe toute la place donnée ; les animaux sont placés en proportion.
+ */
 @Composable
-fun DecorScene(
+fun DecorStage(
+    scene: KidsScene,
     state: DecorState,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
     onTap: (KidsAnimal) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        ArrowButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Décor précédent", onPrevious)
-        BoxWithConstraints(
-            Modifier
-                .weight(1f)
-                .height(300.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .pointerInput(Unit) {
-                    var drag = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { drag = 0f },
-                        onDragEnd = { if (abs(drag) > SWIPE_THRESHOLD_PX) { if (drag < 0) onNext() else onPrevious() } },
-                        onHorizontalDrag = { _, amount -> drag += amount }
-                    )
-                }
-        ) {
-            DecorBackground(state.scene.habitat)
-            DecorParticles(state.scene.habitat)
-            Text(
-                state.scene.title,
-                style = AnimIATheme.typography.title,
-                color = Color.White,
-                fontSize = 20.sp,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(12.dp)
-                    .background(Color.Black.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
-                    .padding(horizontal = 12.dp, vertical = 4.dp)
-            )
-            state.scene.animals.forEachIndexed { index, placed ->
-                AnimalMedallion(
-                    animal = placed.animal,
-                    photo = state.photos[placed.animal.name],
-                    size = MEDALLION,
-                    bounceKey = if (state.tapped == placed.animal.name) state.tapCount else 0,
-                    breathingIndex = index,
-                    onTap = { onTap(placed.animal) },
-                    modifier = Modifier.offset(
-                        x = maxWidth * placed.x - MEDALLION / 2,
-                        y = maxHeight * placed.y - MEDALLION / 2
-                    )
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        DecorBackground(scene.habitat)
+        DecorParticles(scene.habitat)
+        val medallion = minOf(MEDALLION, maxHeight / 3)
+        scene.animals.forEachIndexed { index, placed ->
+            AnimalMedallion(
+                animal = placed.animal,
+                photo = state.photos[placed.animal.name],
+                size = medallion,
+                bounceKey = if (state.tapped == placed.animal.name) state.tapCount else 0,
+                breathingIndex = index,
+                onTap = { onTap(placed.animal) },
+                modifier = Modifier.offset(
+                    x = maxWidth * placed.x - medallion / 2,
+                    y = maxHeight * placed.y - medallion / 2
                 )
-            }
+            )
+        }
+        if (state.scene == scene) {
             state.bubble?.let { NameBubble(it, Modifier.align(Alignment.TopCenter).padding(top = 12.dp)) }
         }
-        ArrowButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Décor suivant", onNext)
-    }
-}
-
-@Composable
-private fun ArrowButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(icon, contentDescription = label, tint = AnimIATheme.colors.pale, modifier = Modifier.size(36.dp))
     }
 }
 

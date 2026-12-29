@@ -61,5 +61,19 @@ data class AnimIAColors(
             pale = Color(0xFFFDD2A7),       // FDD2A7
             highlight = Color(0xFFFAD29E)   // Fun fact
         )
+
+        /** Thèmes des jeux de la Kids Zone (spec US-35) : Quiz = forêt, Memory = neige, Cherche et trouve = savane. */
+        val KidsForest = Kids.copy(
+            background = Color(0xFF173F2C), primary = Color(0xFF2F6E4C), action = Color(0xFFFFC857),
+            pale = Color(0xFFD8F3C9), primaryStrong = Color(0xFF2F6E4C)
+        )
+        val KidsSnow = Kids.copy(
+            background = Color(0xFF1E3557), primary = Color(0xFF3D5A85), action = Color(0xFF8FD3FF),
+            pale = Color(0xFFE3F2FF), accent = Color(0xFFFFD6E8), primaryStrong = Color(0xFF3D5A85)
+        )
+        val KidsSavanna = Kids.copy(
+            background = Color(0xFF5E2A0E), primary = Color(0xFF8A4A1E), action = Color(0xFFFFB347),
+            pale = Color(0xFFFFE3B8), primaryStrong = Color(0xFF8A4A1E)
+        )
     }
 }

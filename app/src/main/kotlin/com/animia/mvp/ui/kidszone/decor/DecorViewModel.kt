@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.animia.mvp.AnimIAApplication
+import com.animia.mvp.domain.model.Habitat
 import com.animia.mvp.domain.model.KidsAnimal
 import com.animia.mvp.domain.model.KidsScene
 import com.animia.mvp.domain.model.KidsScenes
@@ -47,6 +48,12 @@ class DecorViewModel(
     private fun loadPhoto(animal: KidsAnimal) = viewModelScope.launch {
         val url = runCatching { encyclopedia.findImage(animal.scientificName, animal.name) }.getOrNull()
         if (!url.isNullOrBlank()) _state.update { it.copy(photos = it.photos + (animal.name to url)) }
+    }
+
+    /** Décor du jeu sélectionné (spec US-35). */
+    fun show(habitat: Habitat) = _state.update {
+        val index = KidsScenes.indexOf(habitat)
+        if (index == it.sceneIndex) it else it.copy(sceneIndex = index, bubble = null, tapped = null)
     }
 
     fun nextScene() = _state.update { it.copy(sceneIndex = KidsScenes.next(it.sceneIndex), bubble = null, tapped = null) }
