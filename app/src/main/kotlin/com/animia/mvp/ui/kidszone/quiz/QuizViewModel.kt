@@ -8,11 +8,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.animia.mvp.AnimIAApplication
 import com.animia.mvp.domain.model.KidsAnimal
 import com.animia.mvp.domain.model.KidsAnimals
-import com.animia.mvp.domain.port.EncyclopediaRepository
+import com.animia.mvp.domain.usecase.PickAnimalsWithPhotosUseCase
 import com.animia.mvp.domain.usecase.QuizGame
 import kotlin.random.Random
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +25,7 @@ sealed interface QuizUiState {
 
 /** Quiz « Reconnais l'animal » : prépare les photos puis suit la partie (spec US-18a). */
 class QuizViewModel(
-    private val encyclopedia: EncyclopediaRepository,
+    private val pickAnimals: PickAnimalsWithPhotosUseCase,
     private val bank: List<KidsAnimal> = KidsAnimals.ALL,
     private val random: Random = Random.Default
 ) : ViewModel() {
@@ -42,17 +40,11 @@ class QuizViewModel(
     fun newGame() {
         _state.value = QuizUiState.Loading
         viewModelScope.launch {
-            // On cherche les photos de 10 candidats en parallèle et on garde les 5 premiers qui en ont une.
-            val candidates = bank.shuffled(random).take(CANDIDATES)
-            val withPhotos = candidates
-                .map { animal -> async { animal to runCatching { encyclopedia.findImage(animal.scientificName, animal.name) }.getOrNull() } }
-                .awaitAll()
-                .filter { (_, url) -> !url.isNullOrBlank() }
-                .take(QuizGame.QUESTIONS)
-            _state.value = if (withPhotos.size < QuizGame.QUESTIONS) {
+            val animals = pickAnimals(bank, QuizGame.QUESTIONS, random)
+            _state.value = if (animals.size < QuizGame.QUESTIONS) {
                 QuizUiState.NoPhotos
             } else {
-                QuizUiState.Playing(QuizGame(withPhotos.map { (animal, url) ->
+                QuizUiState.Playing(QuizGame(animals.map { (animal, url) ->
                     QuizGame.questionFor(animal, bank, random).copy(imageUrl = url)
                 }))
             }
@@ -68,12 +60,10 @@ class QuizViewModel(
     }
 
     companion object {
-        private const val CANDIDATES = 10
-
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as AnimIAApplication
-                QuizViewModel(app.container.encyclopedia)
+                QuizViewModel(app.container.pickAnimalsWithPhotos)
             }
         }
     }

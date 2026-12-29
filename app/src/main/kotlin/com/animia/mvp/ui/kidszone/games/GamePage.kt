@@ -1,0 +1,72 @@
+package com.animia.mvp.ui.kidszone.games
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.animia.mvp.ui.components.Mascot
+import com.animia.mvp.ui.navigation.LocalNavBarClearance
+import com.animia.mvp.ui.theme.AnimIATheme
+
+/** Page commune des jeux de la Kids Zone : fond prune, flèche Retour, titre, contenu défilant. */
+@Composable
+fun GamePage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    BackHandler(onBack = onBack)
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(AnimIATheme.colors.background)
+            .statusBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp)
+            .padding(bottom = LocalNavBarClearance.current + 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = AnimIATheme.colors.pale)
+            }
+            Text(title, style = AnimIATheme.typography.title, color = AnimIATheme.colors.pale,
+                modifier = Modifier.semantics { heading() })
+        }
+        content()
+    }
+}
+
+/** Chenille + message : chargement des photos, ou absence de réseau. */
+@Composable
+fun ColumnScope.GameWaiting(message: String, loading: Boolean) {
+    Spacer(Modifier.height(40.dp))
+    Mascot(size = 160.dp, withBackground = false)
+    if (loading) CircularProgressIndicator(color = AnimIATheme.colors.pale, modifier = Modifier.size(28.dp))
+    Text(message, style = AnimIATheme.typography.subtitle, color = Color.White, textAlign = TextAlign.Center)
+}
+
+const val PREPARING = "Je prépare le jeu…"
+const val NEED_INTERNET = "Il faut internet pour voir les photos des animaux."
