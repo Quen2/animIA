@@ -4,7 +4,7 @@ import com.animia.mvp.domain.model.ConversationTurn
 import com.animia.mvp.domain.model.Speaker
 import com.animia.mvp.domain.port.AssistantGateway
 
-/** Adaptateur : branche l'assistant du domaine sur l'API de chat Groq (Llama 3.3). */
+/** Adaptateur : branche l'assistant du domaine sur l'API de chat Groq (modèle : `GroqModels.CHAT`). */
 class GroqAssistantGateway(
     private val api: GroqApi,
     private val apiKey: String

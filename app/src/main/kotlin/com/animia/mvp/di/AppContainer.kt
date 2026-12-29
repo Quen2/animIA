@@ -3,6 +3,7 @@ package com.animia.mvp.di
 import android.content.Context
 import com.animia.mvp.BuildConfig
 import com.animia.mvp.data.audio.YamnetSoundRecognizer
+import com.animia.mvp.data.ml.AndroidPhotoLoader
 import com.animia.mvp.data.ml.PhotoLoader
 import com.animia.mvp.data.ml.TfliteImageRecognizer
 import com.animia.mvp.data.remote.RetrofitFactory
@@ -74,7 +75,7 @@ class AppContainer(context: Context) {
             userAgent = RetrofitFactory.APP_USER_AGENT
         )
 
-    val photoLoader by lazy { PhotoLoader(appContext) }
+    val photoLoader: PhotoLoader by lazy { AndroidPhotoLoader(appContext) }
 
     val soundRecognizer: AnimalSoundRecognizer by lazy { YamnetSoundRecognizer(appContext) }
 

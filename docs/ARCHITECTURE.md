@@ -90,3 +90,16 @@ avec cache (`CachedArticleRepository` qui enveloppe `PubMedArticleRepository`).
 - **Un test par scénario de la spec** OpenSpec du ticket, avec un nom qui se lit comme une phrase.
 - Le domaine ne doit importer aucune classe `android.*` : sinon ses règles ne sont plus testables
   sur la JVM.
+- **Adaptateurs réseau** : MockWebServer (faux serveur HTTP local) ; le vrai client Retrofit pointe
+  dessus (voir `GroqAssistantGatewayTest`). Aucun accès à internet pendant les tests.
+- **ViewModel** : `Dispatchers.setMain(StandardTestDispatcher())` puis `advanceUntilIdle()`
+  (voir `ChatViewModelTest`, avec de faux ports).
+- **Interface** : tests Compose dans `app/src/androidTest`, sur des écrans sans ViewModel (tutoriel,
+  menu des jeux, accueil Kids Zone). Lancer avec un émulateur ou un téléphone branché :
+  `./gradlew connectedDebugAndroidTest`.
+
+| Couche | Ce qui est testé |
+|---|---|
+| Domaine | règles des 3 jeux, Fun Fact (garde-fous), photo (repli hors ligne), question (nom latin, nom français), articles et fiche, assistant, résumé d'article, décors |
+| Données | parseurs IA et PubMed, Groq / PubMed / Wikipédia sur faux serveur, historique JSON |
+| Interface | ViewModel du chat (réponse, 401, Réessayer), messages d'erreur, Markdown léger, tutoriel, menu des jeux, accueil Kids Zone |
