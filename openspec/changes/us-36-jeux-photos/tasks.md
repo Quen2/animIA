@@ -1,0 +1,4 @@
+- [ ] 1.1 `photoUrl` choisie pour les 18 animaux + test (https, pas de carte).
+- [ ] 1.2 `KidsPhotos` (choisie puis Wikipédia) utilisé par le décor, les jeux et Cherche et trouve.
+- [ ] 1.3 Memory : deux photos identiques par paire, nom affiché une fois trouvée ; tests mis à jour.
+- [ ] 1.4 Build + tests ; émulateur : photos des 3 décors, une partie de Memory, captures.
