@@ -1,0 +1,5 @@
+- [ ] 1.1 Consignes : détails 80–110 mots, résumé ≤ 60 mots, titres ; garde-fou `ShortAnswer.clip`.
+- [ ] 1.2 `TranslateTitlesUseCase` + tests (lecture numérotée, lignes manquantes, échec).
+- [ ] 1.3 État + ViewModel : titres traduits chargés après les articles.
+- [ ] 1.4 Écran : en-tête compact, bulle, boutons « Plus de détails » / « Articles (N) », page des articles, titres traduits.
+- [ ] 1.5 Build + tests ; émulateur : réponse sans défiler, détails, articles, titre traduit, captures.
