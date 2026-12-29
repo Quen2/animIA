@@ -1,0 +1,4 @@
+- [ ] 1.1 `particleAt` + tests (dans la scène, boucle, nuages horizontaux, flocons verticaux).
+- [ ] 1.2 `DecorParticles` (Canvas + horloge) dans `DecorScene` et `SeekScreen`.
+- [ ] 1.3 Respiration des médaillons ; `rememberAnimationsEnabled()`.
+- [ ] 1.4 Build + tests ; émulateur : 3 décors animés, toucher pendant le mouvement, animations supprimées.
