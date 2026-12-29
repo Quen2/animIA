@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.consultation.article.ArticleDetailScreen
+import com.animia.mvp.ui.consultation.article.ArticlesPage
 import com.animia.mvp.ui.consultation.components.AskActions
 import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -134,7 +135,9 @@ fun ChatScreen(
     // Incrémenté par « Une autre question ? » : redonne le focus au champ de saisie.
     var focusSignal by remember { mutableIntStateOf(0) }
     val hasConversation = state.hasConversation
-    LaunchedEffect(state.openedArticle != null) { onOverlayChange(state.openedArticle != null) }
+    var showArticles by remember { mutableStateOf(false) }
+    val overlay = showArticles || state.openedArticle != null
+    LaunchedEffect(overlay) { onOverlayChange(overlay) }
 
     val actions = AskActions(
         onSend = viewModel::sendUserText,
@@ -169,8 +172,7 @@ fun ChatScreen(
                     state = state,
                     padding = PaddingValues(0.dp),
                     onToggleDetails = viewModel::toggleLastAnswerDetails,
-                    onAnotherQuestion = { focusSignal++ },
-                    onOpenArticle = viewModel::openArticle,
+                    onOpenArticles = { showArticles = true },
                     modifier = Modifier.weight(1f)
                 )
                 AskPanel(actions, live, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), focusSignal)
@@ -186,11 +188,20 @@ fun ChatScreen(
             Modifier.align(Alignment.BottomCenter).imePadding().padding(bottom = LocalNavBarClearance.current)
         ) { data -> Snackbar(data, actionColor = AnimIATheme.colors.primary) }
 
+        if (showArticles) {
+            ArticlesPage(
+                articles = state.articles,
+                titles = state.articleTitles,
+                onBack = { showArticles = false },
+                onOpen = viewModel::openArticle
+            )
+        }
         // L'écran d'article se pose par-dessus : le fil reste composé et garde sa position (spec US-12).
         state.openedArticle?.let { detail ->
             ArticleDetailScreen(
                 detail = detail,
                 animalImageUrl = state.animalImageUrl,
+                frenchTitle = state.articleTitles[detail.article.id],
                 onBack = viewModel::closeArticle,
                 onLinkUnavailable = { viewModel.reportError(LINK_UNAVAILABLE) }
             )

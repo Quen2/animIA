@@ -24,10 +24,9 @@ object AssistantPrompts {
     """.trimIndent()
 
     val DETAILED_INSTRUCTION = """
-        Donne maintenant une réponse DÉTAILLÉE (8 à 15 phrases) qui développe ta
-        réponse précédente : contexte, habitat, comportement, alimentation, statut
-        de conservation, faits notables. Reste rigoureux et concret.
-        Cite les articles [1], [2] etc. quand pertinent.
+        Donne maintenant une réponse plus complète, de 80 à 110 mots (5 ou 6 phrases courtes),
+        qui développe ta réponse précédente : habitat, comportement, alimentation, statut de
+        conservation, un fait notable. Reste rigoureux et concret, sans liste ni titre.
     """.trimIndent()
 
     const val DETAILED_REQUEST = "Développe ta dernière réponse avec plus de détails."
@@ -45,8 +44,15 @@ object AssistantPrompts {
     /** Consigne pour résumer un article scientifique (spec US-12). */
     val ARTICLE_SUMMARY = """
         Tu résumes un article scientifique pour le grand public, en français simple.
-        Écris 3 à 5 phrases courtes, sans jargon, sans titre ni liste, sans Markdown.
+        Écris 2 ou 3 phrases courtes, 60 mots au maximum, sans jargon, sans titre ni liste, sans Markdown.
         N'utilise que les informations du résumé fourni ; n'invente rien.
+    """.trimIndent()
+
+    /** Consigne de traduction des titres d'articles (spec US-34). */
+    val ARTICLE_TITLES = """
+        Traduis chaque titre d'article scientifique en français courant et simplifie-le pour le grand
+        public : 15 mots au maximum, sans jargon, sans nom d'auteur ni ponctuation finale.
+        Réponds uniquement par la liste, une ligne par titre, avec le même numéro : « 1. … ».
     """.trimIndent()
 
     fun withArticles(animal: String, abstracts: String): String = buildString {

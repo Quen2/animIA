@@ -44,8 +44,7 @@ fun ConversationContent(
     state: ChatUiState,
     padding: PaddingValues,
     onToggleDetails: () -> Unit,
-    onAnotherQuestion: () -> Unit,
-    onOpenArticle: (ScientificArticle) -> Unit,
+    onOpenArticles: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -75,7 +74,13 @@ fun ConversationContent(
 
         items(state.messages, key = { "m${it.id}" }) { message ->
             if (message == lastAssistant) {
-                AnswerCard(message, message.id in state.expandedMessageIds, onToggleDetails, onAnotherQuestion)
+                AnswerCard(
+                    message = message,
+                    isExpanded = message.id in state.expandedMessageIds,
+                    articleCount = state.articles.size,
+                    onToggleDetails = onToggleDetails,
+                    onOpenArticles = onOpenArticles
+                )
             } else {
                 MessageBubble(message = message)
             }
@@ -95,20 +100,6 @@ fun ConversationContent(
             }
         }
 
-        if (state.articles.isNotEmpty()) {
-            item {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "${state.articles.size} articles",
-                    fontWeight = FontWeight.Bold,
-                    color = AnimIATheme.colors.primary,
-                    fontSize = 18.sp
-                )
-            }
-            items(state.articles, key = { "a${it.id}" }) { article ->
-                ArticleCard(article = article, imageUrl = state.animalImageUrl, onClick = { onOpenArticle(article) })
-            }
-        }
     }
 }
 
@@ -119,7 +110,7 @@ private fun AnimalHeader(imageUrl: String?, name: String?, scientificName: Strin
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        AnimalAvatar(imageUrl = imageUrl, size = 80.dp)
+        AnimalAvatar(imageUrl = imageUrl, size = 56.dp)
         Column {
             name?.let {
                 Text(text = it, color = AnimIATheme.colors.primary, fontWeight = FontWeight.Bold, fontSize = 20.sp)

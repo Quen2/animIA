@@ -14,7 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,54 +36,64 @@ import com.animia.mvp.R
 import com.animia.mvp.ui.consultation.ChatMessage
 import com.animia.mvp.ui.theme.AnimIATheme
 
-/** Dernière réponse de l'IA, présentée par la chenille au livre (Figma « Articles », spec US-09). */
+/**
+ * Dernière réponse de l'IA, présentée par la chenille au livre (spec US-09, US-34) : une bulle large
+ * qui tient sur l'écran, puis « Plus de détails » et « Articles (N) ».
+ */
 @Composable
 fun AnswerCard(
     message: ChatMessage,
     isExpanded: Boolean,
+    articleCount: Int,
     onToggleDetails: () -> Unit,
-    onAnotherQuestion: () -> Unit
+    onOpenArticles: () -> Unit
 ) {
     val shown = if (isExpanded) message.expandedContent ?: message.content else message.content
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        Column(Modifier.width(104.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val colors = AnimIATheme.colors
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Image(
                 painter = painterResource(R.drawable.mascot_book),
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                modifier = Modifier.width(64.dp).padding(top = 4.dp)
             )
-            TextButton(onClick = onAnotherQuestion, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(
-                    "Une autre question ?",
-                    color = AnimIATheme.colors.primary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    lineHeight = 14.sp
-                )
-            }
-        }
-        Column(Modifier.weight(1f)) {
             Text(
                 text = lightMarkdown(shown),
-                color = AnimIATheme.colors.onPrimary,
+                color = colors.text,
                 fontSize = 15.sp,
                 lineHeight = 21.sp,
                 modifier = Modifier
+                    .weight(1f)
                     .semantics { contentDescription = "Réponse d'AnimIA : $shown" }
-                    .background(AnimIATheme.colors.primary, AnswerBubbleShape)
+                    .background(colors.pale, AnswerBubbleShape)
                     .padding(start = TAIL_WIDTH + 14.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)
             )
-            SentTime(message.sentAt)
-            OutlinedButton(
-                onClick = onToggleDetails,
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, AnimIATheme.colors.primary),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = AnimIATheme.colors.primary),
-                modifier = Modifier.padding(start = TAIL_WIDTH, top = 4.dp)
-            ) {
-                Text(if (isExpanded) "Voir moins" else "Voir plus de détails", fontSize = 13.sp)
-            }
         }
+        Row(
+            Modifier.fillMaxWidth().padding(start = 66.dp + TAIL_WIDTH, top = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            PillButton(if (isExpanded) "Moins de détails" else "Plus de détails", filled = true, onClick = onToggleDetails)
+            if (articleCount > 0) PillButton("Articles ($articleCount) ↗", filled = false, onClick = onOpenArticles)
+        }
+    }
+}
+
+/** Bouton pilule (style Agroverde) : blanc plein ou contour clair. */
+@Composable
+fun PillButton(label: String, filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = AnimIATheme.colors
+    OutlinedButton(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        border = BorderStroke(1.dp, if (filled) colors.action else colors.text.copy(alpha = 0.4f)),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (filled) colors.action else Color.Transparent,
+            contentColor = if (filled) colors.onPrimary else colors.text
+        ),
+        modifier = modifier.heightIn(min = 48.dp)
+    ) {
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
 }
 

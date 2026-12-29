@@ -33,6 +33,8 @@ data class ChatUiState(
     val currentScientificName: String? = null,
     val animalImageUrl: String? = null,
     val articles: List<ScientificArticle> = emptyList(),
+    /** Titres des articles traduits en français simple (id → titre), spec US-34. */
+    val articleTitles: Map<String, String> = emptyMap(),
     val expandedMessageIds: Set<Long> = emptySet(),
     val partialVoice: String = "",
     /** Texte final de la dictée, à copier dans le champ de saisie (puis remis à null). */
