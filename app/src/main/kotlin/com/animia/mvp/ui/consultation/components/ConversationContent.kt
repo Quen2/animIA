@@ -41,12 +41,14 @@ fun ConversationContent(
     onToggleDetails: () -> Unit
 ) {
     val listState = rememberLazyListState()
-    val lastAssistant = state.messages.lastOrNull { it.role == ChatRole.ASSISTANT }
+    // La dernière réponse de l'IA, seulement si c'est le dernier message (pas un message d'information).
+    val lastAssistant = state.messages.lastOrNull()?.takeIf { it.role == ChatRole.ASSISTANT && !it.isInfo }
     val isIdle = state.status == Status.IDLE
 
-    // Descend sur le dernier message (index : carte de l'animal en 0, puis les messages).
+    // Descend sur le dernier message (la carte de l'animal, si elle est là, est l'élément 0).
     LaunchedEffect(state.messages.size, isIdle) {
-        if (state.messages.isNotEmpty()) listState.animateScrollToItem(state.messages.size)
+        val headerCount = if (state.currentAnimal != null) 1 else 0
+        if (state.messages.isNotEmpty()) listState.animateScrollToItem(state.messages.size - 1 + headerCount)
     }
 
     LazyColumn(
@@ -57,7 +59,9 @@ fun ConversationContent(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { AnimalHeader(state.animalImageUrl, state.currentAnimal, state.currentScientificName) }
+        if (state.currentAnimal != null) {
+            item { AnimalHeader(state.animalImageUrl, state.currentAnimal, state.currentScientificName) }
+        }
 
         items(state.messages, key = { "m${it.id}" }) { message ->
             if (message == lastAssistant) {

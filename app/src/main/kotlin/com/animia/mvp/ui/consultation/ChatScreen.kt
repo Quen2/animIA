@@ -51,9 +51,6 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val cameraPermission = rememberPermissionState(Manifest.permission.CAMERA)
-    val micPermission = rememberPermissionState(Manifest.permission.RECORD_AUDIO)
-
     // URI temporaire où la caméra écrit la photo pleine résolution
     var pendingPhotoUri by remember { mutableStateOf<Uri?>(null) }
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
@@ -86,28 +83,39 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
         if (result == SnackbarResult.ActionPerformed) viewModel.retry()
     }
 
-    val startCamera = {
-        if (cameraPermission.status.isGranted) {
-            val uri = createImageUri(context)
-            pendingPhotoUri = uri
-            takePicture.launch(uri)
+    val launchCamera = {
+        val uri = createImageUri(context)
+        pendingPhotoUri = uri
+        takePicture.launch(uri)
+    }
+    // Si la permission est accordée, l'action demandée démarre aussitôt ; sinon on explique pourquoi.
+    val cameraPermission = rememberPermissionState(Manifest.permission.CAMERA) { granted ->
+        if (granted) launchCamera() else viewModel.reportError(CAMERA_DENIED)
+    }
+    var pendingMicAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val micPermission = rememberPermissionState(Manifest.permission.RECORD_AUDIO) { granted ->
+        if (granted) pendingMicAction?.invoke() else viewModel.reportError(MIC_DENIED)
+        pendingMicAction = null
+    }
+    val withMic = { action: () -> Unit ->
+        if (micPermission.status.isGranted) {
+            action()
         } else {
-            cameraPermission.launchPermissionRequest()
+            pendingMicAction = action
+            micPermission.launchPermissionRequest()
         }
+    }
+
+    val startCamera = {
+        if (cameraPermission.status.isGranted) launchCamera() else cameraPermission.launchPermissionRequest()
     }
     val openGallery = {
         pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
     val toggleVoice = {
-        when {
-            state.status == Status.LISTENING -> speechHelper.stop()
-            micPermission.status.isGranted -> speechHelper.start()
-            else -> micPermission.launchPermissionRequest()
-        }
+        if (state.status == Status.LISTENING) speechHelper.stop() else withMic { speechHelper.start() }
     }
-    val recordSound = {
-        if (micPermission.status.isGranted) viewModel.recordAnimalSound() else micPermission.launchPermissionRequest()
-    }
+    val recordSound = { withMic { viewModel.recordAnimalSound() } }
 
     // Accueil tant que rien n'est demandé ; « writing » = chat ouvert depuis l'accueil, encore vide.
     var writing by rememberSaveable { mutableStateOf(false) }
@@ -135,6 +143,9 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
                     isListening = state.status == Status.LISTENING,
                     onSoundRecord = recordSound,
                     isRecording = state.status == Status.RECORDING,
+                    liveText = state.partialVoice,
+                    dictatedText = state.voiceDraft,
+                    onDictationConsumed = viewModel::consumeVoiceDraft,
                     autoFocus = writing && !state.hasConversation,
                     modifier = Modifier.padding(bottom = LocalNavBarClearance.current)
                 )
@@ -161,6 +172,11 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
         }
     }
 }
+
+private const val CAMERA_DENIED =
+    "Sans accès à l'appareil photo, je ne peux pas voir l'animal. Tu peux l'autoriser dans les réglages du téléphone."
+private const val MIC_DENIED =
+    "Sans accès au micro, je ne peux pas t'écouter. Tu peux l'autoriser dans les réglages du téléphone."
 
 /** Crée une URI FileProvider dans le cache où la caméra écrira la photo pleine résolution. */
 private fun createImageUri(context: Context): Uri {

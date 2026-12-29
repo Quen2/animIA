@@ -57,12 +57,23 @@ fun ChatInputBar(
     onSoundRecord: () -> Unit,
     isRecording: Boolean,
     autoFocus: Boolean = false,
+    liveText: String = "",
+    dictatedText: String? = null,
+    onDictationConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = AnimIATheme.colors
     var text by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(autoFocus) { if (autoFocus) focusRequester.requestFocus() }
+    // Fin de dictée : le texte reconnu remplace le champ, l'utilisateur peut le corriger.
+    LaunchedEffect(dictatedText) {
+        dictatedText?.let {
+            text = it
+            onDictationConsumed()
+        }
+    }
+    val shownText = if (isListening && liveText.isNotBlank()) liveText else text
     val send = {
         if (text.isNotBlank()) {
             onSend(text)
@@ -79,7 +90,7 @@ fun ChatInputBar(
     ) {
         AddMenu(onGallery = onGallery, onSoundRecord = onSoundRecord, isRecording = isRecording)
         TextField(
-            value = text,
+            value = shownText,
             onValueChange = { text = it },
             modifier = Modifier
                 .weight(1f)
@@ -99,7 +110,7 @@ fun ChatInputBar(
             keyboardActions = KeyboardActions(onSend = { send() })
         )
         BarIcon(Icons.Outlined.PhotoCamera, "Prendre une photo", onCamera)
-        if (text.isBlank()) {
+        if (shownText.isBlank() || isListening) {
             BarIcon(
                 if (isListening) Icons.Rounded.MicOff else Icons.Rounded.Mic,
                 if (isListening) "Arrêter la dictée" else "Dicter une question",
