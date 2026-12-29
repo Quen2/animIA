@@ -12,6 +12,9 @@ phrase de 51 mots. La consigne seule ne suffit pas : il faut un garde-fou dans l
   phrases entières qui tiennent ; si la première phrase dépasse à elle seule, on la coupe au dernier
   « ; » ou « , » avant la limite et on termine par « … ». Le bouton « Voir plus de détails » reste
   là pour la suite.
+- Constaté dans l'émulateur : à « Parle-moi du renard roux », l'IA résumait les articles (SARS‑CoV‑2)
+  au lieu de présenter l'animal. La consigne demande désormais une présentation pour les questions
+  générales.
 - La réponse détaillée, les résumés d'articles et les Fun Facts ne sont pas touchés.
 
 ## Capabilities

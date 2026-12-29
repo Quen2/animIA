@@ -16,6 +16,14 @@ longue SHALL être raccourcie en gardant les phrases entières qui tiennent dans
 - **WHEN** l'assistant répond par une seule phrase de 51 mots
 - **THEN** la phrase est coupée au dernier « ; » ou « , » avant la limite, et se termine par « … »
 
+### Requirement: Présentation de l'animal
+Pour une question générale (« Parle-moi du renard roux »), la consigne SHALL demander une présentation
+de l'animal (apparence, habitat, alimentation) plutôt qu'un résumé des articles scientifiques.
+
+#### Scenario: Question ouverte
+- **WHEN** l'utilisateur écrit « Parle-moi du renard roux »
+- **THEN** la réponse décrit l'animal lui-même, pas le sujet d'un article (ex. un virus)
+
 ### Requirement: Réponses longues non touchées
 La réponse détaillée (« Voir plus de détails »), les résumés d'articles et les Fun Facts SHALL ne pas
 être raccourcis par cette règle.
