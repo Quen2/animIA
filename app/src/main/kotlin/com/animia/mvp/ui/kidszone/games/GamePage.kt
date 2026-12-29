@@ -31,12 +31,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.navigation.LocalNavBarClearance
+import com.animia.mvp.ui.navigation.LocalPageActive
 import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Page commune des jeux de la Kids Zone : fond prune, flèche Retour, titre, contenu défilant. */
 @Composable
 fun GamePage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    BackHandler(onBack = onBack)
+    BackHandler(enabled = LocalPageActive.current, onBack = onBack)
     Column(
         Modifier
             .fillMaxSize()

@@ -45,7 +45,8 @@ fun ConversationContent(
     padding: PaddingValues,
     onToggleDetails: () -> Unit,
     onAnotherQuestion: () -> Unit,
-    onOpenArticle: (ScientificArticle) -> Unit
+    onOpenArticle: (ScientificArticle) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
     // La dernière réponse de l'IA, seulement si c'est le dernier message (pas un message d'information).
@@ -62,7 +63,7 @@ fun ConversationContent(
 
     LazyColumn(
         state = listState,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(padding),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),

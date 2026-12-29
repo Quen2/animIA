@@ -46,11 +46,12 @@ import com.animia.mvp.ui.theme.AnimIATheme
 /** Écran « Historique » (Figma « Historique ») : sections Photo et Recherche (spec US-13 à US-15). */
 @Composable
 fun HistoryScreen(
-    onBack: () -> Unit,
+    /** Null quand l'historique est une page glissable (Retour géré par la racine). */
+    onBack: (() -> Unit)?,
     onOpen: (SavedConsultation) -> Unit,
     viewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory)
 ) {
-    BackHandler(onBack = onBack)
+    if (onBack != null) BackHandler(onBack = onBack)
     val consultations by viewModel.consultations.collectAsState()
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     ForestPage(

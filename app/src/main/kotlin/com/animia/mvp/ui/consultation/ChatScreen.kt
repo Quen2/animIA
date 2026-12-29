@@ -1,25 +1,30 @@
 package com.animia.mvp.ui.consultation
 
+import com.animia.mvp.ui.consultation.components.HomeIntro
+import com.animia.mvp.ui.consultation.components.ForestBackdrop
+import com.animia.mvp.ui.consultation.components.AskPanel
+import com.animia.mvp.ui.consultation.components.AskLiveState
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
 import android.Manifest
 import android.content.Context
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.consultation.article.ArticleDetailScreen
-import com.animia.mvp.ui.history.HistoryScreen
 import com.animia.mvp.ui.consultation.components.AskActions
 import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -37,8 +42,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.animia.mvp.data.audio.SpeechRecognizerHelper
-import com.animia.mvp.ui.consultation.components.ChatInputBar
-import com.animia.mvp.ui.consultation.components.ConsultationHome
 import com.animia.mvp.ui.consultation.components.ConsultationTopBar
 import com.animia.mvp.ui.consultation.components.ConversationContent
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -47,10 +50,17 @@ import com.google.accompanist.permissions.rememberPermissionState
 import java.io.File
 import com.animia.mvp.ui.theme.AnimIATheme
 
-/** Écran de consultation : branche l'UI sur le ViewModel et gère caméra, galerie, micro. */
+/**
+ * Accueil de la consultation (spec US-33) : la mascotte et la zone de question, puis la conversation
+ * sur la même page et le même fond. Branche l'UI sur le ViewModel et gère caméra, galerie, micro.
+ */
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
-fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Factory)) {
+fun ChatScreen(
+    viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Factory),
+    onOpenSettings: () -> Unit = {},
+    onOverlayChange: (Boolean) -> Unit = {}
+) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -121,91 +131,74 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
     }
     val recordSound = { withMic { viewModel.recordAnimalSound() } }
 
-    // Accueil tant que rien n'est demandé ; « writing » = chat ouvert depuis l'accueil, encore vide.
-    var writing by rememberSaveable { mutableStateOf(false) }
-    var showHistory by rememberSaveable { mutableStateOf(false) }
     // Incrémenté par « Une autre question ? » : redonne le focus au champ de saisie.
     var focusSignal by remember { mutableIntStateOf(0) }
-    val showHome = !state.hasConversation && !writing
-    BackHandler(enabled = writing && !state.hasConversation) { writing = false }
+    val hasConversation = state.hasConversation
+    LaunchedEffect(state.openedArticle != null) { onOverlayChange(state.openedArticle != null) }
 
-    // L'écran d'article se pose par-dessus : le fil reste composé et garde sa position (spec US-12).
+    val actions = AskActions(
+        onSend = viewModel::sendUserText,
+        onCamera = startCamera,
+        onGallery = openGallery,
+        onVoiceToggle = toggleVoice,
+        onSound = recordSound
+    )
+    val live = AskLiveState(
+        isListening = state.status == Status.LISTENING,
+        isRecording = state.status == Status.RECORDING,
+        liveText = state.partialVoice,
+        dictatedText = state.voiceDraft,
+        onDictationConsumed = viewModel::consumeVoiceDraft
+    )
+
     Box(Modifier.fillMaxSize()) {
-    Scaffold(
-        containerColor = AnimIATheme.colors.surface,
-        contentWindowInsets = WindowInsets(0),
-        snackbarHost = {
-            // Sur l'accueil (sans barre de saisie), on s'écarte nous-mêmes de la barre de navigation.
-            SnackbarHost(
-                snackbarHostState,
-                Modifier.padding(bottom = if (showHome) LocalNavBarClearance.current else 0.dp)
-            ) { data -> Snackbar(data, actionColor = AnimIATheme.colors.pale) }
-        },
-        topBar = { if (!showHome) ConsultationTopBar(onReset = { viewModel.resetConversation(); writing = false }) },
-        bottomBar = {
-            if (!showHome) {
-                ChatInputBar(
-                    onSend = viewModel::sendUserText,
-                    onCamera = startCamera,
-                    onGallery = openGallery,
-                    onVoiceToggle = toggleVoice,
-                    isListening = state.status == Status.LISTENING,
-                    onSoundRecord = recordSound,
-                    isRecording = state.status == Status.RECORDING,
-                    focusSignal = focusSignal,
-                    liveText = state.partialVoice,
-                    dictatedText = state.voiceDraft,
-                    onDictationConsumed = viewModel::consumeVoiceDraft,
-                    autoFocus = writing && !state.hasConversation,
-                    modifier = Modifier.padding(bottom = LocalNavBarClearance.current)
+        ForestBackdrop()
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .imePadding()
+                .padding(bottom = LocalNavBarClearance.current)
+        ) {
+            ConsultationTopBar(
+                onSettings = onOpenSettings,
+                onReset = if (hasConversation) viewModel::resetConversation else null
+            )
+            if (hasConversation) {
+                ConversationContent(
+                    state = state,
+                    padding = PaddingValues(0.dp),
+                    onToggleDetails = viewModel::toggleLastAnswerDetails,
+                    onAnotherQuestion = { focusSignal++ },
+                    onOpenArticle = viewModel::openArticle,
+                    modifier = Modifier.weight(1f)
                 )
+                AskPanel(actions, live, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), focusSignal)
+            } else {
+                Spacer(Modifier.weight(1f))
+                HomeIntro(state.status, Modifier.fillMaxWidth())
+                AskPanel(actions, live, Modifier.padding(horizontal = 24.dp), focusSignal)
+                Spacer(Modifier.weight(1f))
             }
         }
-    ) { padding ->
-        when {
-            showHome -> ConsultationHome(
-                status = state.status,
-                actions = AskActions(
-                    onAsk = { writing = true },
-                    onCamera = startCamera,
-                    onGallery = openGallery,
-                    onVoice = { writing = true; toggleVoice() },
-                    onSound = { writing = true; recordSound() }
-                ),
-                onHistory = { showHistory = true }
-            )
-            state.hasConversation -> ConversationContent(
-                state = state,
-                padding = padding,
-                onToggleDetails = viewModel::toggleLastAnswerDetails,
-                onAnotherQuestion = { focusSignal++ },
-                onOpenArticle = viewModel::openArticle
-            )
-            else -> Box(Modifier.fillMaxSize().padding(padding))
-        }
-    }
-    if (showHistory) {
-        HistoryScreen(
-            onBack = { showHistory = false },
-            onOpen = { saved ->
-                viewModel.restore(saved)
-                showHistory = false
-                writing = false
-            }
-        )
-    }
-    state.openedArticle?.let { detail ->
-        ArticleDetailScreen(
-            detail = detail,
-            animalImageUrl = state.animalImageUrl,
-            onBack = viewModel::closeArticle,
-            onLinkUnavailable = { viewModel.reportError(LINK_UNAVAILABLE) }
-        )
         SnackbarHost(
             snackbarHostState,
-            Modifier.align(Alignment.BottomCenter).padding(bottom = LocalNavBarClearance.current)
-        ) { data -> Snackbar(data, actionColor = AnimIATheme.colors.pale) }
-    }
+            Modifier.align(Alignment.BottomCenter).imePadding().padding(bottom = LocalNavBarClearance.current)
+        ) { data -> Snackbar(data, actionColor = AnimIATheme.colors.primary) }
+
+        // L'écran d'article se pose par-dessus : le fil reste composé et garde sa position (spec US-12).
+        state.openedArticle?.let { detail ->
+            ArticleDetailScreen(
+                detail = detail,
+                animalImageUrl = state.animalImageUrl,
+                onBack = viewModel::closeArticle,
+                onLinkUnavailable = { viewModel.reportError(LINK_UNAVAILABLE) }
+            )
+            SnackbarHost(
+                snackbarHostState,
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)
+            ) { data -> Snackbar(data, actionColor = AnimIATheme.colors.primary) }
+        }
     }
 }
 

@@ -1,114 +1,132 @@
 package com.animia.mvp.ui.navigation
 
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.core.tween
-import com.animia.mvp.ui.kidszone.KidsZoneTab
-import androidx.core.view.WindowCompat
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.runtime.SideEffect
 import android.app.Activity
-import com.animia.mvp.ui.onboarding.OnboardingScreen
-import com.animia.mvp.AnimIAApplication
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableStateOf
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.animia.mvp.AnimIAApplication
 import com.animia.mvp.ui.consultation.ChatScreen
+import com.animia.mvp.ui.consultation.ChatViewModel
+import com.animia.mvp.ui.history.HistoryScreen
+import com.animia.mvp.ui.kidszone.KidsZoneTab
+import com.animia.mvp.ui.onboarding.OnboardingScreen
 import com.animia.mvp.ui.settings.SettingsScreen
 import com.animia.mvp.ui.theme.AnimIATheme
-import com.animia.mvp.ui.theme.Universe
+import kotlinx.coroutines.launch
 
-/** Racine de l'app : les écrans des onglets en plein écran, la barre flottante posée par-dessus. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Racine de l'app (spec US-33) : trois pages glissables (Historique, Accueil, Kids Zone), la barre en
+ * pilule par-dessus, les Réglages et le tutoriel posés au-dessus du tout.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
-fun AnimIAApp(navController: NavHostController = rememberNavController()) {
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val current = TopLevelDestination.entries.firstOrNull { destination ->
-        backStackEntry?.destination?.hasRoute(destination.route::class) == true
-    } ?: TopLevelDestination.HOME
+fun AnimIAApp() {
+    val pages = TopLevelDestination.entries
+    val pager = rememberPagerState(initialPage = TopLevelDestination.START.ordinal) { pages.size }
+    val scope = rememberCoroutineScope()
+    val current = pages[pager.currentPage]
+    val goTo = { destination: TopLevelDestination -> scope.launch { pager.animateScrollToPage(destination.ordinal) }; Unit }
 
     val onboardingStore = (LocalContext.current.applicationContext as AnimIAApplication).container.onboardingStore
-    // Tutoriel au premier lancement, ou rouvert depuis les Réglages (spec US-03).
     var showOnboarding by rememberSaveable { mutableStateOf(!onboardingStore.isDone) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var overlayOnPage by rememberSaveable { mutableStateOf(false) }
+    // Partagé avec l'Accueil (même ViewModel au niveau de l'activité) : rouvrir une consultation.
+    val chat: ChatViewModel = viewModel(factory = ChatViewModel.Factory)
 
-    val universe = if (showOnboarding) Universe.CONSULTATION else current.universe
-    LightStatusBarIcons(enabled = universe == Universe.KIDS)
+    LightStatusBarIcons()
+    BackHandler(enabled = current != TopLevelDestination.START && !showSettings) { goTo(TopLevelDestination.START) }
 
-    AnimIATheme(universe) {
-        // Clavier ouvert : la barre se cache pour laisser la saisie collée au clavier.
+    AnimIATheme(current.universe) {
         val keyboardOpen = WindowInsets.isImeVisible
         val clearance = if (keyboardOpen) 0.dp else
             NavBarClearance + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalNavBarClearance provides clearance) {
-                NavHost(
-                    navController = navController,
-                    startDestination = HomeRoute,
-                    enterTransition = { fadeIn(tween(TAB_FADE_MS)) },
-                    exitTransition = { fadeOut(tween(TAB_FADE_MS)) }
-                ) {
-                    composable<HomeRoute> { ChatScreen() }
-                    composable<KidsZoneRoute> { KidsZoneTab() }
-                    composable<SettingsRoute> { SettingsScreen(onReplayTutorial = { showOnboarding = true }) }
+                HorizontalPager(
+                    state = pager,
+                    beyondViewportPageCount = pages.size - 1,
+                    userScrollEnabled = !keyboardOpen && !overlayOnPage,
+                    key = { pages[it].name }
+                ) { index ->
+                    val page = pages[index]
+                    CompositionLocalProvider(LocalPageActive provides (page == current && !showSettings)) {
+                        AnimIATheme(page.universe) {
+                            when (page) {
+                                TopLevelDestination.HISTORY -> HistoryScreen(
+                                    onBack = null,
+                                    onOpen = { saved -> chat.restore(saved); goTo(TopLevelDestination.HOME) }
+                                )
+                                TopLevelDestination.HOME -> ChatScreen(
+                                    viewModel = chat,
+                                    onOpenSettings = { showSettings = true },
+                                    onOverlayChange = { overlayOnPage = it }
+                                )
+                                TopLevelDestination.KIDS_ZONE -> KidsZoneTab()
+                            }
+                        }
+                    }
+                }
+            }
+            if (!showOnboarding && !keyboardOpen && !overlayOnPage) {
+                AnimIABottomBar(current = current, onSelect = goTo, modifier = Modifier.align(Alignment.BottomCenter))
+            }
+            if (showSettings) {
+                AnimIATheme(TopLevelDestination.HOME.universe) {
+                    BackHandler { showSettings = false }
+                    SettingsScreen(
+                        onBack = { showSettings = false },
+                        onReplayTutorial = { showSettings = false; showOnboarding = true }
+                    )
                 }
             }
             if (showOnboarding) {
-                // Par-dessus le NavHost : la conversation et l'onglet courant sont conservés.
-                OnboardingScreen(onFinish = {
-                    onboardingStore.markDone()
-                    showOnboarding = false
-                    navController.navigateToTab(TopLevelDestination.HOME)
-                })
-            } else if (!keyboardOpen) {
-                AnimIABottomBar(
-                    current = current,
-                    onSelect = navController::navigateToTab,
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                )
+                AnimIATheme(TopLevelDestination.HOME.universe) {
+                    OnboardingScreen(onFinish = {
+                        onboardingStore.markDone()
+                        showOnboarding = false
+                        goTo(TopLevelDestination.HOME)
+                    })
+                }
             }
         }
     }
 }
 
-/** Icônes claires dans la barre d'état sur les fonds sombres (Kids Zone), foncées ailleurs. */
+/** Vrai pour la page affichée : ses Retour internes (jeux) ne s'activent que là. */
+val LocalPageActive = compositionLocalOf { true }
+
+/** Fonds sombres partout (consultation sombre, Kids Zone prune) : icônes claires dans la barre d'état. */
 @Composable
-private fun LightStatusBarIcons(enabled: Boolean) {
+private fun LightStatusBarIcons() {
     val view = LocalView.current
     if (view.isInEditMode) return
     SideEffect {
         val window = (view.context as Activity).window
-        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !enabled
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
     }
 }
-
-/** Un seul exemplaire par onglet ; Retour ramène à l'Accueil ; l'état de chaque onglet est gardé. */
-private fun NavHostController.navigateToTab(destination: TopLevelDestination) {
-    navigate(destination.route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
-    }
-}
-
-private const val TAB_FADE_MS = 200

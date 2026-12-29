@@ -1,5 +1,10 @@
 package com.animia.mvp.ui.onboarding
 
+import androidx.compose.foundation.layout.height
+import com.animia.mvp.ui.components.ForestTitleShadow
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.width
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.expandVertically
@@ -43,7 +48,6 @@ import androidx.compose.ui.unit.sp
 import com.animia.mvp.R
 import com.animia.mvp.ui.components.DialogBubble
 import com.animia.mvp.ui.components.Mascot
-import com.animia.mvp.ui.consultation.components.AppTitle
 import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Tutoriel d'introduction (Figma « Intro - 4/5/6 ») : les bulles de la chenille s'empilent (spec US-01, US-02). */
@@ -118,5 +122,18 @@ private fun BottomControls(flow: OnboardingFlow, onNext: () -> Unit, onFinish: (
         ) {
             Text(if (flow.isLast) "Débuter l'expérience" else "Suivant", fontSize = 16.sp)
         }
+    }
+}
+
+/** Titre « AnimIA » blanc, ombré et souligné (maquette « Intro »). */
+@Composable
+private fun AppTitle() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = "AnimIA",
+            style = AnimIATheme.typography.appTitle.copy(color = Color.White, shadow = ForestTitleShadow),
+            modifier = Modifier.semantics { heading() }
+        )
+        Box(Modifier.width(256.dp).height(3.dp).background(Color.White))
     }
 }

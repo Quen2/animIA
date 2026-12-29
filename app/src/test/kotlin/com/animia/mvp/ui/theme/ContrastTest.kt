@@ -15,20 +15,23 @@ class ContrastTest {
 
     @Test
     fun `Consultation - textes de taille normale`() = with(AnimIAColors.Consultation) {
-        assertContrast(text, background, normalText, "texte sur crème")
-        assertContrast(textMuted, background, normalText, "texte secondaire sur crème")
-        assertContrast(textMuted, surface, normalText, "texte secondaire sur blanc")
-        assertContrast(onPrimary, primaryStrong, normalText, "blanc sur bulle / bouton")
-        assertContrast(primaryStrong, background, normalText, "lien vert sur crème")
-        assertContrast(primaryStrong, surface, normalText, "lien vert sur carte blanche")
-        assertContrast(text, pale, normalText, "texte sur bulle claire")
-        assertContrast(text, highlight, normalText, "texte sur encart")
+        assertContrast(text, background, normalText, "texte sur fond")
+        assertContrast(textMuted, background, normalText, "texte secondaire sur fond")
+        assertContrast(text, surface, normalText, "texte sur carte")
+        assertContrast(textMuted, surface, normalText, "texte secondaire sur carte")
+        assertContrast(text, neutral, normalText, "saisie")
+        assertContrast(textMuted, neutral, normalText, "indication de saisie")
+        assertContrast(text, pale, normalText, "bulle de la mascotte")
+        assertContrast(onPrimary, primaryStrong, normalText, "texte sur bulle verte / bouton vert")
+        assertContrast(primaryStrong, background, normalText, "lien vert sur fond")
+        assertContrast(primaryStrong, surface, normalText, "lien vert sur carte")
+        assertContrast(onPrimary, action, normalText, "texte du bouton pilule blanc")
     }
 
     @Test
-    fun `Consultation - grands titres et icones`() = with(AnimIAColors.Consultation) {
-        assertContrast(primary, background, largeTextOrIcon, "titre vert sur crème")
-        assertContrast(primary, surface, largeTextOrIcon, "icône de la barre de navigation")
+    fun `Consultation - icones`() = with(AnimIAColors.Consultation) {
+        assertContrast(primary, background, largeTextOrIcon, "icône verte sur fond")
+        assertContrast(text, Color(0xFF0B0C09), largeTextOrIcon, "icône blanche sur barre translucide")
     }
 
     @Test

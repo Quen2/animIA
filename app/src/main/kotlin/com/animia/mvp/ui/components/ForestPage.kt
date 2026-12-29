@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.components
 
+import androidx.compose.ui.text.font.FontWeight
+import com.animia.mvp.ui.consultation.components.ForestBackdrop
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -52,12 +54,7 @@ fun ForestPage(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Box(Modifier.fillMaxSize()) {
-        Image(
-            painter = painterResource(R.drawable.bg_forest),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
+        ForestBackdrop()
         Column(
             Modifier
                 .fillMaxSize()
@@ -71,21 +68,18 @@ fun ForestPage(
             ) {
                 if (onBack != null) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = AnimIATheme.colors.text)
                     }
                 } else {
                     Spacer(Modifier.width(12.dp))
                 }
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        title,
-                        style = AnimIATheme.typography.appTitle.copy(
-                            color = Color.White, fontSize = 40.sp, shadow = ForestTitleShadow
-                        ),
-                        modifier = Modifier.semantics { heading() }
-                    )
-                    Box(Modifier.width(220.dp).height(3.dp).background(Color.White))
-                }
+                Text(
+                    title,
+                    color = AnimIATheme.colors.text,
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f).semantics { heading() }
+                )
                 actions()
             }
             content()
