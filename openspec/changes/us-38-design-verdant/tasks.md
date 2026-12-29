@@ -1,0 +1,4 @@
+- [ ] 1.1 Tokens et police Inter Tight ; test de contraste.
+- [ ] 1.2 Briques Verdant (surfaceCard, GlassChip, TwoToneText, rayons).
+- [ ] 1.3 Écrans : accueil, réponse, articles, détail d'article, historique, réglages, barre.
+- [ ] 1.4 Build + tests ; émulateur : captures de chaque écran.
