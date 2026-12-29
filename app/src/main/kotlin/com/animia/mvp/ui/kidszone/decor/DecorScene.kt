@@ -60,6 +60,7 @@ fun DecorScene(
                 }
         ) {
             DecorBackground(state.scene.habitat)
+            DecorParticles(state.scene.habitat)
             Text(
                 state.scene.title,
                 style = AnimIATheme.typography.title,
@@ -71,12 +72,13 @@ fun DecorScene(
                     .background(Color.Black.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
                     .padding(horizontal = 12.dp, vertical = 4.dp)
             )
-            state.scene.animals.forEach { placed ->
+            state.scene.animals.forEachIndexed { index, placed ->
                 AnimalMedallion(
                     animal = placed.animal,
                     photo = state.photos[placed.animal.name],
                     size = MEDALLION,
                     bounceKey = if (state.tapped == placed.animal.name) state.tapCount else 0,
+                    breathingIndex = index,
                     onTap = { onTap(placed.animal) },
                     modifier = Modifier.offset(
                         x = maxWidth * placed.x - MEDALLION / 2,

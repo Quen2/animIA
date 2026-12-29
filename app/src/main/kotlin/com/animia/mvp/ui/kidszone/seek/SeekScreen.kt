@@ -28,6 +28,7 @@ import com.animia.mvp.ui.components.KidsButton
 import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.kidszone.decor.AnimalMedallion
 import com.animia.mvp.ui.kidszone.decor.DecorBackground
+import com.animia.mvp.ui.kidszone.decor.DecorParticles
 import com.animia.mvp.ui.kidszone.games.GamePage
 import com.animia.mvp.ui.theme.AnimIATheme
 
@@ -59,6 +60,7 @@ private fun Board(state: SeekState, onTap: (com.animia.mvp.domain.model.KidsAnim
             .clip(RoundedCornerShape(24.dp))
     ) {
         DecorBackground(state.habitat)
+        DecorParticles(state.habitat)
         game.animals.forEachIndexed { i, animal ->
             val (x, y) = KidsScenes.SEEK_SPOTS[i]
             val tappedNow = state.lastTapped == animal.name
@@ -69,6 +71,7 @@ private fun Board(state: SeekState, onTap: (com.animia.mvp.domain.model.KidsAnim
                 onTap = { onTap(animal) },
                 bounceKey = if (tappedNow && game.feedback == SeekFeedback.Found) state.tapCount else 0,
                 shakeKey = if (tappedNow && game.feedback is SeekFeedback.Wrong) state.tapCount else 0,
+                breathingIndex = i,
                 modifier = Modifier.offset(x = maxWidth * x - SEEK_MEDALLION / 2, y = maxHeight * y - SEEK_MEDALLION / 2)
             )
         }
