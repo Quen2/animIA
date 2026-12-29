@@ -1,0 +1,6 @@
+- [ ] 1.1 Tests `LabeledAnswer` et `PubMedParser`.
+- [ ] 1.2 Tests `AskAssistantUseCase` et `LoadAnimalKnowledgeUseCase`.
+- [ ] 1.3 MockWebServer : Groq, PubMed, Wikipédia.
+- [ ] 1.4 `PhotoLoader` en interface ; tests `ChatViewModel`.
+- [ ] 1.5 Tests instrumentés Compose (tutoriel, menu des jeux, accueil Kids Zone).
+- [ ] 1.6 Tous les tests passent (JVM + émulateur) ; `docs/ARCHITECTURE.md` à jour.
