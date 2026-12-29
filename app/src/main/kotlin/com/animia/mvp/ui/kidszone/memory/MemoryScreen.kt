@@ -64,7 +64,7 @@ fun MemoryScreen(viewModel: MemoryViewModel, onBack: () -> Unit) {
 @Composable
 private fun Board(game: MemoryGame, onFlip: (Int) -> Unit) {
     Text("Essais : ${game.tries} · Paires : ${game.matched.size / 2} sur ${game.pairs}",
-        color = AnimIATheme.colors.pale, fontSize = 15.sp)
+        color = AnimIATheme.colors.text, fontSize = 15.sp)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         game.cards.indices.chunked(COLUMNS).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -108,7 +108,7 @@ private fun CardTile(
         contentAlignment = Alignment.Center
     ) {
         if (!visible) {
-            Text("?", color = AnimIATheme.colors.pale, fontSize = 34.sp, style = AnimIATheme.typography.title)
+            Text("?", color = AnimIATheme.colors.onPrimary, fontSize = 34.sp, style = AnimIATheme.typography.title)
         } else {
             AsyncImage(
                 model = card.imageUrl,
@@ -142,7 +142,7 @@ private fun ColumnScope.MemoryOver(game: MemoryGame, onReplay: () -> Unit, onBac
     Spacer(Modifier.height(24.dp))
     Mascot(size = 160.dp, withBackground = false)
     Text("Bravo, tu as trouvé les ${game.pairs} paires en ${game.tries} essais !",
-        style = AnimIATheme.typography.title, color = Color.White, fontSize = 24.sp, textAlign = TextAlign.Center)
+        style = AnimIATheme.typography.title, color = AnimIATheme.colors.text, fontSize = 24.sp, textAlign = TextAlign.Center)
     KidsButton("Rejouer", onClick = onReplay)
     KidsButton("Retour", onClick = onBack)
 }

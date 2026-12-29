@@ -73,18 +73,28 @@ data class AnimIAColors(
             highlight = Color(0xFFFAD29E)   // Fun fact
         )
 
-        /** Thèmes des jeux de la Kids Zone (spec US-35) : Quiz = forêt, Memory = neige, Cherche et trouve = savane. */
-        val KidsForest = Kids.copy(
-            background = Color(0xFF173F2C), primary = Color(0xFF2F6E4C), action = Color(0xFFFFC857),
-            pale = Color(0xFFD8F3C9), primaryStrong = Color(0xFF2F6E4C)
+        /**
+         * Thèmes des jeux de la Kids Zone, repris de la maquette Figma (spec US-39) : page claire,
+         * carré foncé, titre coloré. text = texte sur la page, onPrimary = texte sur le carré.
+         */
+        val KidsForest = kidsLight(
+            page = Color(0xFFF3A18A), square = Color(0xFF610A3C), title = Color(0xFFC37071),
+            text = Color(0xFF610A3C), onSquare = Color.White, card = Color(0xFFFDE3DA)
         )
-        val KidsSnow = Kids.copy(
-            background = Color(0xFF1E3557), primary = Color(0xFF3D5A85), action = Color(0xFF8FD3FF),
-            pale = Color(0xFFE3F2FF), accent = Color(0xFFFFD6E8), primaryStrong = Color(0xFF3D5A85)
+        val KidsSnow = kidsLight(
+            page = Color(0xFFB3ECF2), square = Color(0xFF4B5674), title = Color(0xFF637991),
+            text = Color(0xFF3A4360), onSquare = Color.White, card = Color(0xFFE6F9FB)
         )
-        val KidsSavanna = Kids.copy(
-            background = Color(0xFF5E2A0E), primary = Color(0xFF8A4A1E), action = Color(0xFFFFB347),
-            pale = Color(0xFFFFE3B8), primaryStrong = Color(0xFF8A4A1E)
+        val KidsSavanna = kidsLight(
+            page = Color(0xFFFDD2A7), square = Color(0xFFD2A370), title = Color(0xFFF5C99D),
+            text = Color(0xFF5C3A17), onSquare = Color(0xFF3B250E), card = Color(0xFFFFEEDC)
         )
+
+        private fun kidsLight(page: Color, square: Color, title: Color, text: Color, onSquare: Color, card: Color) =
+            AnimIAColors(
+                background = page, primary = square, action = page, accent = title, pale = onSquare,
+                highlight = card, surface = card, onPrimary = onSquare, text = text, textMuted = text,
+                primaryStrong = square
+            )
     }
 }

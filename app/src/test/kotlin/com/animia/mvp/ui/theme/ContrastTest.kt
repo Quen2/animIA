@@ -45,6 +45,22 @@ class ContrastTest {
         assertContrast(background, accent, normalText, "prune sur cyan (réponses du quiz)")
     }
 
+    /** Thèmes clairs de la maquette (spec US-39), un par jeu. */
+    @Test
+    fun `Kids - themes des jeux`() {
+        listOf(
+            "forêt" to AnimIAColors.KidsForest,
+            "neige" to AnimIAColors.KidsSnow,
+            "savane" to AnimIAColors.KidsSavanna
+        ).forEach { (name, c) ->
+            assertContrast(c.text, c.background, normalText, "$name : texte sur la page")
+            assertContrast(c.onPrimary, c.primary, normalText, "$name : texte sur le carré")
+            assertContrast(c.text, c.action, normalText, "$name : JOUER dans le carré")
+            assertContrast(c.text, c.highlight, normalText, "$name : texte sur carte claire")
+            assertContrast(c.onPrimary, c.primary, normalText, "$name : boutons des jeux")
+        }
+    }
+
     private fun assertContrast(fg: Color, bg: Color, minimum: Double, what: String) {
         val ratio = contrast(fg, bg)
         assertTrue("$what : ${"%.2f".format(ratio)}:1 < $minimum:1", ratio >= minimum)

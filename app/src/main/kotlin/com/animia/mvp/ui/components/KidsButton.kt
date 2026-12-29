@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.components
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
@@ -14,16 +15,25 @@ import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.theme.AnimIATheme
 import com.animia.mvp.ui.theme.Universe
 
-/** Bouton de la Kids Zone (Figma « Boutton ») : corail, libellé blanc en capitales, toucher ≥ 48 dp. */
+/**
+ * Bouton de la Kids Zone (Figma « Boutton ») : libellé en capitales, toucher ≥ 48 dp.
+ * Par défaut dans la couleur du carré (posé sur la page) ; dans le carré, couleur de la page (spec US-39).
+ */
 @Composable
-fun KidsButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun KidsButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    containerColor: Color = AnimIATheme.colors.primary,
+    contentColor: Color = AnimIATheme.colors.onPrimary
+) {
     Button(
         onClick = onClick,
         modifier = modifier.defaultMinSize(minHeight = 48.dp),
         shape = RoundedCornerShape(6.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = AnimIATheme.colors.action,
-            contentColor = AnimIATheme.colors.text // prune sur corail : contraste ≈ 6:1 (spec US-32)
+            containerColor = containerColor,
+            contentColor = contentColor
         ),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
     ) {

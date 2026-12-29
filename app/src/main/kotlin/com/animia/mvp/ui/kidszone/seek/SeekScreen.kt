@@ -50,8 +50,8 @@ fun SeekScreen(viewModel: SeekViewModel, onBack: () -> Unit) {
 @Composable
 private fun Board(state: SeekState, onTap: (com.animia.mvp.domain.model.KidsAnimal) -> Unit) {
     val game = state.game
-    Text("Manche ${game.round + 1} sur ${game.targets.size} · Essais : ${game.tries}", color = AnimIATheme.colors.pale, fontSize = 15.sp)
-    Text(game.instruction.orEmpty(), style = AnimIATheme.typography.title, color = Color.White, fontSize = 26.sp,
+    Text("Manche ${game.round + 1} sur ${game.targets.size} · Essais : ${game.tries}", color = AnimIATheme.colors.text, fontSize = 15.sp)
+    Text(game.instruction.orEmpty(), style = AnimIATheme.typography.title, color = AnimIATheme.colors.text, fontSize = 26.sp,
         textAlign = TextAlign.Center)
     BoxWithConstraints(
         Modifier
@@ -101,7 +101,7 @@ private fun ColumnScope.SeekOver(tries: Int, total: Int, onReplay: () -> Unit, o
     Spacer(Modifier.height(24.dp))
     Mascot(size = 160.dp, withBackground = false)
     Text("Tu as trouvé les $total animaux en $tries essais !",
-        style = AnimIATheme.typography.title, color = Color.White, fontSize = 24.sp, textAlign = TextAlign.Center)
+        style = AnimIATheme.typography.title, color = AnimIATheme.colors.text, fontSize = 24.sp, textAlign = TextAlign.Center)
     KidsButton("Rejouer", onClick = onReplay)
     KidsButton("Retour", onClick = onBack)
 }

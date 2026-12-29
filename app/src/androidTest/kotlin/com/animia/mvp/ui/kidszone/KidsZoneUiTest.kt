@@ -41,17 +41,28 @@ class KidsZoneUiTest {
     }
 
     @Test
-    fun accueilJouerEtBulleTransmis() {
+    fun jouerDansLeCarreLanceLeJeu() {
         var played = 0
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            AnimIATheme(Universe.KIDS) {
+                GameCard(KidsGame.SEEK, onSelect = {}, decor = DecorState(), onTapAnimal = {}, onPlay = { played++ })
+            }
+        }
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("JOUER").performClick()
+        assertEquals(1, played)
+    }
+
+    @Test
+    fun bulleFunFactTransmise() {
         var tapped = 0
         compose.setContent {
             AnimIATheme(Universe.KIDS) {
-                KidsZoneScreen(funFact = "Le savais-tu ? Test.", onPlay = { played++ }, onFunFactTap = { tapped++ })
+                KidsZoneScreen(funFact = "Le savais-tu ? Test.", onFunFactTap = { tapped++ })
             }
         }
-        compose.onNodeWithText("JOUER").performClick()
         compose.onNodeWithText("Le savais-tu ? Test.").performClick()
-        assertEquals(1, played)
         assertEquals(1, tapped)
     }
 }
