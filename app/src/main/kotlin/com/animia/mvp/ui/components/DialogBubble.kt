@@ -23,7 +23,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.theme.AnimIATheme
 
-enum class DialogBubbleVariant { DARK, LIGHT }
+/** NIGHT : bulle sombre à texte clair, pour les écrans au style sombre (spec US-37). */
+enum class DialogBubbleVariant { DARK, LIGHT, NIGHT }
 
 /** Bulle par laquelle la mascotte parle (Figma « Dialog component ») : pointe en bas à gauche. */
 @Composable
@@ -33,7 +34,11 @@ fun DialogBubble(
     variant: DialogBubbleVariant = DialogBubbleVariant.DARK
 ) {
     val colors = AnimIATheme.colors
-    val background = if (variant == DialogBubbleVariant.DARK) colors.primary else colors.pale
+    val background = when (variant) {
+        DialogBubbleVariant.DARK -> colors.primary
+        DialogBubbleVariant.LIGHT -> colors.pale
+        DialogBubbleVariant.NIGHT -> colors.surface.copy(alpha = 0.92f)
+    }
     Box(
         modifier = modifier
             .widthIn(min = 120.dp)
@@ -44,7 +49,7 @@ fun DialogBubble(
         Text(
             text = text,
             style = AnimIATheme.typography.subtitle,
-            color = colors.onPrimary,
+            color = if (variant == DialogBubbleVariant.NIGHT) colors.text else colors.onPrimary,
             textAlign = TextAlign.Center
         )
     }
