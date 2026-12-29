@@ -16,7 +16,10 @@ import com.animia.mvp.data.remote.wikipedia.WikipediaApi
 import com.animia.mvp.data.remote.wikipedia.WikipediaEncyclopediaRepository
 import com.animia.mvp.domain.port.AnimalSoundRecognizer
 import com.animia.mvp.domain.port.AssistantGateway
+import com.animia.mvp.data.local.JsonFileConsultationHistory
+import com.animia.mvp.domain.port.ConsultationHistory
 import com.animia.mvp.domain.usecase.AskAssistantUseCase
+import java.io.File
 import com.animia.mvp.domain.usecase.SummarizeArticleUseCase
 import com.animia.mvp.domain.usecase.FindQuestionSubjectUseCase
 import com.animia.mvp.domain.usecase.IdentifyAnimalFromPhotoUseCase
@@ -88,4 +91,9 @@ class AppContainer(context: Context) {
 
     val askAssistant by lazy { AskAssistantUseCase(assistant) }
     val summarizeArticle by lazy { SummarizeArticleUseCase(assistant) }
+
+    /** Historique des consultations (US-13), dans le stockage privé de l'appli. */
+    val consultationHistory: ConsultationHistory by lazy {
+        JsonFileConsultationHistory(File(appContext.filesDir, "history.json"))
+    }
 }

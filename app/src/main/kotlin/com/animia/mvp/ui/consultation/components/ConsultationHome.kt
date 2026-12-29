@@ -1,5 +1,12 @@
 package com.animia.mvp.ui.consultation.components
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowDown
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -30,7 +37,7 @@ import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Accueil de la consultation, avant la première question (Figma « Deuxième consultation »). */
 @Composable
-fun ConsultationHome(status: Status, actions: AskActions) {
+fun ConsultationHome(status: Status, actions: AskActions, onHistory: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Image(
             painter = painterResource(R.drawable.bg_forest),
@@ -53,13 +60,23 @@ fun ConsultationHome(status: Status, actions: AskActions) {
             Box(Modifier.height(56.dp), contentAlignment = Alignment.Center) {
                 StatusIndicator(status = status)
             }
-            Mascot(size = 230.dp, withBackground = false)
+            Mascot(size = 210.dp, withBackground = false)
             Spacer(Modifier.weight(0.25f))
+            HistoryButton(onHistory)
         }
     }
 }
 
 /** Titre « AnimIA » blanc, ombré et souligné, comme sur la maquette. */
+@Composable
+private fun HistoryButton(onClick: () -> Unit) {
+    // Double flèche vers le bas de la maquette « Deuxième consultation » : mène à l'historique (US-13).
+    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
+        Icon(Icons.Filled.KeyboardDoubleArrowDown, contentDescription = null, tint = Color.White)
+        Text(" Historique", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
 @Composable
 private fun AppTitle() {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {

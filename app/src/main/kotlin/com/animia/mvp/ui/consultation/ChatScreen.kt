@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.consultation.article.ArticleDetailScreen
+import com.animia.mvp.ui.history.HistoryScreen
 import com.animia.mvp.ui.consultation.components.AskActions
 import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -122,6 +123,7 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
 
     // Accueil tant que rien n'est demandé ; « writing » = chat ouvert depuis l'accueil, encore vide.
     var writing by rememberSaveable { mutableStateOf(false) }
+    var showHistory by rememberSaveable { mutableStateOf(false) }
     // Incrémenté par « Une autre question ? » : redonne le focus au champ de saisie.
     var focusSignal by remember { mutableIntStateOf(0) }
     val showHome = !state.hasConversation && !writing
@@ -169,7 +171,8 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
                     onGallery = openGallery,
                     onVoice = { writing = true; toggleVoice() },
                     onSound = { writing = true; recordSound() }
-                )
+                ),
+                onHistory = { showHistory = true }
             )
             state.hasConversation -> ConversationContent(
                 state = state,
@@ -180,6 +183,16 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
             )
             else -> Box(Modifier.fillMaxSize().padding(padding))
         }
+    }
+    if (showHistory) {
+        HistoryScreen(
+            onBack = { showHistory = false },
+            onOpen = { saved ->
+                viewModel.restore(saved)
+                showHistory = false
+                writing = false
+            }
+        )
     }
     state.openedArticle?.let { detail ->
         ArticleDetailScreen(
