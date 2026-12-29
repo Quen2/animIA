@@ -19,10 +19,10 @@ Pendant une conversation, la zone de saisie SHALL tenir sur une ligne et SHALL d
 - **THEN** la dictée démarre et le micro devient « Arrêter la dictée »
 
 ### Requirement: Texte agrandi supporté
-Avec une taille de texte système de 130 %, aucun libellé de bouton SHALL être coupé en plein mot, et les boutons sous la réponse SHALL passer à la ligne plutôt que se compresser.
+Avec une taille de texte système jusqu'à 160 %, aucun libellé de bouton SHALL être coupé en plein mot, et les boutons sous la réponse SHALL passer à la ligne plutôt que se compresser.
 
 #### Scenario: Réponse détaillée avec texte agrandi
-- **WHEN** l'utilisateur touche « Plus de détails » avec le texte système à 130 %
+- **WHEN** l'utilisateur touche « Plus de détails » avec le texte système à 160 %
 - **THEN** « Moins de détails » et « Articles (N) » restent lisibles sur une ou deux lignes
 
 ### Requirement: Clavier ouvert à l'accueil

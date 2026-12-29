@@ -1,5 +1,11 @@
 package com.animia.mvp.ui.consultation.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -67,35 +73,138 @@ class AskLiveState(
 )
 
 /**
- * Zone de question (spec US-33) : un champ en pilule où l'on écrit sur place, puis quatre boutons
- * visibles et nommés — Photo, Galerie, Voix, Cri. Plus de menu caché.
+ * Zone de question (spec US-40).
+ * Accueil : l'identification d'abord (grandes tuiles Photo et Cri, puis Galerie et Voix), puis le champ.
+ * Conversation ([compact]) : une seule ligne [+] champ [micro], pour laisser la place à la réponse.
  */
 @Composable
 fun AskPanel(
     actions: AskActions,
     live: AskLiveState,
     modifier: Modifier = Modifier,
-    focusSignal: Int = 0
+    focusSignal: Int = 0,
+    compact: Boolean = false,
+    showShortcuts: Boolean = true
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        QuestionField(actions.onSend, live, focusSignal)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActionChip("Photo", Icons.Outlined.PhotoCamera, actions.onCamera, Modifier.weight(1f))
-            ActionChip("Galerie", Icons.Outlined.Image, actions.onGallery, Modifier.weight(1f))
-            ActionChip(
-                if (live.isListening) "Stop" else "Voix",
-                if (live.isListening) Icons.Rounded.MicOff else Icons.Rounded.Mic,
-                actions.onVoiceToggle,
-                Modifier.weight(1f),
-                active = live.isListening
-            )
-            ActionChip("Cri", Icons.Outlined.Pets, actions.onSound, Modifier.weight(1f), active = live.isRecording)
+    if (compact) {
+        Composer(actions, live, modifier, focusSignal)
+        return
+    }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (showShortcuts) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                IdentifyTile("Photo", Icons.Outlined.PhotoCamera, actions.onCamera, Modifier.weight(1f), filled = true)
+                IdentifyTile(
+                    if (live.isRecording) "J'écoute…" else "Cri",
+                    Icons.Outlined.Pets, actions.onSound, Modifier.weight(1f), active = live.isRecording
+                )
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ActionChip("Galerie", Icons.Outlined.Image, actions.onGallery, Modifier.weight(1f))
+                ActionChip(
+                    if (live.isListening) "Stop" else "Voix",
+                    if (live.isListening) Icons.Rounded.MicOff else Icons.Rounded.Mic,
+                    actions.onVoiceToggle,
+                    Modifier.weight(1f),
+                    active = live.isListening
+                )
+            }
         }
+        QuestionField(actions.onSend, live, focusSignal, placeholder = "ou écris ta question")
+    }
+}
+
+/** Barre de saisie de la conversation : « + » (Photo, Galerie, Cri), champ, micro. */
+@Composable
+private fun Composer(actions: AskActions, live: AskLiveState, modifier: Modifier, focusSignal: Int) {
+    var menu by remember { mutableStateOf(false) }
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box {
+            RoundIcon(Icons.Rounded.Add, "Ajouter une photo ou un cri", onClick = { menu = true })
+            DropdownMenu(
+                expanded = menu,
+                onDismissRequest = { menu = false },
+                containerColor = AnimIATheme.colors.surface,
+                border = BorderStroke(1.dp, AnimIATheme.colors.lineStrong)
+            ) {
+                MenuEntry("Prendre une photo", Icons.Outlined.PhotoCamera) { menu = false; actions.onCamera() }
+                MenuEntry("Galerie", Icons.Outlined.Image) { menu = false; actions.onGallery() }
+                MenuEntry(if (live.isRecording) "Arrêter l'écoute" else "Écouter un cri", Icons.Outlined.Pets) {
+                    menu = false; actions.onSound()
+                }
+            }
+        }
+        Box(Modifier.weight(1f)) {
+            QuestionField(actions.onSend, live, focusSignal, placeholder = "Ta question")
+        }
+        RoundIcon(
+            if (live.isListening) Icons.Rounded.MicOff else Icons.Rounded.Mic,
+            if (live.isListening) "Arrêter la dictée" else "Dicter une question",
+            onClick = actions.onVoiceToggle,
+            active = live.isListening
+        )
     }
 }
 
 @Composable
-private fun QuestionField(onSend: (String) -> Unit, live: AskLiveState, focusSignal: Int) {
+private fun RoundIcon(icon: ImageVector, description: String, onClick: () -> Unit, active: Boolean = false) {
+    val colors = AnimIATheme.colors
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(48.dp)
+            .background(if (active) colors.action else Color.White.copy(alpha = 0.10f), CircleShape)
+            .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+    ) {
+        Icon(icon, contentDescription = description, tint = if (active) colors.onPrimary else colors.text)
+    }
+}
+
+@Composable
+private fun MenuEntry(label: String, icon: ImageVector, onClick: () -> Unit) {
+    val colors = AnimIATheme.colors
+    DropdownMenuItem(
+        text = { Text(label, color = colors.text, fontSize = 16.sp, maxLines = 1, softWrap = false) },
+        leadingIcon = { Icon(icon, contentDescription = null, tint = colors.soft) },
+        onClick = onClick
+    )
+}
+
+/** Grande tuile d'identification : icône au-dessus du libellé, libellé sur une ligne. */
+@Composable
+private fun IdentifyTile(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    filled: Boolean = false,
+    active: Boolean = false
+) {
+    val colors = AnimIATheme.colors
+    val solid = filled || active
+    val content = if (solid) colors.onPrimary else colors.text
+    Column(
+        modifier
+            .heightIn(min = 96.dp)
+            .clip(TILE)
+            .background(if (solid) colors.action else Color.White.copy(alpha = 0.08f))
+            .border(1.dp, Color.White.copy(alpha = if (solid) 0f else 0.18f), TILE)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(32.dp))
+        Text(
+            label, color = content, fontSize = 17.sp, fontWeight = FontWeight.Medium,
+            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 8.dp)
+        )
+    }
+}
+
+@Composable
+private fun QuestionField(onSend: (String) -> Unit, live: AskLiveState, focusSignal: Int, placeholder: String) {
     val colors = AnimIATheme.colors
     var text by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
@@ -122,12 +231,21 @@ private fun QuestionField(onSend: (String) -> Unit, live: AskLiveState, focusSig
     }
     TextField(
         value = shown,
-        onValueChange = { text = it },
+        // Certains claviers (Samsung, clavier physique) envoient un saut de ligne au lieu de « Envoyer » :
+        // il envoie la question au lieu de faire remonter le texte hors du champ (spec US-40).
+        onValueChange = { value ->
+            if ('\n' in value) {
+                text = value.replace('\n', ' ').trim()
+                send()
+            } else {
+                text = value
+            }
+        },
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .focusRequester(focusRequester),
-        placeholder = { Text("Pose ta question sur un animal", color = colors.textMuted, fontSize = 16.sp) },
+        placeholder = { Text(placeholder, color = colors.textMuted, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         textStyle = AnimIATheme.typography.description.copy(color = colors.text, fontSize = 16.sp),
         maxLines = 4,
         shape = RoundedCornerShape(28.dp),
@@ -169,8 +287,13 @@ private fun ActionChip(label: String, icon: ImageVector, onClick: () -> Unit, mo
         horizontalArrangement = Arrangement.Center
     ) {
         Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
-        Text(label, color = content, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 6.dp))
+        Text(
+            label, color = content, fontSize = 15.sp, fontWeight = FontWeight.Medium,
+            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 8.dp)
+        )
     }
 }
 
 private val CHIP = RoundedCornerShape(50)
+private val TILE = RoundedCornerShape(20.dp)

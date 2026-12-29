@@ -40,6 +40,19 @@ class GroqAssistantGatewayTest {
         assertTrue(body.contains("\"reasoning_effort\":\"low\""))
     }
 
+    /** Quota du jour épuisé sur le premier modèle (spec US-40) : on passe au modèle suivant. */
+    @Test
+    fun `quota atteint - modele suivant`() = runTest {
+        server.enqueue(MockResponse().setResponseCode(429).setHeader("retry-after", "864").setBody("""{"error":"rate_limit"}"""))
+        server.enqueue(MockResponse().setBody("""{"choices":[{"message":{"role":"assistant","content":"Ouaf"}}]}"""))
+
+        val reply = gateway.complete(listOf(ConversationTurn(Speaker.USER, "chien")))
+
+        assertEquals("Ouaf", reply)
+        assertTrue(server.takeRequest().body.readUtf8().contains("\"model\":\"${GroqModels.CHAT_CHAIN[0]}\""))
+        assertTrue(server.takeRequest().body.readUtf8().contains("\"model\":\"${GroqModels.CHAT_CHAIN[1]}\""))
+    }
+
     @Test
     fun `cle refusee - erreur HTTP 401`() = runTest {
         server.enqueue(MockResponse().setResponseCode(401).setBody("""{"error":"invalid_api_key"}"""))

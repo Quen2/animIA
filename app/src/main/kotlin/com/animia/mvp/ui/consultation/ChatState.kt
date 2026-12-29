@@ -42,6 +42,13 @@ data class ChatUiState(
     val error: String? = null,
     /** Vrai si le message d'erreur peut proposer « Réessayer ». */
     val canRetry: Boolean = false,
+    /**
+     * Dernière erreur de la conversation, affichée dans le fil jusqu'au prochain essai (spec US-40) :
+     * un bandeau qui disparaît seul laissait l'utilisateur sans réponse ni explication.
+     */
+    val inlineError: String? = null,
+    /** « Réessayer » proposé sous [inlineError]. */
+    val inlineCanRetry: Boolean = false,
     /** Article ouvert dans l'écran de détail (US-12), null si le fil est affiché. */
     val openedArticle: ArticleDetailState? = null
 ) {

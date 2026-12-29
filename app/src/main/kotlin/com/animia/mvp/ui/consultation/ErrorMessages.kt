@@ -14,12 +14,26 @@ fun userMessageFor(error: Throwable, fallback: String): String {
     return when {
         http != null -> when (http.code()) {
             401, 403 -> "Le service d'IA est indisponible pour le moment."
-            429 -> "Trop de demandes d'un coup. Réessaie dans quelques secondes."
+            429 -> quotaMessage(http)
             in 500..599 -> "Le service ne répond pas. Réessaie dans un instant."
             else -> fallback
         }
         error.findCause<IOException>() != null -> "Pas de connexion internet. Vérifie ta connexion et réessaie."
         else -> fallback
+    }
+}
+
+/**
+ * 429 : rafale (quelques secondes) ou quota du jour épuisé. Groq donne l'attente dans « retry-after ».
+ */
+private fun quotaMessage(http: HttpException): String {
+    val waitSec = http.response()?.headers()?.get("retry-after")?.toLongOrNull()
+    return if (waitSec != null && waitSec > 60) {
+        val minutes = (waitSec + 59) / 60
+        val wait = if (minutes >= 60) "dans ${minutes / 60} h ${minutes % 60} min" else "dans $minutes min"
+        "La chenille a répondu à beaucoup de questions aujourd'hui. Réessaie $wait."
+    } else {
+        "Trop de demandes d'un coup. Réessaie dans quelques secondes."
     }
 }
 

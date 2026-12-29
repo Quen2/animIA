@@ -10,6 +10,11 @@ import kotlinx.serialization.Serializable
 object GroqModels {
     /** Texte : questions, réponses détaillées, extraction du nom d'animal. */
     const val CHAT = "openai/gpt-oss-120b"
+    /**
+     * Modèles texte essayés dans l'ordre : l'offre gratuite de Groq limite chaque modèle à
+     * 100 requêtes par jour. Quand le premier a épuisé son quota (429), on passe au suivant.
+     */
+    val CHAT_CHAIN = listOf(CHAT, "openai/gpt-oss-20b")
     /** Niveau de réflexion demandé au modèle texte (low / medium / high). */
     const val CHAT_REASONING = "low"
     /** Photo : seul modèle de Groq qui accepte des images (2026-12). */
