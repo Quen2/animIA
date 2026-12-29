@@ -15,7 +15,7 @@ class FindQuestionSubjectUseCase(private val extractor: AnimalNameExtractor) {
         val binomial = findBinomial(question)
         val scientific = names.scientificName ?: binomial
         return QuestionSubject(
-            displayName = names.commonName ?: scientific ?: question.take(MAX_DISPLAY_CHARS),
+            displayName = names.frenchName ?: names.commonName ?: scientific ?: question.take(MAX_DISPLAY_CHARS),
             scientificName = scientific,
             searchName = names.commonName ?: binomial ?: question
         )

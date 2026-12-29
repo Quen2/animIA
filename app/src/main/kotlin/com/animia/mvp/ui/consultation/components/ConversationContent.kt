@@ -1,5 +1,8 @@
 package com.animia.mvp.ui.consultation.components
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,6 +38,7 @@ import com.animia.mvp.ui.consultation.Status
 import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Réponse de l'IA + articles (Figma « Articles »). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ConversationContent(
     state: ChatUiState,
@@ -49,7 +53,9 @@ fun ConversationContent(
     val isIdle = state.status == Status.IDLE
 
     // Descend sur le dernier message (la carte de l'animal, si elle est là, est l'élément 0).
-    LaunchedEffect(state.messages.size, isIdle) {
+    // …et à l'ouverture du clavier, pour que le dernier message reste visible (spec US-32).
+    val keyboardOpen = WindowInsets.isImeVisible
+    LaunchedEffect(state.messages.size, isIdle, keyboardOpen) {
         val headerCount = if (state.currentAnimal != null) 1 else 0
         if (state.messages.isNotEmpty()) listState.animateScrollToItem(state.messages.size - 1 + headerCount)
     }
