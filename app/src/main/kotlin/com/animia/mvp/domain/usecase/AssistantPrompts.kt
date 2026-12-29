@@ -28,6 +28,13 @@ object AssistantPrompts {
 
     const val DETAILED_REQUEST = "Développe ta dernière réponse avec plus de détails."
 
+    /** Consigne pour résumer un article scientifique (spec US-12). */
+    val ARTICLE_SUMMARY = """
+        Tu résumes un article scientifique pour le grand public, en français simple.
+        Écris 3 à 5 phrases courtes, sans jargon, sans titre ni liste, sans Markdown.
+        N'utilise que les informations du résumé fourni ; n'invente rien.
+    """.trimIndent()
+
     fun withArticles(animal: String, abstracts: String): String = buildString {
         appendLine(BASE)
         appendLine()

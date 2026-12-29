@@ -10,7 +10,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.animia.mvp.AnimIAApplication
 import com.animia.mvp.data.ml.PhotoLoader
 import com.animia.mvp.domain.port.AnimalSoundRecognizer
+import com.animia.mvp.domain.model.ScientificArticle
 import com.animia.mvp.domain.usecase.AskAssistantUseCase
+import com.animia.mvp.domain.usecase.SummarizeArticleUseCase
 import com.animia.mvp.domain.usecase.FindQuestionSubjectUseCase
 import com.animia.mvp.domain.usecase.IdentifyAnimalFromPhotoUseCase
 import com.animia.mvp.domain.usecase.LoadAnimalKnowledgeUseCase
@@ -30,6 +32,7 @@ class ChatViewModel(
     private val loadAnimalKnowledge: LoadAnimalKnowledgeUseCase,
     private val findQuestionSubject: FindQuestionSubjectUseCase,
     private val askAssistant: AskAssistantUseCase,
+    private val summarizeArticle: SummarizeArticleUseCase,
     private val soundRecognizer: AnimalSoundRecognizer,
     private val photoLoader: PhotoLoader
 ) : ViewModel() {
@@ -38,6 +41,8 @@ class ChatViewModel(
     private var assistantContext: String = ""
 
     private var retryAction: (() -> Unit)? = null
+    /** Résumés d'articles déjà rédigés pendant cette consultation (id → résumé). */
+    private val articleSummaries = mutableMapOf<String, String>()
 
     private val _state = MutableStateFlow(ChatUiState())
     val state: StateFlow<ChatUiState> = _state.asStateFlow()
@@ -204,7 +209,39 @@ class ChatViewModel(
         action()
     }
 
+    // ---------- Détail d'un article ----------
+
+    fun openArticle(article: ScientificArticle) {
+        val cached = articleSummaries[article.id]
+        _state.update { it.copy(openedArticle = ArticleDetailState(article, summary = cached)) }
+        if (cached == null && !article.abstractText.isNullOrBlank()) summarize(article)
+    }
+
+    fun closeArticle() = _state.update { it.copy(openedArticle = null) }
+
+    private fun summarize(article: ScientificArticle) {
+        viewModelScope.launch {
+            updateOpenedArticle(article.id) { it.copy(isSummarizing = true) }
+            try {
+                val summary = summarizeArticle(article)
+                if (summary != null) articleSummaries[article.id] = summary
+                updateOpenedArticle(article.id) { it.copy(summary = summary, isSummarizing = false) }
+            } catch (t: Throwable) {
+                updateOpenedArticle(article.id) { it.copy(isSummarizing = false) }
+                fail(t, "Je n'ai pas pu résumer cet article.") { summarize(article) }
+            }
+        }
+    }
+
+    /** Ne modifie l'écran que s'il montre encore cet article (l'utilisateur a pu en changer). */
+    private fun updateOpenedArticle(id: String, change: (ArticleDetailState) -> ArticleDetailState) =
+        _state.update { state ->
+            val opened = state.openedArticle?.takeIf { it.article.id == id } ?: return@update state
+            state.copy(openedArticle = change(opened))
+        }
+
     fun resetConversation() {
+        articleSummaries.clear()
         assistantContext = ""
         _state.value = ChatUiState()
     }
@@ -302,6 +339,7 @@ class ChatViewModel(
                         loadAnimalKnowledge = loadAnimalKnowledge,
                         findQuestionSubject = findQuestionSubject,
                         askAssistant = askAssistant,
+                        summarizeArticle = summarizeArticle,
                         soundRecognizer = soundRecognizer,
                         photoLoader = photoLoader
                     )

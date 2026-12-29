@@ -17,6 +17,7 @@ import com.animia.mvp.data.remote.wikipedia.WikipediaEncyclopediaRepository
 import com.animia.mvp.domain.port.AnimalSoundRecognizer
 import com.animia.mvp.domain.port.AssistantGateway
 import com.animia.mvp.domain.usecase.AskAssistantUseCase
+import com.animia.mvp.domain.usecase.SummarizeArticleUseCase
 import com.animia.mvp.domain.usecase.FindQuestionSubjectUseCase
 import com.animia.mvp.domain.usecase.IdentifyAnimalFromPhotoUseCase
 import com.animia.mvp.domain.usecase.LoadAnimalKnowledgeUseCase
@@ -86,4 +87,5 @@ class AppContainer(context: Context) {
     val findQuestionSubject by lazy { FindQuestionSubjectUseCase(LlmAnimalNameExtractor(assistant)) }
 
     val askAssistant by lazy { AskAssistantUseCase(assistant) }
+    val summarizeArticle by lazy { SummarizeArticleUseCase(assistant) }
 }

@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.animia.mvp.domain.model.ScientificArticle
 import com.animia.mvp.ui.components.AnimalAvatar
 import com.animia.mvp.ui.components.ArticleCard
 import com.animia.mvp.ui.consultation.ChatMessage
@@ -39,7 +40,8 @@ fun ConversationContent(
     state: ChatUiState,
     padding: PaddingValues,
     onToggleDetails: () -> Unit,
-    onAnotherQuestion: () -> Unit
+    onAnotherQuestion: () -> Unit,
+    onOpenArticle: (ScientificArticle) -> Unit
 ) {
     val listState = rememberLazyListState()
     // La dernière réponse de l'IA, seulement si c'est le dernier message (pas un message d'information).
@@ -97,7 +99,7 @@ fun ConversationContent(
                 )
             }
             items(state.articles, key = { "a${it.id}" }) { article ->
-                ArticleCard(article = article, imageUrl = state.animalImageUrl)
+                ArticleCard(article = article, imageUrl = state.animalImageUrl, onClick = { onOpenArticle(article) })
             }
         }
     }

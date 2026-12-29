@@ -1,7 +1,5 @@
 package com.animia.mvp.ui.components
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +11,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -21,7 +18,7 @@ import com.animia.mvp.domain.model.ScientificArticle
 import com.animia.mvp.ui.theme.AnimIATheme
 
 /**
- * Carte article (Figma « article card ») : photo, titre, extrait. Un toucher ouvre la source.
+ * Carte article (Figma « article card ») : photo, titre, extrait. Un toucher ouvre le détail (US-12).
  * La taille dépliée ajoute auteurs, revue et année.
  */
 @Composable
@@ -29,13 +26,13 @@ fun ArticleCard(
     article: ScientificArticle,
     imageUrl: String?,
     modifier: Modifier = Modifier,
-    size: CardSize = CardSize.MEDIUM
+    size: CardSize = CardSize.MEDIUM,
+    onClick: () -> Unit = {}
 ) {
-    val context = LocalContext.current
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(article.url))) },
+            .clickable(onClickLabel = "Ouvrir l'article", onClick = onClick),
         shape = RoundedCornerShape(CORNER),
         colors = CardDefaults.cardColors(containerColor = AnimIATheme.colors.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
