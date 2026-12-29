@@ -113,7 +113,8 @@ private class BarColors(val bar: Color, val icon: Color, val activePill: Color, 
 private fun barColors(universe: Universe): BarColors {
     val colors = AnimIATheme.colors
     return if (universe == Universe.KIDS) {
-        BarColors(bar = colors.action, icon = colors.background, activePill = colors.background, activeContent = colors.action)
+        // Barre dans la couleur du carré du jeu (maquette, spec US-39).
+        BarColors(bar = colors.primary, icon = colors.onPrimary, activePill = colors.background, activeContent = colors.text)
     } else {
         BarColors(bar = Color(0xE60B0C09), icon = colors.text, activePill = Color.White, activeContent = colors.onPrimary)
     }

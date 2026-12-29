@@ -58,20 +58,20 @@ fun QuizScreen(viewModel: QuizViewModel, onBack: () -> Unit) {
 private fun Question(game: QuizGame, onAnswer: (String) -> Unit, onNext: () -> Unit) {
     val question = game.current
     Text("Question ${game.index + 1} sur ${game.questions.size} · Score : ${game.score}",
-        color = AnimIATheme.colors.pale, fontSize = 15.sp)
+        color = AnimIATheme.colors.text, fontSize = 15.sp)
     AsyncImage(
         model = question.imageUrl,
         contentDescription = "Photo de l'animal à reconnaître",
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxWidth().height(230.dp).clip(RoundedCornerShape(24.dp)).background(AnimIATheme.colors.primary)
     )
-    Text("Qui suis-je ?", style = AnimIATheme.typography.title, color = Color.White, fontSize = 24.sp)
+    Text("Qui suis-je ?", style = AnimIATheme.typography.title, color = AnimIATheme.colors.text, fontSize = 24.sp)
     question.choices.forEach { name -> ChoiceButton(name, game, onAnswer) }
     if (game.answered) {
         Text(
             if (game.isCorrect) "Bravo !" else "Raté, c'était : ${question.animal.name}",
             style = AnimIATheme.typography.title,
-            color = if (game.isCorrect) AnimIATheme.colors.accent else AnimIATheme.colors.highlight,
+            color = AnimIATheme.colors.text,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
         )
         KidsButton(if (game.isLastQuestion) "Voir mon score" else "Question suivante", onClick = onNext)
@@ -82,10 +82,10 @@ private fun Question(game: QuizGame, onAnswer: (String) -> Unit, onNext: () -> U
 private fun ChoiceButton(name: String, game: QuizGame, onAnswer: (String) -> Unit) {
     val isRight = name == game.current.animal.name
     val container = when {
-        !game.answered -> AnimIATheme.colors.accent
+        !game.answered -> AnimIATheme.colors.highlight
         isRight -> RightGreen
         name == game.picked -> AnimIATheme.colors.primary
-        else -> AnimIATheme.colors.accent.copy(alpha = 0.5f)
+        else -> AnimIATheme.colors.highlight.copy(alpha = 0.6f)
     }
     Button(
         onClick = { onAnswer(name) },
@@ -94,7 +94,7 @@ private fun ChoiceButton(name: String, game: QuizGame, onAnswer: (String) -> Uni
         colors = ButtonDefaults.buttonColors(
             containerColor = container, contentColor = AnimIATheme.colors.text,
             disabledContainerColor = container,
-            disabledContentColor = if (game.answered && (isRight || name == game.picked)) Color.White else AnimIATheme.colors.text
+            disabledContentColor = if (game.answered && isRight) Color.White else if (game.answered && name == game.picked) AnimIATheme.colors.onPrimary else AnimIATheme.colors.text
         ),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
     ) {
@@ -107,9 +107,9 @@ private fun ColumnScope.GameOver(game: QuizGame, onReplay: () -> Unit, onBack: (
     Spacer(Modifier.height(24.dp))
     Mascot(size = 160.dp, withBackground = false)
     Text("${game.score} bonnes réponses sur ${game.questions.size}",
-        style = AnimIATheme.typography.title, color = Color.White, fontSize = 26.sp, textAlign = TextAlign.Center)
+        style = AnimIATheme.typography.title, color = AnimIATheme.colors.text, fontSize = 26.sp, textAlign = TextAlign.Center)
     Text(QuizGame.encouragement(game.score, game.questions.size),
-        style = AnimIATheme.typography.subtitle, color = AnimIATheme.colors.pale, textAlign = TextAlign.Center)
+        style = AnimIATheme.typography.subtitle, color = AnimIATheme.colors.text, textAlign = TextAlign.Center)
     KidsButton("Rejouer", onClick = onReplay)
     KidsButton("Retour", onClick = onBack)
 }

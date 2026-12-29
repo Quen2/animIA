@@ -50,9 +50,9 @@ fun GamePage(title: String, onBack: () -> Unit, content: @Composable ColumnScope
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = AnimIATheme.colors.pale)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = AnimIATheme.colors.text)
             }
-            Text(title, style = AnimIATheme.typography.title, color = AnimIATheme.colors.pale,
+            Text(title, style = AnimIATheme.typography.title, color = AnimIATheme.colors.text,
                 modifier = Modifier.semantics { heading() })
         }
         content()
@@ -64,8 +64,8 @@ fun GamePage(title: String, onBack: () -> Unit, content: @Composable ColumnScope
 fun ColumnScope.GameWaiting(message: String, loading: Boolean) {
     Spacer(Modifier.height(40.dp))
     Mascot(size = 160.dp, withBackground = false)
-    if (loading) CircularProgressIndicator(color = AnimIATheme.colors.pale, modifier = Modifier.size(28.dp))
-    Text(message, style = AnimIATheme.typography.subtitle, color = Color.White, textAlign = TextAlign.Center)
+    if (loading) CircularProgressIndicator(color = AnimIATheme.colors.primary, modifier = Modifier.size(28.dp))
+    Text(message, style = AnimIATheme.typography.subtitle, color = AnimIATheme.colors.text, textAlign = TextAlign.Center)
 }
 
 const val PREPARING = "Je prépare le jeu…"

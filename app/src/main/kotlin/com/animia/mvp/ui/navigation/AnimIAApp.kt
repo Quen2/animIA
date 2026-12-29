@@ -62,7 +62,8 @@ fun AnimIAApp() {
     // Partagé avec l'Accueil (même ViewModel au niveau de l'activité) : rouvrir une consultation.
     val chat: ChatViewModel = viewModel(factory = ChatViewModel.Factory)
 
-    LightStatusBarIcons()
+    // Pages claires de la Kids Zone : icônes foncées ; consultation sombre : icônes claires (spec US-39).
+    StatusBarIcons(dark = current == TopLevelDestination.KIDS_ZONE && !showSettings && !showOnboarding)
     BackHandler(enabled = current != TopLevelDestination.START && !showSettings) { goTo(TopLevelDestination.START) }
 
     AnimIATheme(current.universe) {
@@ -127,13 +128,13 @@ fun AnimIAApp() {
 /** Vrai pour la page affichée : ses Retour internes (jeux) ne s'activent que là. */
 val LocalPageActive = compositionLocalOf { true }
 
-/** Fonds sombres partout (consultation sombre, Kids Zone prune) : icônes claires dans la barre d'état. */
+/** Icônes de la barre d'état : foncées sur fond clair, claires sur fond sombre. */
 @Composable
-private fun LightStatusBarIcons() {
+private fun StatusBarIcons(dark: Boolean) {
     val view = LocalView.current
     if (view.isInEditMode) return
     SideEffect {
         val window = (view.context as Activity).window
-        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = dark
     }
 }

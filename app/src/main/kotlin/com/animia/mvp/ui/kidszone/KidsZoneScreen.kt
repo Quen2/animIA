@@ -1,5 +1,8 @@
 package com.animia.mvp.ui.kidszone
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.foundation.border
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
@@ -21,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,20 +36,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.animia.mvp.ui.components.ForestTitleShadow
-import com.animia.mvp.ui.components.KidsButton
 import com.animia.mvp.ui.kidszone.decor.rememberAnimationsEnabled
 import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import com.animia.mvp.ui.theme.AnimIATheme
 
 /**
- * Accueil de la Kids Zone sur un écran (spec US-16, US-17, US-35) : titre, carré du jeu, JOUER,
- * Fun Fact. Le carré prend la place restante, rien ne défile.
+ * Accueil de la Kids Zone sur un écran, d'après la maquette (spec US-16, US-17, US-39) : titre,
+ * carré du jeu (JOUER dedans), bulle Fun Fact à contour. Le carré prend la place restante, rien ne défile.
  */
 @Composable
 fun KidsZoneScreen(
     funFact: String,
-    onPlay: () -> Unit,
     onFunFactTap: () -> Unit = {},
     card: @Composable (Modifier) -> Unit = {}
 ) {
@@ -55,7 +54,6 @@ fun KidsZoneScreen(
     val animate = rememberAnimationsEnabled()
     val loop = rememberInfiniteTransition(label = "accueil")
     val sway by loop.animateFloat(-2f, 2f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Reverse), label = "titre")
-    val pulse by loop.animateFloat(1f, 1.06f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "jouer")
 
     Column(
         Modifier
@@ -69,22 +67,18 @@ fun KidsZoneScreen(
         Spacer(Modifier.height(10.dp))
         Text(
             "KIDS ZONE",
-            style = AnimIATheme.typography.appTitle.copy(color = colors.pale, fontSize = 38.sp, shadow = ForestTitleShadow),
+            // Couleur de la maquette ; l'ombre pleine foncée détache le titre de la page
+            // (le sable de la savane sur fond pêche serait illisible sans elle).
+            style = AnimIATheme.typography.appTitle.copy(
+                color = colors.accent, fontSize = 40.sp,
+                shadow = Shadow(colors.text, Offset(0f, 6f), blurRadius = 0f)
+            ),
             modifier = Modifier
                 .graphicsLayer { rotationZ = if (animate) sway else 0f }
                 .semantics { heading() }
         )
         Spacer(Modifier.height(12.dp))
         card(Modifier.weight(1f).fillMaxWidth())
-        Spacer(Modifier.height(14.dp))
-        KidsButton(
-            "Jouer",
-            onClick = onPlay,
-            modifier = Modifier.width(200.dp).graphicsLayer {
-                val s = if (animate) pulse else 1f
-                scaleX = s; scaleY = s
-            }
-        )
         Spacer(Modifier.height(14.dp))
         FunFactBubble(funFact, onFunFactTap)
     }
@@ -95,13 +89,14 @@ private fun FunFactBubble(text: String, onTap: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .background(AnimIATheme.colors.highlight, RoundedCornerShape(20.dp))
+            .background(AnimIATheme.colors.highlight.copy(alpha = 0.55f), BUBBLE)
+            .border(2.dp, AnimIATheme.colors.primary, BUBBLE)
             .clickable(onClickLabel = "Nouvelle anecdote", onClick = onTap)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("FUN FACT", style = AnimIATheme.typography.game, color = AnimIATheme.colors.background, fontWeight = FontWeight.Bold)
+        Text("FUN FACT", style = AnimIATheme.typography.game, color = AnimIATheme.colors.text, fontWeight = FontWeight.Bold)
         AnimatedContent(targetState = text, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "funfact") { shown ->
             Text(
                 shown,
@@ -113,3 +108,5 @@ private fun FunFactBubble(text: String, onTap: () -> Unit) {
         }
     }
 }
+
+private val BUBBLE = RoundedCornerShape(20.dp)

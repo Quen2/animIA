@@ -47,9 +47,10 @@ fun KidsZoneTab(selected: KidsGame, onSelect: (KidsGame) -> Unit) {
             LaunchedEffect(selected) { decor.show(selected.habitat) }
             KidsZoneScreen(
                 funFact = funFact,
-                onPlay = { round++; playing = true },
                 onFunFactTap = kids::newFact,
-                card = { modifier -> GameCard(selected, onSelect, decorState, decor::tap, modifier) }
+                card = { modifier ->
+                    GameCard(selected, onSelect, decorState, decor::tap, modifier, onPlay = { round++; playing = true })
+                }
             )
         }
     }

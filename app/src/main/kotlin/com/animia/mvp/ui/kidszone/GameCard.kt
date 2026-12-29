@@ -1,6 +1,8 @@
 package com.animia.mvp.ui.kidszone
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -10,34 +12,40 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.animia.mvp.domain.model.KidsAnimal
-import com.animia.mvp.domain.model.KidsScenes
+import com.animia.mvp.ui.components.KidsButton
 import com.animia.mvp.ui.kidszone.decor.DecorStage
 import com.animia.mvp.ui.kidszone.decor.DecorState
+import com.animia.mvp.domain.model.KidsAnimal
+import com.animia.mvp.domain.model.KidsScenes
 import com.animia.mvp.ui.kidszone.games.KidsGame
 import com.animia.mvp.ui.theme.AnimIATheme
 import kotlin.math.abs
 
 /**
- * Carré du jeu (spec US-35) : une languette par jeu au-dessus, l'aperçu du décor du jeu dessous.
+ * Carré du jeu, d'après la maquette (spec US-39) : une languette par jeu empilée à gauche, chacune
+ * dans la couleur de son jeu ; dans le carré, l'aperçu du décor et le bouton JOUER.
  * Toucher une languette ou glisser sur l'aperçu change de jeu.
  */
 @Composable
@@ -46,18 +54,22 @@ fun GameCard(
     onSelect: (KidsGame) -> Unit,
     decor: DecorState,
     onTapAnimal: (KidsAnimal) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onPlay: () -> Unit = {}
 ) {
     val colors = AnimIATheme.colors
-    Column(modifier) {
-        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            KidsGame.entries.forEach { game -> Tab(game, game == selected, Modifier.weight(1f)) { onSelect(game) } }
+    Row(modifier) {
+        Column(
+            Modifier.fillMaxHeight().padding(vertical = 24.dp).selectableGroup(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            KidsGame.entries.forEach { game -> SideTab(game, game == selected, Modifier.weight(1f)) { onSelect(game) } }
         }
         Box(
             Modifier
                 .weight(1f)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp, topEnd = 0.dp, topStart = 0.dp))
+                .fillMaxHeight()
+                .clip(SQUARE)
                 .background(colors.primary)
                 .padding(10.dp)
                 .pointerInput(selected) {
@@ -69,55 +81,78 @@ fun GameCard(
                     )
                 }
         ) {
-            AnimatedContent(
-                targetState = selected,
-                transitionSpec = {
-                    val forward = targetState.ordinal > initialState.ordinal
-                    slideInHorizontally { if (forward) it else -it } togetherWith slideOutHorizontally { if (forward) -it else it }
-                },
-                label = "apercu",
-                modifier = Modifier.clip(RoundedCornerShape(20.dp))
-            ) { game ->
-                Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                GameLabel(selected)
+                AnimatedContent(
+                    targetState = selected,
+                    transitionSpec = {
+                        val forward = targetState.ordinal > initialState.ordinal
+                        slideInHorizontally { if (forward) it else -it } togetherWith slideOutHorizontally { if (forward) -it else it }
+                    },
+                    label = "apercu",
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
+                ) { game ->
                     DecorStage(KidsScenes.forHabitat(game.habitat), decor, onTapAnimal)
-                    GameLabel(game, Modifier.align(Alignment.BottomStart))
                 }
             }
+            KidsButton(
+                "Jouer",
+                onClick = onPlay,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
+                containerColor = colors.action,
+                contentColor = colors.text
+            )
         }
     }
 }
 
+/** Languette verticale collée au carré ; la choisie dépasse un peu plus. */
 @Composable
-private fun Tab(game: KidsGame, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val colors = AnimIATheme.colors
+private fun SideTab(game: KidsGame, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val width by animateDpAsState(if (selected) 50.dp else 42.dp, label = "languette")
+    val tint by animateColorAsState(
+        if (selected) game.palette.primary else game.palette.primary.copy(alpha = 0.75f),
+        label = "couleur languette"
+    )
     Box(
         modifier
-            .height(if (selected) 52.dp else 46.dp)
-            .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-            .background(if (selected) colors.primary else colors.primary.copy(alpha = 0.45f))
+            .width(width)
+            .clip(RoundedCornerShape(topStart = 18.dp, bottomStart = 18.dp))
+            .background(tint)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
             game.tab,
             style = AnimIATheme.typography.game,
-            color = if (selected) colors.pale else Color.White.copy(alpha = 0.85f),
-            fontSize = if (selected) 17.sp else 15.sp
+            color = game.palette.onPrimary,
+            fontSize = if (selected) 17.sp else 15.sp,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.vertical().rotate(-90f)
         )
     }
 }
 
 @Composable
-private fun GameLabel(game: KidsGame, modifier: Modifier) {
-    Column(
-        modifier
-            .padding(10.dp)
-            .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(game.title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, style = AnimIATheme.typography.title)
-        Text(game.description, color = Color.White, fontSize = 13.sp)
+private fun GameLabel(game: KidsGame) {
+    val colors = AnimIATheme.colors
+    Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 10.dp)) {
+        Text(game.title, color = colors.onPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold, style = AnimIATheme.typography.title)
+        Text(game.description, color = colors.onPrimary, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
+/** Mesure le texte à plat puis échange largeur et hauteur : à combiner avec rotate(-90f). */
+private fun Modifier.vertical() = layout { measurable, constraints ->
+    val placeable = measurable.measure(Constraints(maxWidth = constraints.maxHeight))
+    layout(placeable.height, placeable.width) {
+        placeable.place(
+            x = -(placeable.width / 2 - placeable.height / 2),
+            y = -(placeable.height / 2 - placeable.width / 2)
+        )
+    }
+}
+
+private val SQUARE = RoundedCornerShape(28.dp)
 private const val SWIPE_PX = 80f
