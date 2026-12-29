@@ -1,5 +1,10 @@
 package com.animia.mvp.ui.navigation
 
+import com.animia.mvp.ui.kidszone.KidsZoneScreen
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.SideEffect
+import android.app.Activity
 import com.animia.mvp.ui.onboarding.OnboardingScreen
 import com.animia.mvp.AnimIAApplication
 import androidx.compose.ui.platform.LocalContext
@@ -27,7 +32,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.animia.mvp.ui.consultation.ChatScreen
-import com.animia.mvp.ui.navigation.placeholder.ComingSoonScreen
 import com.animia.mvp.ui.settings.SettingsScreen
 import com.animia.mvp.ui.theme.AnimIATheme
 import com.animia.mvp.ui.theme.Universe
@@ -45,7 +49,10 @@ fun AnimIAApp(navController: NavHostController = rememberNavController()) {
     // Tutoriel au premier lancement, ou rouvert depuis les Réglages (spec US-03).
     var showOnboarding by rememberSaveable { mutableStateOf(!onboardingStore.isDone) }
 
-    AnimIATheme(if (showOnboarding) Universe.CONSULTATION else current.universe) {
+    val universe = if (showOnboarding) Universe.CONSULTATION else current.universe
+    LightStatusBarIcons(enabled = universe == Universe.KIDS)
+
+    AnimIATheme(universe) {
         // Clavier ouvert : la barre se cache pour laisser la saisie collée au clavier.
         val keyboardOpen = WindowInsets.isImeVisible
         val clearance = if (keyboardOpen) 0.dp else
@@ -54,7 +61,11 @@ fun AnimIAApp(navController: NavHostController = rememberNavController()) {
             CompositionLocalProvider(LocalNavBarClearance provides clearance) {
                 NavHost(navController = navController, startDestination = HomeRoute) {
                     composable<HomeRoute> { ChatScreen() }
-                    composable<KidsZoneRoute> { ComingSoonScreen("la Kids Zone") }
+                    composable<KidsZoneRoute> {
+                        // JOUER et la bulle seront branchés sur les jeux (US-18) et le Fun Fact (US-19).
+                        var funFact by rememberSaveable { mutableStateOf(KIDS_WELCOME) }
+                        KidsZoneScreen(funFact = funFact, onPlay = { funFact = "Les jeux arrivent bientôt !" })
+                    }
                     composable<SettingsRoute> { SettingsScreen(onReplayTutorial = { showOnboarding = true }) }
                 }
             }
@@ -73,6 +84,19 @@ fun AnimIAApp(navController: NavHostController = rememberNavController()) {
                 )
             }
         }
+    }
+}
+
+private const val KIDS_WELCOME = "Touche JOUER pour tester tes connaissances sur les animaux !"
+
+/** Icônes claires dans la barre d'état sur les fonds sombres (Kids Zone), foncées ailleurs. */
+@Composable
+private fun LightStatusBarIcons(enabled: Boolean) {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    SideEffect {
+        val window = (view.context as Activity).window
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !enabled
     }
 }
 
