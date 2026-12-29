@@ -1,0 +1,5 @@
+- [ ] 1.1 `KidsScenes` (3 scènes, boucle, article) + tests.
+- [ ] 1.2 Port `Speaker` + `AndroidTextToSpeechSpeaker` ; conteneur.
+- [ ] 1.3 `DecorViewModel` (photos en mémoire, scène courante, animal touché) + tests.
+- [ ] 1.4 `DecorScene` (fond, médaillons, rebond, bulle, flèches, glissement) dans l'accueil Kids Zone.
+- [ ] 1.5 Build + tests ; émulateur : 3 décors, boucle, glissement, toucher → bulle, mode avion.
