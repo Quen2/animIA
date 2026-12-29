@@ -28,7 +28,9 @@ data class HeardAnimal(
 /** Noms d'animal extraits d'une question écrite (l'un ou l'autre peut manquer). */
 data class AnimalNames(
     val commonName: String?,
-    val scientificName: String?
+    val scientificName: String?,
+    /** Nom commun en français, pour l'affichage (spec US-32) ; [commonName] reste l'anglais de recherche. */
+    val frenchName: String? = null
 ) {
     companion object {
         val NONE = AnimalNames(null, null)

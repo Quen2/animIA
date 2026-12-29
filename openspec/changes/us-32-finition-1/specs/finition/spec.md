@@ -9,12 +9,12 @@ l'IA le fournit ; la recherche d'articles SHALL continuer d'utiliser le nom angl
 - **THEN** l'en-tête affiche « renard roux » (et non « red fox ») et les articles portent sur *Vulpes vulpes*
 
 ### Requirement: Images légères
-Les photos Wikipédia SHALL être chargées en miniature d'environ 640 px de large, pas en taille
+Les photos Wikipédia SHALL être chargées en miniature d'environ 960 px de large, pas en taille
 originale, quand une miniature existe.
 
 #### Scenario: Photo du renard
 - **WHEN** la photo d'un animal est chargée
-- **THEN** l'adresse utilisée est celle d'une miniature de 640 px
+- **THEN** l'adresse utilisée est celle d'une miniature de 960 px
 
 ### Requirement: Bouton JOUER lisible
 Le texte des boutons de la Kids Zone SHALL avoir un contraste d'au moins 4,5:1 avec leur fond.

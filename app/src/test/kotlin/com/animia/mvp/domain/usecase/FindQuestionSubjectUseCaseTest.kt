@@ -45,4 +45,14 @@ class FindQuestionSubjectUseCaseTest {
         assertEquals("renard roux", subject.displayName)
         assertEquals("Vulpes vulpes", subject.scientificName)
     }
+
+    @Test
+    fun `nom francais affiche, nom anglais pour la recherche`() = runTest {
+        val ai = object : AnimalNameExtractor {
+            override suspend fun extract(question: String) = AnimalNames("red fox", "Vulpes vulpes", frenchName = "renard roux")
+        }
+        val subject = FindQuestionSubjectUseCase(ai)("Parle-moi du renard roux")
+        assertEquals("renard roux", subject.displayName)
+        assertEquals("red fox", subject.searchName)
+    }
 }

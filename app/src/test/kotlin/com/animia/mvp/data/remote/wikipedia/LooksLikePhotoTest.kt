@@ -1,6 +1,9 @@
 package com.animia.mvp.data.remote.wikipedia
 
 import com.animia.mvp.data.remote.wikipedia.WikipediaEncyclopediaRepository.Companion.looksLikePhoto
+import com.animia.mvp.data.remote.wikipedia.WikipediaEncyclopediaRepository.Companion.chooseImage
+import com.animia.mvp.data.remote.wikipedia.WikipediaEncyclopediaRepository.Companion.sizedThumbnail
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,5 +22,21 @@ class LooksLikePhotoTest {
     fun `vraie photo acceptee`() {
         assertTrue(looksLikePhoto("https://upload.wikimedia.org/9/9d/Struthio_camelus_-_Etosha_2014_%283%29.jpg?utm_source=en"))
         assertTrue(looksLikePhoto("https://upload.wikimedia.org/a/Giraffa_camelopardalis_angolensis.jpg"))
+    }
+
+    @Test
+    fun `miniature elargie a 960 px (spec US-32)`() {
+        assertEquals(
+            "https://thumb.wikimedia.org/a/b/Vulpes.jpg/960px-Vulpes.jpg?utm_source=fr",
+            sizedThumbnail("https://thumb.wikimedia.org/a/b/Vulpes.jpg/330px-Vulpes.jpg?utm_source=fr")
+        )
+    }
+
+    @Test
+    fun `grande originale - miniature 960, petite originale - gardee telle quelle`() {
+        val thumb = WikiImage("https://thumb.wikimedia.org/x/A.jpg/330px-A.jpg", 330, 200)
+        assertEquals("https://thumb.wikimedia.org/x/A.jpg/960px-A.jpg", chooseImage(thumb, WikiImage("https://upload/A.jpg", 4000, 3000)))
+        assertEquals("https://upload/B.jpg", chooseImage(thumb, WikiImage("https://upload/B.jpg", 800, 600)))
+        assertEquals("https://thumb.wikimedia.org/x/A.jpg/960px-A.jpg", chooseImage(thumb, null))
     }
 }

@@ -23,7 +23,7 @@ fun KidsButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier
         shape = RoundedCornerShape(6.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = AnimIATheme.colors.action,
-            contentColor = AnimIATheme.colors.onPrimary
+            contentColor = AnimIATheme.colors.text // prune sur corail : contraste ≈ 6:1 (spec US-32)
         ),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
     ) {

@@ -57,7 +57,7 @@ class WikipediaEncyclopediaRepository(
             title = title,
             extract = extract?.trim().orEmpty(),
             url = url,
-            imageUrl = originalimage?.source ?: thumbnail?.source,
+            imageUrl = chooseImage(thumbnail, originalimage),
             lang = lang
         )
     }
@@ -67,6 +67,22 @@ class WikipediaEncyclopediaRepository(
         const val ENGLISH_URL = "https://en.wikipedia.org/"
 
         private val NOT_A_PHOTO = Regex("(?i)(distribution|[_-]range|range[_-]|[_-]map|map[_-]|carte|diagram|\\.svg)")
+
+        private val THUMB_WIDTH = Regex("/\\d+px-")
+
+        private const val MAX_WIDTH = 960
+
+        /** Miniature Wikimedia en 960 px (largeur standard acceptée par Wikimedia ; 640 est refusé). */
+        fun sizedThumbnail(url: String): String = THUMB_WIDTH.replace(url, "/${MAX_WIDTH}px-")
+
+        /**
+         * Image à afficher (spec US-32) : miniature de 960 px si l'originale est plus grande,
+         * sinon l'originale (déjà légère ; Wikimedia refuse d'agrandir une image).
+         */
+        fun chooseImage(thumbnail: WikiImage?, original: WikiImage?): String? {
+            val big = (original?.width ?: Int.MAX_VALUE) > MAX_WIDTH
+            return if (thumbnail != null && big) sizedThumbnail(thumbnail.source) else original?.source ?: thumbnail?.source
+        }
 
         /** Écarte les cartes de répartition et les schémas (ex. la carte de l'autruche sur fr.wikipedia). */
         fun looksLikePhoto(url: String?): Boolean =

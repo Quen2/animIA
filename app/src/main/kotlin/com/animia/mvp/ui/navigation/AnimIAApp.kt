@@ -1,5 +1,8 @@
 package com.animia.mvp.ui.navigation
 
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
 import com.animia.mvp.ui.kidszone.KidsZoneTab
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.platform.LocalView
@@ -59,7 +62,12 @@ fun AnimIAApp(navController: NavHostController = rememberNavController()) {
             NavBarClearance + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalNavBarClearance provides clearance) {
-                NavHost(navController = navController, startDestination = HomeRoute) {
+                NavHost(
+                    navController = navController,
+                    startDestination = HomeRoute,
+                    enterTransition = { fadeIn(tween(TAB_FADE_MS)) },
+                    exitTransition = { fadeOut(tween(TAB_FADE_MS)) }
+                ) {
                     composable<HomeRoute> { ChatScreen() }
                     composable<KidsZoneRoute> { KidsZoneTab() }
                     composable<SettingsRoute> { SettingsScreen(onReplayTutorial = { showOnboarding = true }) }
@@ -102,3 +110,5 @@ private fun NavHostController.navigateToTab(destination: TopLevelDestination) {
         restoreState = true
     }
 }
+
+private const val TAB_FADE_MS = 200

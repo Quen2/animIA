@@ -8,7 +8,7 @@ décors attendent le retour de l'accès Figma (quota d'export épuisé) : ce ser
 
 - **Nom en français** pour une question écrite (« Renard roux » au lieu de « red fox ») ; le nom
   anglais reste utilisé pour chercher les articles.
-- **Images allégées** : miniature Wikipédia de 640 px au lieu de l'image originale (souvent plusieurs
+- **Images allégées** : miniature Wikipédia de 960 px au lieu de l'image originale (souvent plusieurs
   Mo) ; chargement plus rapide, moins de données.
 - **Bouton JOUER lisible** : texte prune sur fond corail (contraste ≥ 4,5:1) au lieu de blanc (≈ 2:1).
 - **Transitions** : fondu entre les onglets.
