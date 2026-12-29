@@ -52,12 +52,19 @@ fun ForestBackdrop(modifier: Modifier = Modifier) {
 @Composable
 fun HomeIntro(status: Status, modifier: Modifier = Modifier, compact: Boolean = false) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Mascot(size = if (compact) 72.dp else 170.dp, withBackground = false)
-        if (!compact) GlassChip("Shazam des animaux", Modifier.padding(top = 8.dp))
+        // Clavier ouvert : ni chenille ni pastille, le champ garde la place (spec US-40).
+        if (!compact) {
+            Mascot(size = 130.dp, withBackground = false)
+            GlassChip("Shazam des animaux", Modifier.padding(top = 8.dp))
+        }
         TwoToneText(
             first = "Quel animal",
             rest = "veux-tu découvrir ?",
-            style = AnimIATheme.typography.title.copy(fontSize = 32.sp, lineHeight = 36.sp, letterSpacing = (-0.03).em),
+            style = AnimIATheme.typography.title.copy(
+                fontSize = if (compact) 24.sp else 30.sp,
+                lineHeight = if (compact) 28.sp else 34.sp,
+                letterSpacing = (-0.03).em
+            ),
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 14.dp).semantics { heading() }
         )

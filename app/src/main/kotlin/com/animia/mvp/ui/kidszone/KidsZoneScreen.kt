@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.kidszone
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.foundation.border
@@ -97,13 +99,20 @@ private fun FunFactBubble(text: String, onTap: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text("FUN FACT", style = AnimIATheme.typography.game, color = AnimIATheme.colors.text, fontWeight = FontWeight.Bold)
-        AnimatedContent(targetState = text, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "funfact") { shown ->
+        AnimatedContent(
+            targetState = text,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            contentAlignment = Alignment.TopCenter,
+            label = "funfact"
+        ) { shown ->
             Text(
                 shown,
                 style = AnimIATheme.typography.subtitle,
                 color = AnimIATheme.colors.text,
                 textAlign = TextAlign.Center,
-                maxLines = 4
+                // Texte système très agrandi : 3 lignes et « … » plutôt qu'une ligne coupée en deux (spec US-40).
+                maxLines = if (LocalDensity.current.fontScale > 1.3f) 3 else 4,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

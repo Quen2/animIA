@@ -18,6 +18,13 @@ class LooksLikePhotoTest {
         assertFalse(looksLikePhoto(null))
     }
 
+    /** Collage de plusieurs photos (« Chien » sur fr.wikipedia) : illisible en vignette (spec US-40). */
+    @Test
+    fun `collage refuse`() {
+        assertFalse(looksLikePhoto("https://thumb.wikimedia.org/d/d0/Assemblage_chien.jpg/960px-Assemblage_chien.jpg?utm_source=fr"))
+        assertFalse(looksLikePhoto("https://upload.wikimedia.org/a/Cat_collage.jpg"))
+    }
+
     @Test
     fun `vraie photo acceptee`() {
         assertTrue(looksLikePhoto("https://upload.wikimedia.org/9/9d/Struthio_camelus_-_Etosha_2014_%283%29.jpg?utm_source=en"))

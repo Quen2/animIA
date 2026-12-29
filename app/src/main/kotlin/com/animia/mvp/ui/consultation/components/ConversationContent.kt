@@ -1,5 +1,9 @@
 package com.animia.mvp.ui.consultation.components
 
+import com.animia.mvp.ui.components.surfaceCard
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.WindowInsets
@@ -45,7 +49,8 @@ fun ConversationContent(
     padding: PaddingValues,
     onToggleDetails: () -> Unit,
     onOpenArticles: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {}
 ) {
     val listState = rememberLazyListState()
     // La dernière réponse de l'IA, seulement si c'est le dernier message (pas un message d'information).
@@ -90,6 +95,10 @@ fun ConversationContent(
             item { StatusIndicator(status = state.status) }
         }
 
+        if (isIdle && state.inlineError != null) {
+            item(key = "erreur") { InlineError(state.inlineError, state.inlineCanRetry, onRetry) }
+        }
+
         if (isIdle && lastAssistant != null && state.articles.isEmpty()) {
             item {
                 Text(
@@ -100,6 +109,23 @@ fun ConversationContent(
             }
         }
 
+    }
+}
+
+/** Erreur dans le fil : explication et « Réessayer », jusqu'au prochain essai (spec US-40). */
+@Composable
+private fun InlineError(message: String, canRetry: Boolean, onRetry: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().surfaceCard().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            message,
+            color = AnimIATheme.colors.text,
+            fontSize = 15.sp,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        )
+        if (canRetry) PillButton("Réessayer", filled = true, onClick = onRetry)
     }
 }
 

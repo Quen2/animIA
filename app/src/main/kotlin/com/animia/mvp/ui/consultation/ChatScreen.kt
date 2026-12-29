@@ -90,6 +90,11 @@ fun ChatScreen(
 
     LaunchedEffect(state.error) {
         val message = state.error ?: return@LaunchedEffect
+        // Pendant une conversation, l'erreur est déjà dans le fil avec « Réessayer » (spec US-40).
+        if (state.hasConversation && state.inlineError == message) {
+            viewModel.clearError()
+            return@LaunchedEffect
+        }
         val canRetry = state.canRetry
         val result = snackbarHostState.showSnackbar(
             message = message,
@@ -178,13 +183,15 @@ fun ChatScreen(
                     padding = PaddingValues(0.dp),
                     onToggleDetails = viewModel::toggleLastAnswerDetails,
                     onOpenArticles = { showArticles = true },
+                    onRetry = viewModel::retry,
                     modifier = Modifier.weight(1f)
                 )
-                AskPanel(actions, live, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), focusSignal)
+                AskPanel(actions, live, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), focusSignal, compact = true)
             } else {
                 Spacer(Modifier.weight(1f))
                 HomeIntro(state.status, Modifier.fillMaxWidth(), compact = keyboardOpen)
-                AskPanel(actions, live, Modifier.padding(horizontal = 24.dp), focusSignal)
+                // Clavier ouvert : on écrit, les tuiles laissent la place (spec US-40).
+                AskPanel(actions, live, Modifier.padding(horizontal = 20.dp), focusSignal, showShortcuts = !keyboardOpen)
                 Spacer(Modifier.weight(1f))
             }
         }

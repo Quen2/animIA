@@ -218,6 +218,7 @@ class ChatViewModel(
 
     /** Relance la dernière action échouée (bouton « Réessayer »). */
     fun retry() {
+        _state.update { it.copy(inlineError = null) }
         val action = retryAction ?: return
         retryAction = null
         action()
@@ -373,7 +374,10 @@ class ChatViewModel(
         isInfo: Boolean = false
     ): Long {
         val message = ChatMessage(idGenerator.incrementAndGet(), role, content, imageUri = imageUri, isInfo = isInfo)
-        _state.update { it.copy(messages = it.messages + message) }
+        // Un nouveau message de l'utilisateur efface l'erreur affichée dans le fil.
+        _state.update {
+            it.copy(messages = it.messages + message, inlineError = if (role == ChatRole.USER) null else it.inlineError)
+        }
         return message.id
     }
 
@@ -390,7 +394,8 @@ class ChatViewModel(
     private fun fail(error: Throwable, fallback: String, retry: () -> Unit) {
         val retryable = isRetryable(error)
         retryAction = if (retryable) retry else null
-        _state.update { it.copy(status = Status.IDLE, error = userMessageFor(error, fallback), canRetry = retryable) }
+        val message = userMessageFor(error, fallback)
+        _state.update { it.copy(status = Status.IDLE, error = message, canRetry = retryable, inlineError = message, inlineCanRetry = retryable) }
     }
 
     companion object {

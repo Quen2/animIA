@@ -1,5 +1,8 @@
 package com.animia.mvp.ui.consultation.components
 
+import androidx.compose.ui.unit.em
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -41,6 +44,7 @@ import com.animia.mvp.ui.theme.AnimIATheme
  * Dernière réponse de l'IA, présentée par la chenille au livre (spec US-09, US-34) : une bulle large
  * qui tient sur l'écran, puis « Plus de détails » et « Articles (N) ».
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AnswerCard(
     message: ChatMessage,
@@ -52,28 +56,35 @@ fun AnswerCard(
     val shown = if (isExpanded) message.expandedContent ?: message.content else message.content
     val colors = AnimIATheme.colors
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        // La chenille au-dessus, la bulle sur toute la largeur : avec un texte agrandi,
+        // une colonne à gauche ne laissait que 3 ou 4 mots par ligne (spec US-40).
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Image(
                 painter = painterResource(R.drawable.mascot_book),
                 contentDescription = null,
-                modifier = Modifier.width(64.dp).padding(top = 4.dp)
+                modifier = Modifier.width(52.dp)
             )
-            Text(
-                text = lightMarkdown(shown),
-                color = colors.text,
-                fontSize = 15.sp,
-                lineHeight = 21.sp,
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics { contentDescription = "Réponse d'AnimIA : $shown" }
-                    .background(colors.pale, AnswerBubbleShape)
-                    .border(1.dp, colors.line, AnswerBubbleShape)
-                    .padding(start = TAIL_WIDTH + 14.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)
-            )
+            Text("La chenille répond", color = colors.soft, fontSize = 13.sp, fontWeight = FontWeight.Medium)
         }
-        Row(
-            Modifier.fillMaxWidth().padding(start = 66.dp + TAIL_WIDTH, top = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Text(
+            text = lightMarkdown(shown),
+            color = colors.text,
+            fontSize = 16.sp,
+            lineHeight = 23.sp,
+            letterSpacing = 0.01.em,
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .fillMaxWidth()
+                .semantics { contentDescription = "Réponse d'AnimIA : $shown" }
+                .background(colors.pale, AnswerBubbleShape)
+                .border(1.dp, colors.line, AnswerBubbleShape)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+        )
+        // FlowRow : avec un texte agrandi, le 2e bouton passe à la ligne au lieu d'être écrasé (spec US-40).
+        FlowRow(
+            Modifier.fillMaxWidth().padding(top = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             PillButton(if (isExpanded) "Moins de détails" else "Plus de détails", filled = true, onClick = onToggleDetails)
             if (articleCount > 0) PillButton("Articles ($articleCount) ↗", filled = false, onClick = onOpenArticles)
@@ -95,24 +106,9 @@ fun PillButton(label: String, filled: Boolean, onClick: () -> Unit, modifier: Mo
         ),
         modifier = modifier.heightIn(min = 48.dp)
     ) {
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
     }
 }
 
-private val TAIL_WIDTH = 10.dp
-
-/** Bulle arrondie avec une pointe à gauche, vers la mascotte. */
-private object AnswerBubbleShape : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        with(density) {
-            val tail = TAIL_WIDTH.toPx()
-            val tailTop = 28.dp.toPx()
-            Outline.Generic(Path().apply {
-                addRoundRect(RoundRect(tail, 0f, size.width, size.height, CornerRadius(18.dp.toPx())))
-                moveTo(tail + 1f, tailTop)
-                lineTo(0f, tailTop + 8.dp.toPx())
-                lineTo(tail + 1f, tailTop + 16.dp.toPx())
-                close()
-            })
-        }
-}
+/** Bulle arrondie, coin haut gauche serré vers la chenille. */
+private val AnswerBubbleShape = RoundedCornerShape(topStart = 6.dp, topEnd = 20.dp, bottomEnd = 20.dp, bottomStart = 20.dp)

@@ -28,6 +28,21 @@ class ErrorMessagesTest {
         assertTrue(isRetryable(http(429)))
     }
 
+    /** Quota du jour épuisé (spec US-40) : l'attente annoncée vient de l'en-tête « retry-after ». */
+    @Test
+    fun `quota du jour epuise - attente en minutes`() {
+        val raw = okhttp3.Response.Builder()
+            .request(okhttp3.Request.Builder().url("https://api.groq.com/").build())
+            .protocol(okhttp3.Protocol.HTTP_1_1).code(429).message("Too Many Requests")
+            .header("retry-after", "864").build()
+        val quota = HttpException(Response.error<Any>("".toResponseBody(), raw))
+        assertEquals(
+            "La chenille a répondu à beaucoup de questions aujourd'hui. Réessaie dans 15 min.",
+            userMessageFor(quota, fallback)
+        )
+        assertTrue(isRetryable(quota))
+    }
+
     @Test
     fun `service en panne - reessai possible`() {
         assertEquals("Le service ne répond pas. Réessaie dans un instant.", userMessageFor(http(503), fallback))

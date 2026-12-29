@@ -66,7 +66,7 @@ class WikipediaEncyclopediaRepository(
         const val FRENCH_URL = "https://fr.wikipedia.org/"
         const val ENGLISH_URL = "https://en.wikipedia.org/"
 
-        private val NOT_A_PHOTO = Regex("(?i)(distribution|[_-]range|range[_-]|[_-]map|map[_-]|carte|diagram|\\.svg)")
+        private val NOT_A_PHOTO = Regex("(?i)(distribution|[_-]range|range[_-]|[_-]map|map[_-]|carte|diagram|assemblage|collage|montage|mosaic|\\.svg)")
 
         private val THUMB_WIDTH = Regex("/\\d+px-")
 
