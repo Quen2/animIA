@@ -21,6 +21,8 @@ import com.animia.mvp.data.local.SharedPrefsOnboardingStore
 import com.animia.mvp.domain.port.OnboardingStore
 import com.animia.mvp.domain.port.ConsultationHistory
 import com.animia.mvp.domain.port.EncyclopediaRepository
+import com.animia.mvp.domain.port.Speaker
+import com.animia.mvp.data.device.AndroidTextToSpeechSpeaker
 import com.animia.mvp.domain.usecase.AskAssistantUseCase
 import com.animia.mvp.domain.usecase.GetFunFactUseCase
 import com.animia.mvp.domain.usecase.PickAnimalsWithPhotosUseCase
@@ -98,6 +100,7 @@ class AppContainer(context: Context) {
     val summarizeArticle by lazy { SummarizeArticleUseCase(assistant) }
     val getFunFact by lazy { GetFunFactUseCase(assistant) }
     val pickAnimalsWithPhotos by lazy { PickAnimalsWithPhotosUseCase(encyclopedia) }
+    val speaker: Speaker by lazy { AndroidTextToSpeechSpeaker(appContext) }
 
     /** « Tutoriel vu » (US-03). */
     val onboardingStore: OnboardingStore by lazy { SharedPrefsOnboardingStore(appContext) }

@@ -27,13 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.animia.mvp.ui.components.ForestTitleShadow
 import com.animia.mvp.ui.components.KidsButton
-import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Accueil de la Kids Zone (Figma « Kids zone ») : titre, aperçu du jeu, JOUER, FUN FACT (spec US-16, US-17). */
 @Composable
-fun KidsZoneScreen(funFact: String, onPlay: () -> Unit, onFunFactTap: () -> Unit = {}) {
+fun KidsZoneScreen(funFact: String, onPlay: () -> Unit, onFunFactTap: () -> Unit = {}, decor: @Composable () -> Unit = {}) {
     val colors = AnimIATheme.colors
     Column(
         Modifier
@@ -51,26 +50,12 @@ fun KidsZoneScreen(funFact: String, onPlay: () -> Unit, onFunFactTap: () -> Unit
             style = AnimIATheme.typography.appTitle.copy(color = colors.pale, fontSize = 44.sp, shadow = ForestTitleShadow),
             modifier = Modifier.semantics { heading() }
         )
-        Spacer(Modifier.height(36.dp))
-        GamePreview()
+        Spacer(Modifier.height(24.dp))
+        decor()
         Spacer(Modifier.height(20.dp))
         KidsButton("Jouer", onClick = onPlay, modifier = Modifier.width(200.dp))
         Spacer(Modifier.height(36.dp))
         FunFactBubble(funFact, onFunFactTap)
-    }
-}
-
-@Composable
-private fun GamePreview() {
-    Column(
-        Modifier
-            .width(260.dp)
-            .background(AnimIATheme.colors.primary, RoundedCornerShape(24.dp))
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Mascot(size = 120.dp, withBackground = false)
-        Text("Quiz des animaux", style = AnimIATheme.typography.title, color = Color.White)
     }
 }
 
