@@ -1,0 +1,5 @@
+- [ ] 1.1 Accueil : tuiles Photo / Cri, pilules Galerie / Voix, champ.
+- [ ] 1.2 Conversation : barre compacte [+] champ [micro].
+- [ ] 1.3 Boutons de réponse en FlowRow ; libellés sur une ligne.
+- [ ] 1.4 Clavier ouvert : chenille cachée, champ entier.
+- [ ] 1.5 Build, tests ; émulateur à 100 % et 130 % de texte.
