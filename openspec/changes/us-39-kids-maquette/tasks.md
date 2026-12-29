@@ -1,0 +1,6 @@
+- [ ] 1.1 Palettes claires de la maquette ; test de contraste par palette.
+- [ ] 1.2 Carré à languettes latérales avec JOUER dedans ; glisser conservé.
+- [ ] 1.3 Bulle Fun Fact à contour, titre à ombre, barre dans la couleur du carré.
+- [ ] 1.4 Icônes de la barre d'état foncées sur la Kids Zone.
+- [ ] 1.5 Écrans de jeu vérifiés sur fond clair.
+- [ ] 1.6 Build, tests, captures des 3 thèmes et des 3 jeux dans l'émulateur.
