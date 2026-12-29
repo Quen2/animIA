@@ -1,0 +1,5 @@
+- [ ] 1.1 Nom français : extracteur, `AnimalNames.frenchName`, use case + test.
+- [ ] 1.2 Miniatures 640 px + test.
+- [ ] 1.3 Contraste `KidsButton`.
+- [ ] 1.4 Fondu entre onglets ; défilement à l'ouverture du clavier.
+- [ ] 1.5 Build + tests ; émulateur : question renard (nom français, articles), JOUER, onglets.
