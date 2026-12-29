@@ -1,29 +1,15 @@
 package com.animia.mvp.ui.kidszone.quiz
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -34,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -43,8 +28,10 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.animia.mvp.domain.usecase.QuizGame
 import com.animia.mvp.ui.components.KidsButton
+import com.animia.mvp.ui.kidszone.games.GamePage
+import com.animia.mvp.ui.kidszone.games.GameWaiting
+import com.animia.mvp.ui.kidszone.games.NEED_INTERNET
 import com.animia.mvp.ui.components.Mascot
-import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import com.animia.mvp.ui.theme.AnimIATheme
 
 private val RightGreen = Color(0xFF38AC6D)
@@ -52,30 +39,12 @@ private val RightGreen = Color(0xFF38AC6D)
 /** Quiz « Reconnais l'animal » (spec US-18a). */
 @Composable
 fun QuizScreen(viewModel: QuizViewModel, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
     val state by viewModel.state.collectAsState()
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(AnimIATheme.colors.background)
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
-            .padding(bottom = LocalNavBarClearance.current + 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = AnimIATheme.colors.pale)
-            }
-            Text("Reconnais l'animal", style = AnimIATheme.typography.title, color = AnimIATheme.colors.pale,
-                modifier = Modifier.semantics { heading() })
-        }
+    GamePage("Reconnais l'animal", onBack) {
         when (val s = state) {
-            QuizUiState.Loading -> Waiting("Je prépare les questions…", loading = true)
+            QuizUiState.Loading -> GameWaiting("Je prépare les questions…", loading = true)
             QuizUiState.NoPhotos -> {
-                Waiting("Il faut internet pour voir les photos des animaux.", loading = false)
+                GameWaiting(NEED_INTERNET, loading = false)
                 KidsButton("Réessayer", onClick = viewModel::newGame)
             }
             is QuizUiState.Playing ->
@@ -83,14 +52,6 @@ fun QuizScreen(viewModel: QuizViewModel, onBack: () -> Unit) {
                 else Question(s.game, onAnswer = viewModel::answer, onNext = viewModel::next)
         }
     }
-}
-
-@Composable
-private fun ColumnScope.Waiting(message: String, loading: Boolean) {
-    Spacer(Modifier.height(40.dp))
-    Mascot(size = 160.dp, withBackground = false)
-    if (loading) CircularProgressIndicator(color = AnimIATheme.colors.pale, modifier = Modifier.size(28.dp))
-    Text(message, style = AnimIATheme.typography.subtitle, color = Color.White, textAlign = TextAlign.Center)
 }
 
 @Composable

@@ -1,13 +1,6 @@
 package com.animia.mvp.ui.navigation
 
-import com.animia.mvp.ui.kidszone.KidsZoneViewModel
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.LaunchedEffect
-import com.animia.mvp.ui.kidszone.quiz.QuizViewModel
-import com.animia.mvp.ui.kidszone.quiz.QuizScreen
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.mutableIntStateOf
-import com.animia.mvp.ui.kidszone.KidsZoneScreen
+import com.animia.mvp.ui.kidszone.KidsZoneTab
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.SideEffect
@@ -89,25 +82,6 @@ fun AnimIAApp(navController: NavHostController = rememberNavController()) {
         }
     }
 }
-
-/** Onglet Kids Zone : accueil avec Fun Fact (US-19), ou partie de quiz par-dessus (US-18). */
-@Composable
-private fun KidsZoneTab() {
-    // Chaque JOUER crée une nouvelle partie (nouvelle clé de ViewModel).
-    var round by rememberSaveable { mutableIntStateOf(0) }
-    var playing by rememberSaveable { mutableStateOf(false) }
-    if (playing) {
-        val quiz: QuizViewModel = viewModel(key = "quiz$round", factory = QuizViewModel.Factory)
-        QuizScreen(quiz, onBack = { playing = false })
-    } else {
-        val kids: KidsZoneViewModel = viewModel(factory = KidsZoneViewModel.Factory)
-        val funFact by kids.funFact.collectAsState()
-        // Nouvelle anecdote à chaque arrivée sur l'accueil Kids Zone (spec US-19).
-        LaunchedEffect(Unit) { kids.newFact() }
-        KidsZoneScreen(funFact = funFact, onPlay = { round++; playing = true }, onFunFactTap = kids::newFact)
-    }
-}
-
 
 /** Icônes claires dans la barre d'état sur les fonds sombres (Kids Zone), foncées ailleurs. */
 @Composable

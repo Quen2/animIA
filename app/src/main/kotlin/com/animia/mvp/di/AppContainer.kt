@@ -23,6 +23,7 @@ import com.animia.mvp.domain.port.ConsultationHistory
 import com.animia.mvp.domain.port.EncyclopediaRepository
 import com.animia.mvp.domain.usecase.AskAssistantUseCase
 import com.animia.mvp.domain.usecase.GetFunFactUseCase
+import com.animia.mvp.domain.usecase.PickAnimalsWithPhotosUseCase
 import java.io.File
 import com.animia.mvp.domain.usecase.SummarizeArticleUseCase
 import com.animia.mvp.domain.usecase.FindQuestionSubjectUseCase
@@ -96,6 +97,7 @@ class AppContainer(context: Context) {
     val askAssistant by lazy { AskAssistantUseCase(assistant) }
     val summarizeArticle by lazy { SummarizeArticleUseCase(assistant) }
     val getFunFact by lazy { GetFunFactUseCase(assistant) }
+    val pickAnimalsWithPhotos by lazy { PickAnimalsWithPhotosUseCase(encyclopedia) }
 
     /** « Tutoriel vu » (US-03). */
     val onboardingStore: OnboardingStore by lazy { SharedPrefsOnboardingStore(appContext) }
