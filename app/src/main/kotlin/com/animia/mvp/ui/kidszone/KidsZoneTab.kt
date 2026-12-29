@@ -16,10 +16,12 @@ import com.animia.mvp.ui.kidszone.games.KidsGame
 import com.animia.mvp.ui.kidszone.memory.MemoryScreen
 import com.animia.mvp.ui.kidszone.memory.MemoryViewModel
 import com.animia.mvp.ui.kidszone.quiz.QuizScreen
+import com.animia.mvp.ui.kidszone.seek.SeekScreen
+import com.animia.mvp.ui.kidszone.seek.SeekViewModel
 import com.animia.mvp.ui.kidszone.quiz.QuizViewModel
 
 /**
- * Onglet Kids Zone : accueil avec Fun Fact (US-19) → menu des jeux (US-18) → un jeu (US-18a, US-18b).
+ * Onglet Kids Zone : accueil avec Fun Fact (US-19) → menu des jeux (US-18) → un jeu (US-18a, US-18b, US-18c).
  * Retour remonte d'un niveau.
  */
 @Composable
@@ -36,6 +38,10 @@ fun KidsZoneTab() {
         )
         KidsGame.MEMORY -> MemoryScreen(
             viewModel(key = "memory$round", factory = MemoryViewModel.Factory),
+            onBack = { game = null }
+        )
+        KidsGame.SEEK -> SeekScreen(
+            viewModel(key = "seek$round", factory = SeekViewModel.Factory),
             onBack = { game = null }
         )
         null -> if (inMenu) {
