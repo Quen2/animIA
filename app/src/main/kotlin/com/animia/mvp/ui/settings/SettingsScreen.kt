@@ -39,9 +39,9 @@ import com.animia.mvp.BuildConfig
 import com.animia.mvp.ui.components.ForestPage
 import com.animia.mvp.ui.theme.AnimIATheme
 
-/** Onglet « Réglages » : autorisations et à propos (spec US-23). */
+/** Réglages, ouverts par la roue dentée de l'Accueil (spec US-23, US-33). */
 @Composable
-fun SettingsScreen(onReplayTutorial: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onReplayTutorial: () -> Unit) {
     // Relu à chaque retour dans l'appli : l'utilisateur a pu changer une permission dans le téléphone.
     var resumeCount by remember { mutableIntStateOf(0) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -51,7 +51,7 @@ fun SettingsScreen(onReplayTutorial: () -> Unit) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     val context = LocalContext.current
-    ForestPage(title = "Réglages") {
+    ForestPage(title = "Réglages", onBack = onBack) {
         SettingsCard("Autorisations") {
             PermissionRow("Appareil photo", context.isGranted(Manifest.permission.CAMERA, resumeCount), context)
             PermissionRow("Micro", context.isGranted(Manifest.permission.RECORD_AUDIO, resumeCount), context)

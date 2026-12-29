@@ -35,16 +35,24 @@ data class AnimIAColors(
     companion object {
         private val Neutral = Color(0xFFF4F4F4)
 
+        /**
+         * Consultation : direction sombre inspirée d'Agroverde (spec US-33) — fond vert presque noir,
+         * texte blanc, accent vert clair. Le vert de la charte (#2F8F5B) reste dans la mascotte.
+         */
         val Consultation = AnimIAColors(
-            background = Color(0xFFFFF2DD), // secondary normal bg
-            primary = Color(0xFF2F8F5B),    // normal bg
-            action = Color(0xFF38AC6D),     // green var
-            accent = Color(0xFF57B060),     // light green
-            pale = Color(0xFFB7E3B4),       // light green second
-            highlight = Color(0xFFFFFBF5),
-            primaryStrong = Color(0xFF297C4F) // normal bg assombri de 2 % (accessibilité)
+            background = Color(0xFF141611),
+            primary = Color(0xFF8FD19E),     // accent vert clair sur fond sombre
+            action = Color(0xFFFFFFFF),      // boutons pilule blancs
+            accent = Color(0xFF57B060),
+            pale = Color(0xFF263022),        // bulle de la mascotte
+            highlight = Color(0xFF1F261D),
+            neutral = Color(0xFF252B23),     // champ de saisie
+            surface = Color(0xFF1B201A),     // cartes
+            onPrimary = Color(0xFF141611),
+            text = Color(0xFFF2F4EF),
+            textMuted = Color(0xFFB5BAB0),
+            primaryStrong = Color(0xFF8FD19E)
         )
-
         val Kids = AnimIAColors(
             background = Color(0xFF610A3C), // Background kids 1
             primary = Color(0xFF4B5674),    // Background kids 2
