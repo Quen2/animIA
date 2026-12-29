@@ -25,7 +25,12 @@ data class AnimIAColors(
     val surface: Color = Color.White,
     val onPrimary: Color = Color.White,
     val text: Color = Color(0xFF1B1B1B),
-    val textMuted: Color = Color(0xFF6B6B6B)
+    val textMuted: Color = Color(0xFF6B6B6B),
+    /**
+     * Variante de [primary] pour le texte de taille normale et les fonds derrière un texte blanc :
+     * contraste d'au moins 4,5:1 (spec US-32c). [primary] reste pour les titres, barres et icônes.
+     */
+    val primaryStrong: Color = primary
 ) {
     companion object {
         private val Neutral = Color(0xFFF4F4F4)
@@ -36,7 +41,8 @@ data class AnimIAColors(
             action = Color(0xFF38AC6D),     // green var
             accent = Color(0xFF57B060),     // light green
             pale = Color(0xFFB7E3B4),       // light green second
-            highlight = Color(0xFFFFFBF5)
+            highlight = Color(0xFFFFFBF5),
+            primaryStrong = Color(0xFF297C4F) // normal bg assombri de 2 % (accessibilité)
         )
 
         val Kids = AnimIAColors(
