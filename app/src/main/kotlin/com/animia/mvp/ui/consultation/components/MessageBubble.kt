@@ -71,34 +71,8 @@ private fun UserBubble(message: ChatMessage, modifier: Modifier) {
 
 @Composable
 private fun AssistantBubble(message: ChatMessage, modifier: Modifier) {
-    val colors = AnimIATheme.colors
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Image(
-            painter = painterResource(R.drawable.mascot),
-            contentDescription = null,
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(colors.pale)
-                .padding(4.dp)
-        )
-        Column(horizontalAlignment = Alignment.Start) {
-            Text("AnimIA", color = colors.text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = lightMarkdown(message.content),
-                color = colors.text,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
-                modifier = Modifier
-                    .widthIn(max = 280.dp)
-                    .clip(RoundedCornerShape(4.dp, 16.dp, 16.dp, 16.dp))
-                    .background(colors.neutral)
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
-            )
-            SentTime(message.sentAt)
-        }
-    }
+    // Même identité que la réponse : la chenille (spec US-41).
+    ChenilleSays(message.content, modifier, label = if (message.isInfo) "La chenille" else "La chenille répond")
 }
 
 @Composable

@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -67,6 +68,7 @@ class AskActions(
 class AskLiveState(
     val isListening: Boolean = false,
     val isRecording: Boolean = false,
+    val soundAvailable: Boolean = true,
     val liveText: String = "",
     val dictatedText: String? = null,
     val onDictationConsumed: () -> Unit = {}
@@ -96,7 +98,8 @@ fun AskPanel(
                 IdentifyTile("Photo", Icons.Outlined.PhotoCamera, actions.onCamera, Modifier.weight(1f), filled = true)
                 IdentifyTile(
                     if (live.isRecording) "J'écoute…" else "Cri",
-                    Icons.Outlined.Pets, actions.onSound, Modifier.weight(1f), active = live.isRecording
+                    Icons.Outlined.Pets, actions.onSound, Modifier.weight(1f), active = live.isRecording,
+                    note = if (live.soundAvailable) null else "indisponible"
                 )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -129,7 +132,14 @@ private fun Composer(actions: AskActions, live: AskLiveState, modifier: Modifier
             ) {
                 MenuEntry("Prendre une photo", Icons.Outlined.PhotoCamera) { menu = false; actions.onCamera() }
                 MenuEntry("Galerie", Icons.Outlined.Image) { menu = false; actions.onGallery() }
-                MenuEntry(if (live.isRecording) "Arrêter l'écoute" else "Écouter un cri", Icons.Outlined.Pets) {
+                MenuEntry(
+                    when {
+                        live.isRecording -> "Arrêter l'écoute"
+                        live.soundAvailable -> "Écouter un cri"
+                        else -> "Cri (indisponible)"
+                    },
+                    Icons.Outlined.Pets
+                ) {
                     menu = false; actions.onSound()
                 }
             }
@@ -178,7 +188,9 @@ private fun IdentifyTile(
     onClick: () -> Unit,
     modifier: Modifier,
     filled: Boolean = false,
-    active: Boolean = false
+    active: Boolean = false,
+    /** Mention sous le libellé ; la tuile est alors grisée (spec US-41). */
+    note: String? = null
 ) {
     val colors = AnimIATheme.colors
     val solid = filled || active
@@ -190,6 +202,7 @@ private fun IdentifyTile(
             .background(if (solid) colors.action else Color.White.copy(alpha = 0.08f))
             .border(1.dp, Color.White.copy(alpha = if (solid) 0f else 0.18f), TILE)
             .clickable(role = Role.Button, onClick = onClick)
+            .alpha(if (note != null) 0.5f else 1f)
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -200,6 +213,9 @@ private fun IdentifyTile(
             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 8.dp)
         )
+        if (note != null) {
+            Text(note, color = content, fontSize = 13.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

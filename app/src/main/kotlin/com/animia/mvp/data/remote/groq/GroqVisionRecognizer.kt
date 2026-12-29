@@ -53,7 +53,10 @@ class GroqVisionRecognizer(
 
         val PROMPT = """
             Tu es un zoologiste expert en identification d'animaux à partir de photos.
-            Identifie l'animal principal sur l'image, même si la photo est de mauvaise qualité.
+            Identifie l'animal principal sur l'image, même si la photo est floue ou mal cadrée.
+            S'il n'y a pas d'animal réel clairement reconnaissable (objet, paysage, bâtiment, dessin
+            ou image pixelisée sans animal), réponds N/A et CONFIDENCE: 0. Ne devine jamais un animal
+            d'après des couleurs ou des formes.
             Réponds STRICTEMENT dans ce format, sans aucun autre texte :
             COMMON: <nom commun en français, ou N/A si aucun animal visible>
             SCIENTIFIC: <nom scientifique latin "Genus species", ou N/A si incertain>

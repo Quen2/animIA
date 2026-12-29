@@ -57,7 +57,8 @@ class WikipediaEncyclopediaRepository(
             title = title,
             extract = extract?.trim().orEmpty(),
             url = url,
-            imageUrl = chooseImage(thumbnail, originalimage),
+            // Filtrée ici : la fiche fournit aussi la photo de l'animal, pas seulement findImage (spec US-41).
+            imageUrl = chooseImage(thumbnail, originalimage)?.takeIf { looksLikePhoto(it) },
             lang = lang
         )
     }
@@ -66,7 +67,7 @@ class WikipediaEncyclopediaRepository(
         const val FRENCH_URL = "https://fr.wikipedia.org/"
         const val ENGLISH_URL = "https://en.wikipedia.org/"
 
-        private val NOT_A_PHOTO = Regex("(?i)(distribution|[_-]range|range[_-]|[_-]map|map[_-]|carte|diagram|assemblage|collage|montage|mosaic|\\.svg)")
+        private val NOT_A_PHOTO = Regex("(?i)(distribution|[_-]range|range[_-]|[_-]map|map[_-]|carte|diagram|assemblage|collage|montage|mosaic|races|exemple|breeds|variet|\\.svg)")
 
         private val THUMB_WIDTH = Regex("/\\d+px-")
 
@@ -84,7 +85,7 @@ class WikipediaEncyclopediaRepository(
             return if (thumbnail != null && big) sizedThumbnail(thumbnail.source) else original?.source ?: thumbnail?.source
         }
 
-        /** Écarte les cartes de répartition et les schémas (ex. la carte de l'autruche sur fr.wikipedia). */
+        /** Écarte les cartes, les schémas et les mosaïques (carte de l'autruche, races de chats sur fr.wikipedia). */
         fun looksLikePhoto(url: String?): Boolean =
             !url.isNullOrBlank() && !NOT_A_PHOTO.containsMatchIn(url.substringBefore('?').substringAfterLast('/'))
     }

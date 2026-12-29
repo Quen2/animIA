@@ -47,4 +47,16 @@ class SummarizeArticleUseCaseTest {
         assertTrue(turns[1].content.contains("Red fox ecology"))
         assertTrue(turns[1].content.contains("Foxes live in cities."))
     }
+
+    /** Spec US-41 : un refus de l'IA n'est jamais affiché comme résumé. */
+    @Test
+    fun `refus de l IA - pas de resume`() = runTest {
+        for (reply in listOf(
+            "Je n'ai pas d'informations suffisantes pour résumer l'article.",
+            "Il n'y a pas assez d'informations pour faire un résumé.",
+            "Je ne peux pas résumer cet article."
+        )) {
+            assertNull(reply, SummarizeArticleUseCase(FakeAssistant(reply))(article("Short.")))
+        }
+    }
 }

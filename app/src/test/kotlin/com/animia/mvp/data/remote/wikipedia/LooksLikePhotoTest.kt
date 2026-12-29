@@ -23,6 +23,9 @@ class LooksLikePhotoTest {
     fun `collage refuse`() {
         assertFalse(looksLikePhoto("https://thumb.wikimedia.org/d/d0/Assemblage_chien.jpg/960px-Assemblage_chien.jpg?utm_source=fr"))
         assertFalse(looksLikePhoto("https://upload.wikimedia.org/a/Cat_collage.jpg"))
+        // Mosaïque de races (« Chat » sur fr.wikipedia, spec US-41)
+        assertFalse(looksLikePhoto("https://thumb.wikimedia.org/x/Exemple_de_races_de_chats_pr%C3%A9sentes_sur_Terre.jpg/330px-Exemple_de_races_de_chats_pr%C3%A9sentes_sur_Terre.jpg"))
+        assertFalse(looksLikePhoto("https://upload.wikimedia.org/a/Dog_breeds.jpg"))
     }
 
     @Test

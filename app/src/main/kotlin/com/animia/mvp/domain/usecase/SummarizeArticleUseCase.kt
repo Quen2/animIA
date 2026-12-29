@@ -20,9 +20,16 @@ class SummarizeArticleUseCase(private val assistant: AssistantGateway) {
                 ConversationTurn(Speaker.USER, request)
             )
         ).let { ShortAnswer.clip(it, SUMMARY_MAX_WORDS) }
+            .takeUnless { it.isBlank() || REFUSAL.containsMatchIn(it) }
     }
 
     private companion object {
+        /** L'IA qui dit ne pas pouvoir résumer : jamais affiché comme résumé (spec US-41). */
+        val REFUSAL = Regex(
+            "(?i)(informations? (in)?suffisantes|pas (assez|suffisamment) d'informations|" +
+                "je ne (peux|suis) pas (en mesure de )?résumer|impossible de résumer|" +
+                "je n'ai pas (d'|assez|suffisamment))"
+        )
         const val MAX_ABSTRACT_CHARS = 6000
         /** Résumé court (spec US-34). */
         const val SUMMARY_MAX_WORDS = 60

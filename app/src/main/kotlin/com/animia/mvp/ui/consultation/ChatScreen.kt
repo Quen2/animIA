@@ -138,7 +138,9 @@ fun ChatScreen(
     val toggleVoice = {
         if (state.status == Status.LISTENING) speechHelper.stop() else withMic { speechHelper.start() }
     }
-    val recordSound = { withMic { viewModel.recordAnimalSound() } }
+    val recordSound = {
+        if (state.soundAvailable) withMic { viewModel.recordAnimalSound() } else viewModel.explainSoundUnavailable()
+    }
 
     // Incrémenté par « Une autre question ? » : redonne le focus au champ de saisie.
     var focusSignal by remember { mutableIntStateOf(0) }
@@ -157,6 +159,7 @@ fun ChatScreen(
     val live = AskLiveState(
         isListening = state.status == Status.LISTENING,
         isRecording = state.status == Status.RECORDING,
+        soundAvailable = state.soundAvailable,
         liveText = state.partialVoice,
         dictatedText = state.voiceDraft,
         onDictationConsumed = viewModel::consumeVoiceDraft
