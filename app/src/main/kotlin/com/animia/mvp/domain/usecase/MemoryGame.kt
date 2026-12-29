@@ -2,11 +2,11 @@ package com.animia.mvp.domain.usecase
 
 import kotlin.random.Random
 
-/** Carte du Memory : la photo ou le nom d'un animal (spec US-18b). */
-data class MemoryCard(val animalName: String, val imageUrl: String?, val isPhoto: Boolean)
+/** Carte du Memory : la photo d'un animal ; chaque photo existe en deux exemplaires (spec US-36). */
+data class MemoryCard(val animalName: String, val imageUrl: String)
 
 /**
- * Partie de Memory, immuable. Deux cartes du même animal (photo + nom) forment une paire.
+ * Partie de Memory, immuable. Deux cartes du même animal (même photo) forment une paire.
  * [mismatch] : deux cartes visibles qui ne vont pas ensemble, en attente de [hideMismatch].
  */
 data class MemoryGame(
@@ -41,7 +41,7 @@ data class MemoryGame(
         fun start(animals: List<AnimalWithPhoto>, random: Random): MemoryGame =
             MemoryGame(
                 animals.flatMap { (animal, url) ->
-                    listOf(MemoryCard(animal.name, url, isPhoto = true), MemoryCard(animal.name, null, isPhoto = false))
+                    List(2) { MemoryCard(animal.name, url) }
                 }.shuffled(random)
             )
     }

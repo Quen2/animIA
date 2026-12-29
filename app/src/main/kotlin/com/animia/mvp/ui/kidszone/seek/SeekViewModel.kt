@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.kidszone.seek
 
+import com.animia.mvp.domain.usecase.kidsPhoto
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -74,7 +75,7 @@ class SeekViewModel(
         val habitat = _state.value.habitat
         _state.value.game.animals.forEach { animal ->
             viewModelScope.launch {
-                val url = runCatching { encyclopedia.findImage(animal.scientificName, animal.name) }.getOrNull()
+                val url = encyclopedia.kidsPhoto(animal)
                 if (!url.isNullOrBlank()) _state.update {
                     if (it.habitat == habitat) it.copy(photos = it.photos + (animal.name to url)) else it
                 }

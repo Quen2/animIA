@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.kidszone.memory
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -91,11 +92,7 @@ private fun CardTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val label = when {
-        !visible -> "Carte cachée $number"
-        card.isPhoto -> "Photo : ${card.animalName}"
-        else -> "Nom : ${card.animalName}"
-    }
+    val label = if (visible) "Photo : ${card.animalName}" else "Carte cachée $number"
     val background = when {
         !visible -> AnimIATheme.colors.primary
         matched -> MatchedGreen
@@ -110,22 +107,32 @@ private fun CardTile(
             .clearAndSetSemantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) {
-        when {
-            !visible -> Text("?", color = AnimIATheme.colors.pale, fontSize = 34.sp, style = AnimIATheme.typography.title)
-            card.isPhoto -> AsyncImage(
+        if (!visible) {
+            Text("?", color = AnimIATheme.colors.pale, fontSize = 34.sp, style = AnimIATheme.typography.title)
+        } else {
+            AsyncImage(
                 model = card.imageUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().padding(if (matched) 4.dp else 0.dp).clip(RoundedCornerShape(12.dp))
             )
-            else -> Text(
-                card.animalName.replaceFirstChar { it.uppercase() },
-                color = if (matched) Color.White else AnimIATheme.colors.text,
-                style = AnimIATheme.typography.subtitle,
-                fontSize = 15.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(6.dp)
-            )
+            // Le nom apparaît une fois la paire trouvée (spec US-36).
+            if (matched) {
+                Text(
+                    card.animalName.replaceFirstChar { it.uppercase() },
+                    color = Color.White,
+                    style = AnimIATheme.typography.subtitle,
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(4.dp)
+                        .background(MatchedGreen, RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
+                        .padding(vertical = 2.dp)
+                )
+            }
         }
     }
 }
