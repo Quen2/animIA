@@ -1,10 +1,10 @@
 package com.animia.mvp.ui.consultation.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -12,38 +12,41 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MicOff
-import androidx.compose.material.icons.filled.Pets
-import androidx.compose.material.icons.filled.Send
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Pets
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MicOff
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.theme.AnimIATheme
 
-/** Barre de saisie : photo, galerie, cri, texte, voix, envoi. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Barre de saisie du chat (Figma « ChatBox ») : « + » (galerie, cri), champ, appareil photo,
+ * puis micro si le champ est vide ou Envoyer s'il contient du texte.
+ */
 @Composable
 fun ChatInputBar(
     onSend: (String) -> Unit,
@@ -56,6 +59,7 @@ fun ChatInputBar(
     autoFocus: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val colors = AnimIATheme.colors
     var text by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(autoFocus) { if (autoFocus) focusRequester.requestFocus() }
@@ -65,36 +69,28 @@ fun ChatInputBar(
             text = ""
         }
     }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(AnimIATheme.colors.background)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .background(colors.surface)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        RoundIconButton(Icons.Filled.CameraAlt, "Photo", onCamera)
-        RoundIconButton(Icons.Filled.Image, "Galerie", onGallery)
-        RoundIconButton(
-            Icons.Filled.Pets,
-            "Reconnaître un cri d'animal",
-            onSoundRecord,
-            active = isRecording,
-            enabled = !isRecording
-        )
+        AddMenu(onGallery = onGallery, onSoundRecord = onSoundRecord, isRecording = isRecording)
         TextField(
             value = text,
             onValueChange = { text = it },
             modifier = Modifier
                 .weight(1f)
+                .heightIn(min = 48.dp)
                 .focusRequester(focusRequester),
-            placeholder = { Text("Poser une question") },
-            singleLine = false,
+            placeholder = { Text("Écris ton message", color = colors.textMuted) },
             maxLines = 4,
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(12.dp),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
+                focusedContainerColor = colors.neutral,
+                unfocusedContainerColor = colors.neutral,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
                 disabledIndicatorColor = Color.Transparent
@@ -102,42 +98,51 @@ fun ChatInputBar(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = { send() })
         )
-        RoundIconButton(
-            if (isListening) Icons.Filled.MicOff else Icons.Filled.Mic,
-            "Voix",
-            onVoiceToggle,
-            active = isListening
-        )
-        AnimatedVisibility(visible = text.isNotBlank()) {
-            IconButton(
-                onClick = send,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(AnimIATheme.colors.primary)
-            ) {
-                Icon(Icons.Filled.Send, contentDescription = "Envoyer", tint = Color.White)
-            }
+        BarIcon(Icons.Outlined.PhotoCamera, "Prendre une photo", onCamera)
+        if (text.isBlank()) {
+            BarIcon(
+                if (isListening) Icons.Rounded.MicOff else Icons.Rounded.Mic,
+                if (isListening) "Arrêter la dictée" else "Dicter une question",
+                onVoiceToggle,
+                active = isListening
+            )
+        } else {
+            BarIcon(Icons.AutoMirrored.Filled.Send, "Envoyer", send, active = true)
         }
     }
 }
 
 @Composable
-private fun RoundIconButton(
-    icon: ImageVector,
-    description: String,
-    onClick: () -> Unit,
-    active: Boolean = false,
-    enabled: Boolean = true
-) {
+private fun AddMenu(onGallery: () -> Unit, onSoundRecord: () -> Unit, isRecording: Boolean) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        BarIcon(Icons.Rounded.Add, "Autres façons de demander", { open = true }, active = isRecording)
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            MenuItem("Galerie", Icons.Outlined.Image) { open = false; onGallery() }
+            MenuItem("Cri d'animal", Icons.Outlined.Pets) { open = false; onSoundRecord() }
+        }
+    }
+}
+
+@Composable
+private fun MenuItem(label: String, icon: ImageVector, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(label) },
+        leadingIcon = { Icon(icon, contentDescription = null, tint = AnimIATheme.colors.primary) },
+        onClick = onClick
+    )
+}
+
+@Composable
+private fun BarIcon(icon: ImageVector, description: String, onClick: () -> Unit, active: Boolean = false) {
+    val colors = AnimIATheme.colors
     IconButton(
         onClick = onClick,
-        enabled = enabled,
         modifier = Modifier
+            .padding(horizontal = 2.dp)
             .size(48.dp)
-            .clip(CircleShape)
-            .background(if (active) AnimIATheme.colors.accent else Color.White)
+            .background(if (active) colors.primary else Color.Transparent, CircleShape)
     ) {
-        Icon(icon, contentDescription = description, tint = if (active) Color.White else AnimIATheme.colors.primary)
+        Icon(icon, contentDescription = description, tint = if (active) colors.onPrimary else colors.text)
     }
 }

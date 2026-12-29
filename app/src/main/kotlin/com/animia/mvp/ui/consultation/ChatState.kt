@@ -10,7 +10,9 @@ data class ChatMessage(
     val id: Long,
     val role: ChatRole,
     val content: String,
-    val expandedContent: String? = null
+    val expandedContent: String? = null,
+    /** Heure d'envoi (millisecondes depuis 1970). */
+    val sentAt: Long = System.currentTimeMillis()
 ) {
     fun toTurn() = ConversationTurn(
         speaker = if (role == ChatRole.USER) Speaker.USER else Speaker.ASSISTANT,

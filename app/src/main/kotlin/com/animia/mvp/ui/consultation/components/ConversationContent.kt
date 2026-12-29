@@ -41,14 +41,13 @@ fun ConversationContent(
     onToggleDetails: () -> Unit
 ) {
     val listState = rememberLazyListState()
-    // Remonte en haut à chaque nouvelle question/réponse
-    LaunchedEffect(state.messages.lastOrNull()?.id) {
-        listState.animateScrollToItem(0)
-    }
-
-    val lastUser = state.messages.lastOrNull { it.role == ChatRole.USER }
     val lastAssistant = state.messages.lastOrNull { it.role == ChatRole.ASSISTANT }
     val isIdle = state.status == Status.IDLE
+
+    // Descend sur le dernier message (index : carte de l'animal en 0, puis les messages).
+    LaunchedEffect(state.messages.size, isIdle) {
+        if (state.messages.isNotEmpty()) listState.animateScrollToItem(state.messages.size)
+    }
 
     LazyColumn(
         state = listState,
@@ -60,13 +59,17 @@ fun ConversationContent(
     ) {
         item { AnimalHeader(state.animalImageUrl, state.currentAnimal, state.currentScientificName) }
 
-        lastUser?.let { item { MessageBubble(message = it) } }
+        items(state.messages, key = { "m${it.id}" }) { message ->
+            if (message == lastAssistant) {
+                AssistantAnswer(message, message.id in state.expandedMessageIds, onToggleDetails)
+            } else {
+                MessageBubble(message = message)
+            }
+        }
 
         if (!isIdle) {
             item { StatusIndicator(status = state.status) }
         } else if (lastAssistant != null) {
-            val isExpanded = lastAssistant.id in state.expandedMessageIds
-            item { AssistantAnswer(lastAssistant, isExpanded, onToggleDetails) }
             item { AnotherQuestionHint() }
         }
 
@@ -80,7 +83,7 @@ fun ConversationContent(
                     fontSize = 18.sp
                 )
             }
-            items(state.articles, key = { it.id }) { article ->
+            items(state.articles, key = { "a${it.id}" }) { article ->
                 ArticleCard(article = article, imageUrl = state.animalImageUrl)
             }
         }
@@ -112,6 +115,7 @@ private fun AssistantAnswer(message: ChatMessage, isExpanded: Boolean, onToggleD
         val shown = if (isExpanded) message.expandedContent ?: message.content else message.content
         MessageBubble(message = message.copy(content = shown))
         OutlinedButton(
+            modifier = Modifier.padding(start = 46.dp),
             onClick = onToggleDetails,
             shape = RoundedCornerShape(20.dp),
             border = BorderStroke(1.dp, AnimIATheme.colors.primary),
