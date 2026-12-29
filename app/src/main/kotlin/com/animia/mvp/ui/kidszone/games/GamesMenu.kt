@@ -19,7 +19,8 @@ import com.animia.mvp.ui.theme.AnimIATheme
 /** Jeux de la Kids Zone. */
 enum class KidsGame(val title: String, val description: String) {
     QUIZ("Reconnais l'animal", "Une photo, trois noms : trouve le bon !"),
-    MEMORY("Memory des animaux", "Retrouve chaque animal et son nom.")
+    MEMORY("Memory des animaux", "Retrouve chaque animal et son nom."),
+    SEEK("Cherche et trouve", "Trouve l'animal caché dans le décor.")
 }
 
 /** Menu des jeux, ouvert par JOUER (spec US-18 / US-18b). */

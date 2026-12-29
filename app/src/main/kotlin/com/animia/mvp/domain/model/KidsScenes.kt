@@ -23,6 +23,12 @@ object KidsScenes {
         scene(Habitat.SAVANE, "La savane", "girafe", "autruche", "zèbre")
     )
 
+    /** Six places sans chevauchement pour « Cherche et trouve » (spec US-18c). */
+    val SEEK_SPOTS: List<Pair<Float, Float>> = listOf(
+        0.2f to 0.22f, 0.5f to 0.3f, 0.8f to 0.22f,
+        0.2f to 0.72f, 0.5f to 0.8f, 0.8f to 0.72f
+    )
+
     fun next(index: Int): Int = (index + 1).mod(ALL.size)
 
     fun previous(index: Int): Int = (index - 1).mod(ALL.size)
