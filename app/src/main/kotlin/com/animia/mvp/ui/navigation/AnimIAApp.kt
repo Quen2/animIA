@@ -1,11 +1,18 @@
 package com.animia.mvp.ui.navigation
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -17,7 +24,8 @@ import com.animia.mvp.ui.consultation.ChatScreen
 import com.animia.mvp.ui.navigation.placeholder.ComingSoonScreen
 import com.animia.mvp.ui.theme.AnimIATheme
 
-/** Racine de l'app : les écrans des onglets au-dessus, la barre du bas en dessous. */
+/** Racine de l'app : les écrans des onglets en plein écran, la barre flottante posée par-dessus. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AnimIAApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -26,15 +34,25 @@ fun AnimIAApp(navController: NavHostController = rememberNavController()) {
     } ?: TopLevelDestination.HOME
 
     AnimIATheme(current.universe) {
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) {
+        // Clavier ouvert : la barre se cache pour laisser la saisie collée au clavier.
+        val keyboardOpen = WindowInsets.isImeVisible
+        val clearance = if (keyboardOpen) 0.dp else
+            NavBarClearance + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        Box(Modifier.fillMaxSize()) {
+            CompositionLocalProvider(LocalNavBarClearance provides clearance) {
                 NavHost(navController = navController, startDestination = HomeRoute) {
                     composable<HomeRoute> { ChatScreen() }
                     composable<KidsZoneRoute> { ComingSoonScreen("la Kids Zone") }
                     composable<SettingsRoute> { ComingSoonScreen("les réglages") }
                 }
             }
-            AnimIABottomBar(current = current, onSelect = navController::navigateToTab)
+            if (!keyboardOpen) {
+                AnimIABottomBar(
+                    current = current,
+                    onSelect = navController::navigateToTab,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+            }
         }
     }
 }

@@ -3,6 +3,15 @@ package com.animia.mvp.ui.consultation
 import android.Manifest
 import android.content.Context
 import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import com.animia.mvp.ui.consultation.components.AskActions
+import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,52 +76,74 @@ fun ChatScreen(viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Fact
         }
     }
 
+    val startCamera = {
+        if (cameraPermission.status.isGranted) {
+            val uri = createImageUri(context)
+            pendingPhotoUri = uri
+            takePicture.launch(uri)
+        } else {
+            cameraPermission.launchPermissionRequest()
+        }
+    }
+    val openGallery = {
+        pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+    val toggleVoice = {
+        when {
+            state.status == Status.LISTENING -> speechHelper.stop()
+            micPermission.status.isGranted -> speechHelper.start()
+            else -> micPermission.launchPermissionRequest()
+        }
+    }
+    val recordSound = {
+        if (micPermission.status.isGranted) viewModel.recordAnimalSound() else micPermission.launchPermissionRequest()
+    }
+
+    // Accueil tant que rien n'est demandé ; « writing » = chat ouvert depuis l'accueil, encore vide.
+    var writing by rememberSaveable { mutableStateOf(false) }
+    val showHome = !state.hasConversation && !writing
+    BackHandler(enabled = writing && !state.hasConversation) { writing = false }
+
     Scaffold(
         containerColor = AnimIATheme.colors.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = { ConsultationTopBar(onReset = viewModel::resetConversation) },
+        contentWindowInsets = WindowInsets(0),
+        snackbarHost = {
+            SnackbarHost(snackbarHostState, Modifier.padding(bottom = LocalNavBarClearance.current))
+        },
+        topBar = { if (!showHome) ConsultationTopBar(onReset = { viewModel.resetConversation(); writing = false }) },
         bottomBar = {
-            ChatInputBar(
-                onSend = viewModel::sendUserText,
-                onCamera = {
-                    if (cameraPermission.status.isGranted) {
-                        val uri = createImageUri(context)
-                        pendingPhotoUri = uri
-                        takePicture.launch(uri)
-                    } else {
-                        cameraPermission.launchPermissionRequest()
-                    }
-                },
-                onGallery = {
-                    pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                },
-                onVoiceToggle = {
-                    when {
-                        state.status == Status.LISTENING -> speechHelper.stop()
-                        micPermission.status.isGranted -> speechHelper.start()
-                        else -> micPermission.launchPermissionRequest()
-                    }
-                },
-                isListening = state.status == Status.LISTENING,
-                onSoundRecord = {
-                    if (micPermission.status.isGranted) {
-                        viewModel.recordAnimalSound()
-                    } else {
-                        micPermission.launchPermissionRequest()
-                    }
-                },
-                isRecording = state.status == Status.RECORDING
-            )
+            if (!showHome) {
+                ChatInputBar(
+                    onSend = viewModel::sendUserText,
+                    onCamera = startCamera,
+                    onGallery = openGallery,
+                    onVoiceToggle = toggleVoice,
+                    isListening = state.status == Status.LISTENING,
+                    onSoundRecord = recordSound,
+                    isRecording = state.status == Status.RECORDING,
+                    autoFocus = writing && !state.hasConversation,
+                    modifier = Modifier.padding(bottom = LocalNavBarClearance.current)
+                )
+            }
         }
     ) { padding ->
-        if (state.hasConversation) {
-            ConversationContent(
+        when {
+            showHome -> ConsultationHome(
+                status = state.status,
+                actions = AskActions(
+                    onAsk = { writing = true },
+                    onCamera = startCamera,
+                    onGallery = openGallery,
+                    onVoice = { writing = true; toggleVoice() },
+                    onSound = { writing = true; recordSound() }
+                )
+            )
+            state.hasConversation -> ConversationContent(
                 state = state,
                 padding = padding,
                 onToggleDetails = viewModel::toggleLastAnswerDetails
             )
-        } else {
-            ConsultationHome(padding = padding, status = state.status)
+            else -> Box(Modifier.fillMaxSize().padding(padding))
         }
     }
 }

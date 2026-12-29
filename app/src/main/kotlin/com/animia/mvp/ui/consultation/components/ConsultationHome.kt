@@ -1,48 +1,81 @@
 package com.animia.mvp.ui.consultation.components
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.animia.mvp.R
 import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.consultation.Status
+import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import com.animia.mvp.ui.theme.AnimIATheme
 
 /** Accueil de la consultation, avant la première question (Figma « Deuxième consultation »). */
 @Composable
-fun ConsultationHome(padding: PaddingValues, status: Status) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Mascot(size = 200.dp)
-        Spacer(Modifier.height(24.dp))
-        Text(
-            text = "Salut ! Pose-moi une question sur un animal,",
-            color = AnimIATheme.colors.primary,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center
+fun ConsultationHome(status: Status, actions: AskActions) {
+    Box(Modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(R.drawable.bg_forest),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
         )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(horizontal = 32.dp)
+                .padding(bottom = LocalNavBarClearance.current),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(Modifier.height(16.dp))
+            AppTitle()
+            Spacer(Modifier.weight(1f))
+            AskBar(actions)
+            Box(Modifier.height(56.dp), contentAlignment = Alignment.Center) {
+                StatusIndicator(status = status)
+            }
+            Mascot(size = 230.dp, withBackground = false)
+            Spacer(Modifier.weight(0.25f))
+        }
+    }
+}
+
+/** Titre « AnimIA » blanc, ombré et souligné, comme sur la maquette. */
+@Composable
+private fun AppTitle() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = "ou prends-le en photo pour que je l'identifie.",
-            color = AnimIATheme.colors.textMuted,
-            textAlign = TextAlign.Center
+            text = "AnimIA",
+            style = AnimIATheme.typography.appTitle.copy(
+                color = Color.White,
+                shadow = Shadow(Color.Black.copy(alpha = 0.25f), Offset(0f, 8f), blurRadius = 16f)
+            ),
+            modifier = Modifier.semantics { heading() }
         )
-        Spacer(Modifier.height(24.dp))
-        StatusIndicator(status = status)
+        Box(
+            Modifier
+                .width(256.dp)
+                .height(3.dp)
+                .background(Color.White)
+        )
     }
 }

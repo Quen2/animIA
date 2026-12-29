@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 
-/** Barre aux coins hauts arrondis, creusée d'un demi-cercle au-dessus de l'onglet actif. */
+/** Barre aux coins arrondis, creusée d'un demi-cercle au-dessus de l'onglet actif. */
 internal class NotchedBarShape(
     private val notchCenterFraction: Float,
     private val notchRadius: Dp,
@@ -26,7 +26,9 @@ internal class NotchedBarShape(
                     RoundRect(
                         rect = Rect(0f, 0f, size.width, size.height),
                         topLeft = CornerRadius(radius),
-                        topRight = CornerRadius(radius)
+                        topRight = CornerRadius(radius),
+                        bottomLeft = CornerRadius(radius),
+                        bottomRight = CornerRadius(radius)
                     )
                 )
             }
