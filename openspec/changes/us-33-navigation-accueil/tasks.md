@@ -1,0 +1,6 @@
+- [ ] 1.1 Palette Consultation sombre + `ContrastTest` mis à jour.
+- [ ] 1.2 `AnimIAApp` : pager Historique / Accueil / Kids Zone, Retour, glissement coupé clavier ouvert.
+- [ ] 1.3 Barre de navigation pilule translucide, Accueil au milieu.
+- [ ] 1.4 Réglages derrière la roue dentée, par-dessus.
+- [ ] 1.5 Accueil : sans titre, mascotte, champ sous la mascotte, 4 boutons nommés ; conversation sur la même page.
+- [ ] 1.6 Build + tests ; émulateur : glisser, onglets, Retour, réglages, saisie sur place, envoi, captures.
