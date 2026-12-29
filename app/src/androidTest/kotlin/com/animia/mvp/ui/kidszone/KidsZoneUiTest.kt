@@ -25,13 +25,17 @@ class KidsZoneUiTest {
     @Test
     fun ongletMemorySelectionneLeJeu() {
         var picked = KidsGame.QUIZ
+        // Les particules du décor s'animent sans fin : on avance l'horloge à la main.
+        compose.mainClock.autoAdvance = false
         compose.setContent {
             var selected by remember { mutableStateOf(KidsGame.QUIZ) }
             AnimIATheme(Universe.KIDS) {
                 GameCard(selected, onSelect = { selected = it; picked = it }, decor = DecorState(), onTapAnimal = {})
             }
         }
+        compose.mainClock.advanceTimeBy(100)
         compose.onNodeWithText("Memory").performClick()
+        compose.mainClock.advanceTimeBy(600)
         compose.onNodeWithText("Memory").assertIsSelected()
         assertEquals(KidsGame.MEMORY, picked)
     }
