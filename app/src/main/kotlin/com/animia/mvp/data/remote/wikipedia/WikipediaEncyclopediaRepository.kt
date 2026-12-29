@@ -20,7 +20,7 @@ class WikipediaEncyclopediaRepository(
 
     /** L'image seule : sert à montrer l'animal même quand la fiche n'a pas de texte. */
     override suspend fun findImage(scientificName: String?, commonName: String?): String? =
-        firstMatch(scientificName, commonName) { !it.imageUrl.isNullOrBlank() }?.imageUrl
+        firstMatch(scientificName, commonName) { looksLikePhoto(it.imageUrl) }?.imageUrl
 
     private suspend fun firstMatch(
         scientificName: String?,
@@ -65,5 +65,11 @@ class WikipediaEncyclopediaRepository(
     companion object {
         const val FRENCH_URL = "https://fr.wikipedia.org/"
         const val ENGLISH_URL = "https://en.wikipedia.org/"
+
+        private val NOT_A_PHOTO = Regex("(?i)(distribution|[_-]range|range[_-]|[_-]map|map[_-]|carte|diagram|\\.svg)")
+
+        /** Écarte les cartes de répartition et les schémas (ex. la carte de l'autruche sur fr.wikipedia). */
+        fun looksLikePhoto(url: String?): Boolean =
+            !url.isNullOrBlank() && !NOT_A_PHOTO.containsMatchIn(url.substringBefore('?').substringAfterLast('/'))
     }
 }

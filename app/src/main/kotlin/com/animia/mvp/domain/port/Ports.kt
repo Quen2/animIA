@@ -66,3 +66,8 @@ interface OnboardingStore {
     val isDone: Boolean
     fun markDone()
 }
+
+/** Voix de l'appli : prononce un court texte (spec US-21). Ne fait rien si aucune voix n'est disponible. */
+interface Speaker {
+    fun say(text: String)
+}
