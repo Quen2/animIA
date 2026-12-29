@@ -29,6 +29,7 @@ import com.animia.mvp.domain.usecase.GetFunFactUseCase
 import com.animia.mvp.domain.usecase.PickAnimalsWithPhotosUseCase
 import java.io.File
 import com.animia.mvp.domain.usecase.SummarizeArticleUseCase
+import com.animia.mvp.domain.usecase.TranslateTitlesUseCase
 import com.animia.mvp.domain.usecase.FindQuestionSubjectUseCase
 import com.animia.mvp.domain.usecase.IdentifyAnimalFromPhotoUseCase
 import com.animia.mvp.domain.usecase.LoadAnimalKnowledgeUseCase
@@ -99,6 +100,7 @@ class AppContainer(context: Context) {
 
     val askAssistant by lazy { AskAssistantUseCase(assistant) }
     val summarizeArticle by lazy { SummarizeArticleUseCase(assistant) }
+    val translateTitles by lazy { TranslateTitlesUseCase(assistant) }
     val getFunFact by lazy { GetFunFactUseCase(assistant) }
     val pickAnimalsWithPhotos by lazy { PickAnimalsWithPhotosUseCase(encyclopedia) }
     val speaker: Speaker by lazy { AndroidTextToSpeechSpeaker(appContext) }

@@ -17,6 +17,7 @@ import com.animia.mvp.domain.model.Speaker
 import com.animia.mvp.domain.port.ConsultationHistory
 import com.animia.mvp.domain.usecase.AskAssistantUseCase
 import com.animia.mvp.domain.usecase.SummarizeArticleUseCase
+import com.animia.mvp.domain.usecase.TranslateTitlesUseCase
 import com.animia.mvp.domain.usecase.FindQuestionSubjectUseCase
 import com.animia.mvp.domain.usecase.IdentifyAnimalFromPhotoUseCase
 import com.animia.mvp.domain.usecase.LoadAnimalKnowledgeUseCase
@@ -39,7 +40,9 @@ class ChatViewModel(
     private val summarizeArticle: SummarizeArticleUseCase,
     private val consultationHistory: ConsultationHistory,
     private val soundRecognizer: AnimalSoundRecognizer,
-    private val photoLoader: PhotoLoader
+    private val photoLoader: PhotoLoader,
+    /** Null dans les tests qui ne s'en servent pas (spec US-34). */
+    private val translateTitles: TranslateTitlesUseCase? = null
 ) : ViewModel() {
 
     private val idGenerator = AtomicLong(0)
@@ -272,6 +275,7 @@ class ChatViewModel(
             animalImageUrl = saved.imageUrl,
             articles = saved.articles
         )
+        translateArticleTitles(saved.articles)
     }
 
     private fun saveToHistory() {
@@ -330,6 +334,17 @@ class ChatViewModel(
         assistantContext = knowledge.contextText
         _state.update {
             it.copy(articles = knowledge.articles, animalImageUrl = it.animalImageUrl ?: knowledge.imageUrl)
+        }
+        translateArticleTitles(knowledge.articles)
+    }
+
+    /** En parallèle de la réponse : ne la retarde pas ; les titres traduits arrivent ensuite. */
+    private fun translateArticleTitles(articles: List<ScientificArticle>) {
+        val translate = translateTitles ?: return
+        if (articles.isEmpty()) return
+        viewModelScope.launch {
+            val titles = translate(articles)
+            _state.update { if (it.articles == articles) it.copy(articleTitles = titles) else it }
         }
     }
 
@@ -397,7 +412,8 @@ class ChatViewModel(
                         summarizeArticle = summarizeArticle,
                         consultationHistory = consultationHistory,
                         soundRecognizer = soundRecognizer,
-                        photoLoader = photoLoader
+                        photoLoader = photoLoader,
+                        translateTitles = translateTitles
                     )
                 }
             }

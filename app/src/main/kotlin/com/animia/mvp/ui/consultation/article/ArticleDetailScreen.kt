@@ -47,6 +47,8 @@ import com.animia.mvp.ui.theme.AnimIATheme
 fun ArticleDetailScreen(
     detail: ArticleDetailState,
     animalImageUrl: String?,
+    /** Titre traduit en français simple (spec US-34), null s'il n'est pas (encore) disponible. */
+    frenchTitle: String?,
     onBack: () -> Unit,
     onLinkUnavailable: () -> Unit
 ) {
@@ -66,7 +68,7 @@ fun ArticleDetailScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(AnimIATheme.colors.surface)
+            .background(AnimIATheme.colors.background)
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(bottom = LocalNavBarClearance.current + 16.dp)
@@ -80,18 +82,26 @@ fun ArticleDetailScreen(
         CardPhoto(animalImageUrl, height = 180.dp, corner = 0.dp)
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                article.title,
-                style = AnimIATheme.typography.title,
+                frenchTitle ?: article.title,
                 color = AnimIATheme.colors.text,
+                fontSize = 22.sp,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.semantics { heading() }
             )
+            if (frenchTitle != null) {
+                Text("Titre original : ${article.title}", color = AnimIATheme.colors.textMuted, fontSize = 13.sp)
+            }
             References(article.authors, article.journal, article.year)
             SummarySection(detail)
             Spacer(Modifier.height(4.dp))
             Button(
                 onClick = openLink,
                 shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = AnimIATheme.colors.primary),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AnimIATheme.colors.action,
+                    contentColor = AnimIATheme.colors.onPrimary
+                ),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -115,7 +125,7 @@ private fun SummarySection(detail: ArticleDetailState) {
     Column(
         Modifier
             .fillMaxWidth()
-            .background(AnimIATheme.colors.neutral, RoundedCornerShape(16.dp))
+            .background(AnimIATheme.colors.surface, RoundedCornerShape(16.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {

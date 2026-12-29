@@ -29,12 +29,14 @@ class AskAssistantUseCase(private val assistant: AssistantGateway) {
         val system = AssistantPrompts.withArticles(animal ?: UNKNOWN_ANIMAL, context) +
             "\n\n" + AssistantPrompts.DETAILED_INSTRUCTION
         val request = ConversationTurn(Speaker.USER, AssistantPrompts.DETAILED_REQUEST)
-        return assistant.complete(listOf(systemTurn(system)) + history + request)
+        return ShortAnswer.clip(assistant.complete(listOf(systemTurn(system)) + history + request), DETAILED_MAX_WORDS)
     }
 
     private fun systemTurn(content: String) = ConversationTurn(Speaker.SYSTEM, content)
 
     private companion object {
         const val UNKNOWN_ANIMAL = "(non identifié)"
+        /** Réponse détaillée sur un écran (spec US-34). */
+        const val DETAILED_MAX_WORDS = 110
     }
 }

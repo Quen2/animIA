@@ -19,10 +19,12 @@ class SummarizeArticleUseCase(private val assistant: AssistantGateway) {
                 ConversationTurn(Speaker.SYSTEM, AssistantPrompts.ARTICLE_SUMMARY),
                 ConversationTurn(Speaker.USER, request)
             )
-        ).trim()
+        ).let { ShortAnswer.clip(it, SUMMARY_MAX_WORDS) }
     }
 
     private companion object {
         const val MAX_ABSTRACT_CHARS = 6000
+        /** Résumé court (spec US-34). */
+        const val SUMMARY_MAX_WORDS = 60
     }
 }

@@ -52,9 +52,10 @@ class AskAssistantUseCaseTest {
     }
 
     @Test
-    fun `reponse courte raccourcie, reponse detaillee intacte`() = runTest {
+    fun `reponse courte bornee a 45 mots, reponse detaillee a 110 (spec US-34)`() = runTest {
         val useCase = AskAssistantUseCase(RecordingAssistant(reply = longReply))
         assertTrue(useCase.answer("renard roux", "", history).split(" ").size <= ShortAnswer.MAX_WORDS)
-        assertEquals(longReply, useCase.answerInDetail("renard roux", "", history))
+        val detailed = useCase.answerInDetail("renard roux", "", history).split(" ").size
+        assertTrue(detailed in 46..110)
     }
 }
