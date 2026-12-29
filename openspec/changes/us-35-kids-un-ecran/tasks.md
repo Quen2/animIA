@@ -1,0 +1,5 @@
+- [ ] 1.1 Palettes forêt / neige / savane + `KidsGameTheme` animé + `ContrastTest`.
+- [ ] 1.2 Jeu sélectionné dans `AnimIAApp` ; barre de navigation au thème du jeu.
+- [ ] 1.3 Accueil : carré à onglets, aperçu glissant, JOUER lance le jeu, sans défilement ; animations.
+- [ ] 1.4 Jeux : `GamePage` sans défilement ; Quiz, Memory, Cherche et trouve sur un écran, au thème du jeu.
+- [ ] 1.5 Test d'interface mis à jour ; build + tests ; émulateur : onglets, glisser, thèmes, 3 jeux sans défiler, captures.
