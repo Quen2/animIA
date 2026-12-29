@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.settings
 
+import com.animia.mvp.ui.components.surfaceCard
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -76,15 +77,14 @@ fun SettingsCard(title: String, content: @Composable ColumnScope.() -> Unit) {
             .padding(horizontal = 16.dp)
             .padding(top = 20.dp)
             .fillMaxWidth()
-            .background(AnimIATheme.colors.surface, RoundedCornerShape(16.dp))
+            .surfaceCard()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
             title,
-            color = AnimIATheme.colors.primary,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
+            color = AnimIATheme.colors.text,
+            style = AnimIATheme.typography.title.copy(fontSize = 18.sp),
             modifier = Modifier.semantics { heading() }
         )
         content()

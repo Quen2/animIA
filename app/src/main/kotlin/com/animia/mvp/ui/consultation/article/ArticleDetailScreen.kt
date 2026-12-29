@@ -1,5 +1,14 @@
 package com.animia.mvp.ui.consultation.article
 
+import com.animia.mvp.ui.consultation.components.PillButton
+import com.animia.mvp.ui.consultation.components.lightMarkdown
+import com.animia.mvp.ui.components.surfaceCard
+import com.animia.mvp.ui.components.VerdantGlass
+import com.animia.mvp.ui.components.GlassChip
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Box
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -65,48 +74,48 @@ fun ArticleDetailScreen(
             onLinkUnavailable()
         }
     }
+    val colors = AnimIATheme.colors
     Column(
         Modifier
             .fillMaxSize()
-            .background(AnimIATheme.colors.background)
-            .statusBarsPadding()
+            .background(colors.background)
             .verticalScroll(rememberScrollState())
             .padding(bottom = LocalNavBarClearance.current + 16.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = AnimIATheme.colors.primary)
-            }
-            Text("Article", color = AnimIATheme.colors.primary, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        }
-        CardPhoto(animalImageUrl, height = 180.dp, corner = 0.dp)
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                frenchTitle ?: article.title,
-                color = AnimIATheme.colors.text,
-                fontSize = 22.sp,
-                lineHeight = 28.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.semantics { heading() }
+        // Héros du skill verdant-dusk-field : photo plein cadre qui se fond dans le fond, titre posé dessus (spec US-38).
+        Box(Modifier.fillMaxWidth().height(320.dp)) {
+            CardPhoto(animalImageUrl, height = 320.dp, corner = 0.dp)
+            Box(
+                Modifier.matchParentSize().background(
+                    Brush.verticalGradient(listOf(colors.background.copy(alpha = 0.35f), colors.background.copy(alpha = 0.2f), colors.background))
+                )
             )
+            IconButton(onClick = onBack, modifier = Modifier.statusBarsPadding().padding(8.dp)) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Retour",
+                    tint = colors.text,
+                    modifier = Modifier.background(VerdantGlass, CircleShape).padding(8.dp)
+                )
+            }
+            Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                GlassChip("Article scientifique")
+                Text(
+                    frenchTitle ?: article.title,
+                    color = colors.text,
+                    style = AnimIATheme.typography.title.copy(fontSize = 26.sp, lineHeight = 30.sp, letterSpacing = (-0.03).em),
+                    modifier = Modifier.semantics { heading() }
+                )
+            }
+        }
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (frenchTitle != null) {
                 Text("Titre original : ${article.title}", color = AnimIATheme.colors.textMuted, fontSize = 13.sp)
             }
             References(article.authors, article.journal, article.year)
             SummarySection(detail)
             Spacer(Modifier.height(4.dp))
-            Button(
-                onClick = openLink,
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = AnimIATheme.colors.action,
-                    contentColor = AnimIATheme.colors.onPrimary
-                ),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            ) {
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("  Lire l'article complet", fontSize = 15.sp)
-            }
+            PillButton("Lire l'article complet  ↗", filled = true, onClick = openLink, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -125,15 +134,14 @@ private fun SummarySection(detail: ArticleDetailState) {
     Column(
         Modifier
             .fillMaxWidth()
-            .background(AnimIATheme.colors.surface, RoundedCornerShape(16.dp))
+            .surfaceCard()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             "Résumé en français",
-            color = AnimIATheme.colors.primary,
-            fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
+            color = AnimIATheme.colors.text,
+            style = AnimIATheme.typography.subtitle.copy(fontSize = 16.sp),
             modifier = Modifier.semantics { heading() }
         )
         when {
@@ -142,7 +150,7 @@ private fun SummarySection(detail: ArticleDetailState) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = AnimIATheme.colors.primary)
                 Text("  La chenille lit l'article…", color = AnimIATheme.colors.textMuted)
             }
-            detail.summary != null -> Text(detail.summary, color = AnimIATheme.colors.text, fontSize = 15.sp, lineHeight = 22.sp)
+            detail.summary != null -> Text(lightMarkdown(detail.summary), color = AnimIATheme.colors.text, fontSize = 15.sp, lineHeight = 22.sp)
             else -> Text("Le résumé n'a pas pu être rédigé.", color = AnimIATheme.colors.textMuted)
         }
     }

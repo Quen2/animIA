@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.consultation.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -66,6 +67,7 @@ fun AnswerCard(
                     .weight(1f)
                     .semantics { contentDescription = "Réponse d'AnimIA : $shown" }
                     .background(colors.pale, AnswerBubbleShape)
+                    .border(1.dp, colors.line, AnswerBubbleShape)
                     .padding(start = TAIL_WIDTH + 14.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)
             )
         }

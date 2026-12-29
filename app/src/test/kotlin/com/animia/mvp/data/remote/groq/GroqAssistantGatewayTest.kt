@@ -36,6 +36,8 @@ class GroqAssistantGatewayTest {
         val body = request.body.readUtf8()
         assertTrue(body.contains("\"model\":\"${GroqModels.CHAT}\""))
         assertTrue(body.contains("\"role\":\"system\"") && body.contains("\"role\":\"user\""))
+        // Sans réflexion courte, gpt-oss épuise ses jetons avant de répondre (titres non traduits).
+        assertTrue(body.contains("\"reasoning_effort\":\"low\""))
     }
 
     @Test

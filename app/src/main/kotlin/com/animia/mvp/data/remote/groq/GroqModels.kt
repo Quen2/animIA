@@ -10,6 +10,8 @@ import kotlinx.serialization.Serializable
 object GroqModels {
     /** Texte : questions, réponses détaillées, extraction du nom d'animal. */
     const val CHAT = "openai/gpt-oss-120b"
+    /** Niveau de réflexion demandé au modèle texte (low / medium / high). */
+    const val CHAT_REASONING = "low"
     /** Photo : seul modèle de Groq qui accepte des images (2026-12). */
     const val VISION = "qwen/qwen3.8-27b"
 }
@@ -20,7 +22,12 @@ data class GroqChatRequest(
     val messages: List<GroqMessage>,
     val temperature: Double = 0.4,
     @SerialName("max_tokens") val maxTokens: Int = 1500,
-    val stream: Boolean = false
+    val stream: Boolean = false,
+    /**
+     * Réflexion courte : sinon gpt-oss peut passer tous ses jetons à réfléchir et ne rien écrire
+     * (constaté sur la traduction de 30 titres : 1 498 jetons de réflexion sur 1 500).
+     */
+    @SerialName("reasoning_effort") val reasoningEffort: String? = null
 )
 
 @Serializable

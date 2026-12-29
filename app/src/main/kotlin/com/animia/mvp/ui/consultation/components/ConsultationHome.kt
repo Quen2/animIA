@@ -1,5 +1,8 @@
 package com.animia.mvp.ui.consultation.components
 
+import androidx.compose.ui.unit.em
+import com.animia.mvp.ui.components.TwoToneText
+import com.animia.mvp.ui.components.GlassChip
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -47,17 +50,16 @@ fun ForestBackdrop(modifier: Modifier = Modifier) {
 
 /** Haut de l'accueil sans conversation : la mascotte et une phrase d'accueil. */
 @Composable
-fun HomeIntro(status: Status, modifier: Modifier = Modifier) {
+fun HomeIntro(status: Status, modifier: Modifier = Modifier, compact: Boolean = false) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Mascot(size = 170.dp, withBackground = false)
-        Text(
-            "Quel animal veux-tu découvrir ?",
-            color = AnimIATheme.colors.text,
-            fontSize = 26.sp,
-            lineHeight = 32.sp,
-            fontWeight = FontWeight.SemiBold,
+        Mascot(size = if (compact) 72.dp else 170.dp, withBackground = false)
+        if (!compact) GlassChip("Shazam des animaux", Modifier.padding(top = 8.dp))
+        TwoToneText(
+            first = "Quel animal",
+            rest = "veux-tu découvrir ?",
+            style = AnimIATheme.typography.title.copy(fontSize = 32.sp, lineHeight = 36.sp, letterSpacing = (-0.03).em),
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 12.dp).semantics { heading() }
+            modifier = Modifier.padding(top = 14.dp).semantics { heading() }
         )
         Box(Modifier.height(40.dp), contentAlignment = Alignment.Center) {
             StatusIndicator(status = status)

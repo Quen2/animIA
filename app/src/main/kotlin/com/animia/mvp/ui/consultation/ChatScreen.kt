@@ -1,5 +1,8 @@
 package com.animia.mvp.ui.consultation
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.WindowInsets
 import com.animia.mvp.ui.consultation.components.HomeIntro
 import com.animia.mvp.ui.consultation.components.ForestBackdrop
 import com.animia.mvp.ui.consultation.components.AskPanel
@@ -55,7 +58,7 @@ import com.animia.mvp.ui.theme.AnimIATheme
  * Accueil de la consultation (spec US-33) : la mascotte et la zone de question, puis la conversation
  * sur la même page et le même fond. Branche l'UI sur le ViewModel et gère caméra, galerie, micro.
  */
-@OptIn(ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalPermissionsApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun ChatScreen(
     viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Factory),
@@ -154,6 +157,8 @@ fun ChatScreen(
         onDictationConsumed = viewModel::consumeVoiceDraft
     )
 
+    // Clavier ouvert : la barre du bas est cachée et la place manque, l'accueil se resserre.
+    val keyboardOpen = WindowInsets.isImeVisible
     Box(Modifier.fillMaxSize()) {
         ForestBackdrop()
         Column(
@@ -161,7 +166,7 @@ fun ChatScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .imePadding()
-                .padding(bottom = LocalNavBarClearance.current)
+                .padding(bottom = if (keyboardOpen) 8.dp else LocalNavBarClearance.current)
         ) {
             ConsultationTopBar(
                 onSettings = onOpenSettings,
@@ -178,7 +183,7 @@ fun ChatScreen(
                 AskPanel(actions, live, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), focusSignal)
             } else {
                 Spacer(Modifier.weight(1f))
-                HomeIntro(state.status, Modifier.fillMaxWidth())
+                HomeIntro(state.status, Modifier.fillMaxWidth(), compact = keyboardOpen)
                 AskPanel(actions, live, Modifier.padding(horizontal = 24.dp), focusSignal)
                 Spacer(Modifier.weight(1f))
             }

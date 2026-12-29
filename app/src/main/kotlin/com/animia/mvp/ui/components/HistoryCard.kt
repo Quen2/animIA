@@ -32,15 +32,15 @@ fun HistoryCard(
     onClick: () -> Unit = {},
     onSeeArticles: () -> Unit = {}
 ) {
-    Card(
+    // Carte surface du skill verdant-dusk-field : photo arrondie à 12 dp posée dans la carte (spec US-38).
+    Column(
         modifier = modifier
             .width(if (size == CardSize.EXPANDED) 200.dp else 160.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(CORNER),
-        colors = CardDefaults.cardColors(containerColor = AnimIATheme.colors.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            .surfaceCard()
+            .clickable(onClick = onClick)
+            .padding(6.dp)
     ) {
-        CardPhoto(imageUrl, height = 110.dp, corner = CORNER)
+        CardPhoto(imageUrl, height = 104.dp, corner = VerdantRadius.Photo)
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -74,7 +74,6 @@ fun HistoryCard(
     }
 }
 
-private val CORNER = 16.dp
 
 @Preview(showBackground = true, backgroundColor = 0xFFF4F4F4, widthDp = 600)
 @Composable
