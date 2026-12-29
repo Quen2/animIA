@@ -1,0 +1,4 @@
+- [ ] 1.1 `SeekGame` + tests (5 cibles distinctes, bon / mauvais toucher, essais, fin).
+- [ ] 1.2 `AnimalMedallion` réutilisable (rebond, tremblement) ; `SEEK_SPOTS`.
+- [ ] 1.3 `SeekViewModel` + `SeekScreen` ; menu et onglet Kids Zone.
+- [ ] 1.4 Build + tests ; émulateur : partie complète, mauvais animal, rejouer, mode avion.
