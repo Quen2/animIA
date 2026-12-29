@@ -18,7 +18,7 @@ class AskAssistantUseCase(private val assistant: AssistantGateway) {
         history: List<ConversationTurn>
     ): String {
         val system = AssistantPrompts.withArticles(animal ?: UNKNOWN_ANIMAL, context)
-        return assistant.complete(listOf(systemTurn(system)) + history)
+        return ShortAnswer.clip(assistant.complete(listOf(systemTurn(system)) + history))
     }
 
     suspend fun answerInDetail(

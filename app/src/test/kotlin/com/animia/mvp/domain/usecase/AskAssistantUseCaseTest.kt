@@ -12,10 +12,15 @@ import org.junit.Test
 /** Spec US-25-30 « Cas d'usage testés ». */
 class AskAssistantUseCaseTest {
 
-    private class RecordingAssistant(override val isConfigured: Boolean = true) : AssistantGateway {
+    private class RecordingAssistant(
+        override val isConfigured: Boolean = true,
+        private val reply: String = "ok"
+    ) : AssistantGateway {
         var sent: List<ConversationTurn> = emptyList()
-        override suspend fun complete(turns: List<ConversationTurn>): String { sent = turns; return "ok" }
+        override suspend fun complete(turns: List<ConversationTurn>): String { sent = turns; return reply }
     }
+
+    private val longReply = List(200) { "mot" }.joinToString(" ")
 
     private val history = listOf(ConversationTurn(Speaker.USER, "Que mange le renard ?"))
 
@@ -44,5 +49,12 @@ class AskAssistantUseCaseTest {
     @Test
     fun `disponibilite suit la configuration`() {
         assertFalse(AskAssistantUseCase(RecordingAssistant(isConfigured = false)).isAvailable)
+    }
+
+    @Test
+    fun `reponse courte raccourcie, reponse detaillee intacte`() = runTest {
+        val useCase = AskAssistantUseCase(RecordingAssistant(reply = longReply))
+        assertTrue(useCase.answer("renard roux", "", history).split(" ").size <= ShortAnswer.MAX_WORDS)
+        assertEquals(longReply, useCase.answerInDetail("renard roux", "", history))
     }
 }
