@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.consultation.article
 
+import com.animia.mvp.ui.components.surfaceCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -58,8 +59,7 @@ private fun ArticleRow(article: ScientificArticle, title: String, onClick: () ->
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(colors.surface)
+            .surfaceCard()
             .clickable(onClickLabel = "Ouvrir l'article", onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -76,12 +76,7 @@ private fun ArticleRow(article: ScientificArticle, title: String, onClick: () ->
             )
             source(article)?.let { Text(it, color = colors.textMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
-        Icon(
-            Icons.AutoMirrored.Filled.ArrowForward,
-            contentDescription = null,
-            tint = colors.primary,
-            modifier = Modifier.padding(start = 12.dp).size(20.dp)
-        )
+        Text("↗", color = colors.soft, fontSize = 18.sp, modifier = Modifier.padding(start = 12.dp))
     }
 }
 

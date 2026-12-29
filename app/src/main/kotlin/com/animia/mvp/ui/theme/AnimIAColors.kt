@@ -30,7 +30,14 @@ data class AnimIAColors(
      * Variante de [primary] pour le texte de taille normale et les fonds derrière un texte blanc :
      * contraste d'au moins 4,5:1 (spec US-32c). [primary] reste pour les titres, barres et icônes.
      */
-    val primaryStrong: Color = primary
+    val primaryStrong: Color = primary,
+    /** Légende posée sur une photo assombrie (skill verdant-dusk-field). */
+    val soft: Color = textMuted,
+    /** Filet discret d'une carte / filet du verre (skill verdant-dusk-field, spec US-38). */
+    val line: Color = Color.Transparent,
+    val lineStrong: Color = Color.Transparent,
+    /** Étoiles et notes. */
+    val star: Color = Color(0xFFE99C00)
 ) {
     companion object {
         private val Neutral = Color(0xFFF4F4F4)
@@ -39,19 +46,23 @@ data class AnimIAColors(
          * Consultation : direction sombre inspirée d'Agroverde (spec US-33) — fond vert presque noir,
          * texte blanc, accent vert clair. Le vert de la charte (#2F8F5B) reste dans la mascotte.
          */
+        // Tokens mesurés du skill Kōbō verdant-dusk-field (spec US-38).
         val Consultation = AnimIAColors(
-            background = Color(0xFF141611),
-            primary = Color(0xFF8FD19E),     // accent vert clair sur fond sombre
-            action = Color(0xFFFFFFFF),      // boutons pilule blancs
+            background = Color(0xFF141611),  // --bg
+            primary = Color(0xFF8FD19E),     // --accent : état actif, donnée
+            action = Color(0xFFFFFFFF),      // --pill : boutons pilule blancs
             accent = Color(0xFF57B060),
-            pale = Color(0xFF263022),        // bulle de la mascotte
-            highlight = Color(0xFF1F261D),
-            neutral = Color(0xFF252B23),     // champ de saisie
-            surface = Color(0xFF1B201A),     // cartes
-            onPrimary = Color(0xFF141611),
-            text = Color(0xFFF2F4EF),
-            textMuted = Color(0xFFB5BAB0),
-            primaryStrong = Color(0xFF8FD19E)
+            pale = Color(0xFF1A1F19),        // bulle de la mascotte = carte
+            highlight = Color(0xFF1A1F19),
+            neutral = Color(0xFF212620),     // --surface-2 assombri (#232822 → 4,46:1 avec --muted) : champ, pilule sombre
+            surface = Color(0xFF1A1F19),     // --surface : cartes
+            onPrimary = Color(0xFF141611),   // --on-pill
+            text = Color(0xFFF4F5F1),        // --text
+            textMuted = Color(0xFF8A8D86),   // --muted
+            primaryStrong = Color(0xFF8FD19E),
+            soft = Color(0xFFB5B8B1),        // --soft : légendes sur photo
+            line = Color(0x12FFFFFF),        // --line : blanc 7 %
+            lineStrong = Color(0x24FFFFFF)   // --line-strong : blanc 14 %
         )
         val Kids = AnimIAColors(
             background = Color(0xFF610A3C), // Background kids 1

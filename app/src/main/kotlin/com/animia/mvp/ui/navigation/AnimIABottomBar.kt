@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.navigation
 
+import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandHorizontally
@@ -60,6 +61,8 @@ fun AnimIABottomBar(
             modifier = Modifier
                 .clip(PILL)
                 .background(colors.bar)
+                // Filet du verre (skill verdant-dusk-field, spec US-38) ; transparent côté Kids.
+                .border(1.dp, AnimIATheme.colors.lineStrong, PILL)
                 .height(BAR_HEIGHT)
                 .padding(horizontal = 6.dp)
                 .selectableGroup(),

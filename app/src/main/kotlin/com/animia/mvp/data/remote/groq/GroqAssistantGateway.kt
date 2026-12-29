@@ -17,7 +17,8 @@ class GroqAssistantGateway(
             authorization = bearer(apiKey),
             request = GroqChatRequest(
                 model = GroqModels.CHAT,
-                messages = turns.map { GroqMessage(it.speaker.toGroqRole(), it.content) }
+                messages = turns.map { GroqMessage(it.speaker.toGroqRole(), it.content) },
+                reasoningEffort = GroqModels.CHAT_REASONING
             )
         )
         return response.choices.firstOrNull()?.message?.content?.trim().orEmpty()

@@ -1,5 +1,8 @@
 package com.animia.mvp.ui.theme
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
@@ -42,7 +45,11 @@ fun AnimIATheme(universe: Universe = Universe.CONSULTATION, content: @Composable
             typography = Typography(
                 titleLarge = typography.title,
                 titleMedium = typography.subtitle,
-                bodySmall = typography.description
+                bodySmall = typography.description,
+                // Textes sans style explicite : même police que l'univers (Inter Tight en consultation).
+                bodyLarge = TextStyle(fontFamily = typography.description.fontFamily, fontSize = 16.sp, lineHeight = 22.sp),
+                bodyMedium = TextStyle(fontFamily = typography.description.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
+                labelLarge = TextStyle(fontFamily = typography.description.fontFamily, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             ),
             content = content
         )

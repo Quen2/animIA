@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.history
 
+import com.animia.mvp.ui.components.surfaceCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -92,7 +93,7 @@ private fun EmptyMessage() {
         fontSize = 16.sp,
         modifier = Modifier
             .padding(24.dp)
-            .background(AnimIATheme.colors.surface.copy(alpha = 0.9f), RoundedCornerShape(16.dp))
+            .surfaceCard()
             .padding(20.dp)
     )
 }

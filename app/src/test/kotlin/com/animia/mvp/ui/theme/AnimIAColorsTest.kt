@@ -8,13 +8,14 @@ import org.junit.Test
 class AnimIAColorsTest {
 
     @Test
-    fun `palette Consultation sombre (Agroverde, spec US-33)`() {
+    fun `palette Consultation - tokens du skill verdant-dusk-field (spec US-38)`() {
         with(AnimIAColors.Consultation) {
             assertEquals(Color(0xFF141611), background)
-            assertEquals(Color(0xFF1B201A), surface)
+            assertEquals(Color(0xFF1A1F19), surface)
             assertEquals(Color(0xFF8FD19E), primary)
             assertEquals(Color(0xFFFFFFFF), action)
-            assertEquals(Color(0xFFF2F4EF), text)
+            assertEquals(Color(0xFFF4F5F1), text)
+            assertEquals(Color(0xFF8A8D86), textMuted)
         }
     }
 

@@ -30,7 +30,11 @@ data class AnimIATypography(
             Font(R.font.josefin_sans_medium, FontWeight.Medium),
             Font(R.font.josefin_sans_semibold, FontWeight.SemiBold)
         )
-        private val Roboto = FontFamily.Default
+        /** Inter Tight (OFL) : grotesque fine du skill verdant-dusk-field (spec US-38). */
+        private val InterTight = FontFamily(
+            Font(R.font.inter_tight_regular, FontWeight.Normal),
+            Font(R.font.inter_tight_medium, FontWeight.Medium)
+        )
 
         private fun style(family: FontFamily, weight: FontWeight, size: TextUnit) = TextStyle(
             fontFamily = family,
@@ -45,9 +49,9 @@ data class AnimIATypography(
 
         val Consultation = AnimIATypography(
             appTitle = AppTitle,
-            title = style(Roboto, FontWeight.SemiBold, 20.sp),
-            subtitle = style(Roboto, FontWeight.Medium, 15.sp),
-            description = style(Roboto, FontWeight.Normal, 11.sp),
+            title = style(InterTight, FontWeight.Medium, 20.sp).copy(letterSpacing = (-0.02).em),
+            subtitle = style(InterTight, FontWeight.Medium, 15.sp),
+            description = style(InterTight, FontWeight.Normal, 12.sp),
             game = Game
         )
 
