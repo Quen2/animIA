@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.kidszone.decor
 
+import com.animia.mvp.domain.usecase.kidsPhoto
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -46,7 +47,7 @@ class DecorViewModel(
     }
 
     private fun loadPhoto(animal: KidsAnimal) = viewModelScope.launch {
-        val url = runCatching { encyclopedia.findImage(animal.scientificName, animal.name) }.getOrNull()
+        val url = encyclopedia.kidsPhoto(animal)
         if (!url.isNullOrBlank()) _state.update { it.copy(photos = it.photos + (animal.name to url)) }
     }
 

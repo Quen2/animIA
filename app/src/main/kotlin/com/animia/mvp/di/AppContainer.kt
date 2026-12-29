@@ -27,6 +27,7 @@ import com.animia.mvp.data.device.AndroidTextToSpeechSpeaker
 import com.animia.mvp.domain.usecase.AskAssistantUseCase
 import com.animia.mvp.domain.usecase.GetFunFactUseCase
 import com.animia.mvp.domain.usecase.PickAnimalsWithPhotosUseCase
+import com.animia.mvp.data.device.AndroidNetworkStatus
 import java.io.File
 import com.animia.mvp.domain.usecase.SummarizeArticleUseCase
 import com.animia.mvp.domain.usecase.TranslateTitlesUseCase
@@ -102,7 +103,7 @@ class AppContainer(context: Context) {
     val summarizeArticle by lazy { SummarizeArticleUseCase(assistant) }
     val translateTitles by lazy { TranslateTitlesUseCase(assistant) }
     val getFunFact by lazy { GetFunFactUseCase(assistant) }
-    val pickAnimalsWithPhotos by lazy { PickAnimalsWithPhotosUseCase(encyclopedia) }
+    val pickAnimalsWithPhotos by lazy { PickAnimalsWithPhotosUseCase(encyclopedia, AndroidNetworkStatus(appContext)) }
     val speaker: Speaker by lazy { AndroidTextToSpeechSpeaker(appContext) }
 
     /** « Tutoriel vu » (US-03). */

@@ -40,6 +40,11 @@ interface EncyclopediaRepository {
     suspend fun findImage(scientificName: String?, commonName: String?): String?
 }
 
+/** État du réseau : les jeux Kids préviennent l'enfant au lieu d'afficher des cartes vides (spec US-36). */
+fun interface NetworkStatus {
+    fun isOnline(): Boolean
+}
+
 /** Assistant conversationnel (LLM). */
 interface AssistantGateway {
     val isConfigured: Boolean
