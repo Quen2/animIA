@@ -1,0 +1,4 @@
+- [ ] 1.1 Variante de bulle NIGHT ; titres d'étape dans OnboardingFlow.
+- [ ] 1.2 Tutoriel : fond sombre, titre, pilule d'étape, bouton pilule blanc ; logotype discret.
+- [ ] 1.3 Test : boutons ≥ 48 dp ; tests existants à jour.
+- [ ] 1.4 Build + tests ; émulateur : 3 étapes et arrivée sur l'accueil, captures.
