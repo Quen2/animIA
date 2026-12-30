@@ -1,6 +1,6 @@
 package com.animia.mvp.ui.onboarding
 
-/** Étapes du tutoriel : chaque « Suivant » ajoute une bulle au-dessus des précédentes (spec US-02). */
+/** Étapes du tutoriel : une bulle par étape (spec US-02, US-42). */
 class OnboardingFlow(val steps: List<String> = STEPS, val current: Int = 0) {
 
     init {
@@ -9,8 +9,8 @@ class OnboardingFlow(val steps: List<String> = STEPS, val current: Int = 0) {
 
     val isLast: Boolean get() = current == steps.lastIndex
 
-    /** Bulles affichées : de la première à l'étape courante. */
-    val visibleSteps: List<String> get() = steps.take(current + 1)
+    /** Texte de la bulle de l'étape courante (spec US-42 : une seule bulle). */
+    val currentText: String get() = steps[current]
 
     /** Grand titre de l'étape courante (spec US-37). */
     val title: String get() = TITLES.getOrElse(current) { TITLES.last() }

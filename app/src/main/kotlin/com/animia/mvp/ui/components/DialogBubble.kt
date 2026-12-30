@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.components
 
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,7 +49,12 @@ fun DialogBubble(
     ) {
         Text(
             text = text,
-            style = AnimIATheme.typography.subtitle,
+            // Tutoriel (NIGHT) : texte plus grand, lu sans effort (spec US-42).
+            style = if (variant == DialogBubbleVariant.NIGHT) {
+                AnimIATheme.typography.subtitle.copy(fontSize = 18.sp, lineHeight = 25.sp)
+            } else {
+                AnimIATheme.typography.subtitle
+            },
             color = if (variant == DialogBubbleVariant.NIGHT) colors.text else colors.onPrimary,
             textAlign = TextAlign.Center
         )

@@ -13,6 +13,11 @@ data class ChatMessage(
     val expandedContent: String? = null,
     /** Photo envoyée avec le message (URI Android), affichée dans la bulle. */
     val imageUri: String? = null,
+    /**
+     * Ce que l'écran montre à la place du texte envoyé à l'IA : « Identifié : Renard roux · Vulpes vulpes »
+     * (spec US-42). Le texte reste envoyé à l'IA, sans être prêté à l'utilisateur.
+     */
+    val caption: String? = null,
     /** Message d'information d'AnimIA (aucun animal, cri indisponible…) : pas une réponse de l'IA. */
     val isInfo: Boolean = false,
     /** Heure d'envoi (millisecondes depuis 1970). */

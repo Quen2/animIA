@@ -51,7 +51,8 @@ fun ForestBackdrop(modifier: Modifier = Modifier) {
 /** Haut de l'accueil sans conversation : la mascotte et une phrase d'accueil. */
 @Composable
 fun HomeIntro(status: Status, modifier: Modifier = Modifier, compact: Boolean = false) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    // Marges de 24 dp : le titre ne touche plus le bord de l'écran (spec US-42).
+    Column(modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // Clavier ouvert : ni chenille ni pastille, le champ garde la place (spec US-40).
         if (!compact) {
             Mascot(size = 130.dp, withBackground = false)

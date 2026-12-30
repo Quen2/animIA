@@ -1,0 +1,10 @@
+<resources>
+    <!-- Écran de démarrage Android 12+ : fond sombre de l'app (spec US-42). -->
+    <style name="Theme.AnimIA" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/animia_night</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/animia_night</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/animia_night</item>
+    </style>
+</resources>

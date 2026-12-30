@@ -3,7 +3,7 @@ package com.animia.mvp.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Toys
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.animia.mvp.ui.theme.Universe
 
@@ -18,7 +18,7 @@ enum class TopLevelDestination(
 ) {
     HISTORY(Icons.Outlined.History, "Historique", Universe.CONSULTATION),
     HOME(Icons.Outlined.Home, "Accueil", Universe.CONSULTATION),
-    KIDS_ZONE(Icons.Outlined.Public, "Kids Zone", Universe.KIDS);
+    KIDS_ZONE(Icons.Outlined.Toys, "Kids Zone", Universe.KIDS);
 
     companion object {
         val START = HOME

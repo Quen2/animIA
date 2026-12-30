@@ -20,8 +20,18 @@ class HistoryViewModel(private val history: ConsultationHistory) : ViewModel() {
     val consultations: StateFlow<List<SavedConsultation>?> =
         history.observe().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun delete(id: Long) {
-        viewModelScope.launch { history.delete(id) }
+    /** Dernière consultation supprimée, pour « Annuler » (spec US-42). */
+    private var lastDeleted: SavedConsultation? = null
+
+    fun delete(consultation: SavedConsultation) {
+        lastDeleted = consultation
+        viewModelScope.launch { history.delete(consultation.id) }
+    }
+
+    fun undoDelete() {
+        val consultation = lastDeleted ?: return
+        lastDeleted = null
+        viewModelScope.launch { history.save(consultation) }
     }
 
     fun clearAll() {

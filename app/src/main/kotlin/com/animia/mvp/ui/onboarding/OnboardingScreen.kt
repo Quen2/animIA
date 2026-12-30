@@ -1,9 +1,6 @@
 package com.animia.mvp.ui.onboarding
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -25,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,7 +44,7 @@ import com.animia.mvp.ui.consultation.components.ForestBackdrop
 import com.animia.mvp.ui.consultation.components.PillButton
 import com.animia.mvp.ui.theme.AnimIATheme
 /**
- * Tutoriel d'introduction (Figma « Intro - 4/5/6 ») : les bulles de la chenille s'empilent (spec US-01, US-02).
+ * Tutoriel d'introduction (Figma « Intro - 4/5/6 ») : une bulle de la chenille par étape (spec US-01, US-02, US-42).
  * Style sombre façon Agroverde (spec US-37) : fond forêt assombri, grand titre blanc, bouton pilule blanc.
  */
 @Composable
@@ -84,18 +80,19 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     modifier = Modifier.semantics { heading() }
                 )
             }
-            Spacer(Modifier.weight(1f))
-            // La plus récente en haut, comme dans la maquette.
-            Column(
-                Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                flow.visibleSteps.withIndex().reversed().forEach { (index, text) ->
-                    key(index) { AppearingBubble(text) }
-                }
+            // Une seule bulle, celle de l'étape, collée sous le titre : plus de grand vide ni de pile (spec US-42).
+            Spacer(Modifier.height(28.dp))
+            AnimatedContent(
+                targetState = flow.currentText,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "bulle"
+            ) { text ->
+                DialogBubble(text = text, variant = DialogBubbleVariant.NIGHT, modifier = Modifier.fillMaxWidth())
             }
-            Box(Modifier.padding(start = 8.dp)) { Mascot(size = 160.dp, withBackground = false) }
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Mascot(size = 200.dp, withBackground = false)
+            }
             Spacer(Modifier.height(16.dp))
             PillButton(
                 label = if (flow.isLast) "Débuter l'expérience  ↗" else "Suivant  ↗",
@@ -105,14 +102,6 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
         }
-    }
-}
-
-@Composable
-private fun AppearingBubble(text: String) {
-    val visible = remember { MutableTransitionState(false).apply { targetState = true } }
-    AnimatedVisibility(visibleState = visible, enter = fadeIn() + expandVertically()) {
-        DialogBubble(text = text, variant = DialogBubbleVariant.NIGHT, modifier = Modifier.fillMaxWidth(0.9f))
     }
 }
 
