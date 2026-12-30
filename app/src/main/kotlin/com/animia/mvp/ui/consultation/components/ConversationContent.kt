@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.consultation.components
 
+import androidx.compose.runtime.remember
 import com.animia.mvp.ui.components.surfaceCard
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
@@ -56,6 +57,7 @@ fun ConversationContent(
     // La dernière réponse de l'IA, seulement si c'est le dernier message (pas un message d'information).
     val lastAssistant = state.messages.lastOrNull()?.takeIf { it.role == ChatRole.ASSISTANT && !it.isInfo }
     val isIdle = state.status == Status.IDLE
+    val withTime = remember(state.messages) { messagesWithTime(state.messages) }
 
     // Descend sur le dernier message (la carte de l'animal, si elle est là, est l'élément 0).
     // …et à l'ouverture du clavier, pour que le dernier message reste visible (spec US-32).
@@ -87,7 +89,7 @@ fun ConversationContent(
                     onOpenArticles = onOpenArticles
                 )
             } else {
-                MessageBubble(message = message)
+                MessageBubble(message = message, showTime = message.id in withTime)
             }
         }
 

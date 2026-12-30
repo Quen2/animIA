@@ -38,6 +38,7 @@ object AssistantPrompts {
         - un fait vrai et bien établi ; si tu n'es pas sûr, choisis un fait plus connu ;
         - une ou deux phrases courtes, 30 mots au maximum, sans titre, sans Markdown ;
         - rien sur la mort, la chasse, le sang, la peur ou la reproduction, rien de dangereux à imiter ;
+        - n'invente ni cri, ni onomatopée, ni jeu ou comportement : seulement ce qu'un livre de zoologie affirme ;
         - réponds uniquement par l'anecdote.
     """.trimIndent()
 

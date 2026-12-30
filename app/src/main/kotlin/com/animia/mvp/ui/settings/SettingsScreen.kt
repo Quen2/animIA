@@ -1,5 +1,9 @@
 package com.animia.mvp.ui.settings
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.TextButton
+import androidx.compose.animation.AnimatedVisibility
 import com.animia.mvp.ui.components.surfaceCard
 import android.Manifest
 import android.content.Context
@@ -119,14 +123,30 @@ private fun Context.openAppSettings() {
 
 @Composable
 private fun About() {
-    val lines = listOf(
-        "Version ${BuildConfig.VERSION_NAME}",
-        "Articles scientifiques : PubMed (bibliothèque nationale de médecine des États-Unis).",
-        "Fiches et photos d'animaux : Wikipédia (licence CC BY-SA).",
-        "Réponses rédigées par une IA (Groq) : elle peut se tromper, vérifie dans les articles.",
-        "Reconnaissance hors ligne : modèles Google (MediaPipe, YAMNet).",
-        "Polices Rubik et Josefin Sans (licence SIL Open Font License).",
-        "Projet étudiant."
+    // Trois lignes pour tout le monde ; le détail technique se déplie (spec US-43).
+    var showSources by rememberSaveable { mutableStateOf(false) }
+    val colors = AnimIATheme.colors
+    Text("AnimIA ${BuildConfig.VERSION_NAME} · projet étudiant", color = colors.text, fontSize = 15.sp)
+    Text(
+        "Les réponses sont rédigées par une IA : elle peut se tromper, vérifie dans les articles.",
+        color = colors.soft,
+        fontSize = 15.sp,
+        lineHeight = 21.sp
     )
-    lines.forEach { Text(it, color = AnimIATheme.colors.text, fontSize = 14.sp, lineHeight = 20.sp) }
+    TextButton(onClick = { showSources = !showSources }, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(if (showSources) "Masquer les sources" else "Sources et licences", color = colors.primary, fontSize = 15.sp)
+    }
+    AnimatedVisibility(visible = showSources) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SOURCES.forEach { Text(it, color = colors.soft, fontSize = 14.sp, lineHeight = 20.sp) }
+        }
+    }
 }
+
+private val SOURCES = listOf(
+    "Articles scientifiques : PubMed (bibliothèque nationale de médecine des États-Unis).",
+    "Fiches et photos d'animaux : Wikipédia (licence CC BY-SA).",
+    "Réponses : IA Groq.",
+    "Reconnaissance hors ligne : modèles Google (MediaPipe, YAMNet).",
+    "Polices Inter Tight, Rubik et Josefin Sans (licence SIL Open Font License)."
+)

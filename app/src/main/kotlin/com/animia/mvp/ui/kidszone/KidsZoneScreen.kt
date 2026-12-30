@@ -107,7 +107,8 @@ private fun FunFactBubble(text: String, onTap: () -> Unit) {
         ) { shown ->
             Text(
                 shown,
-                style = AnimIATheme.typography.subtitle,
+                // 17 sp : lisible par un enfant (spec US-43).
+                style = AnimIATheme.typography.subtitle.copy(fontSize = 17.sp, lineHeight = 22.sp),
                 color = AnimIATheme.colors.text,
                 textAlign = TextAlign.Center,
                 // Texte système très agrandi : 3 lignes et « … » plutôt qu'une ligne coupée en deux (spec US-40).
