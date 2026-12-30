@@ -54,6 +54,16 @@ class GetFunFactUseCaseTest {
     }
 
     @Test
+    fun `texte casse du modele - anecdote de secours`() = runTest {
+        listOf(
+            "L'arc\n\n(Need correct)L'arc du zèbre.",
+            "Le zèbre a des **rayures** uniques.",
+            "Le zèbre a des rayures uniques, comme",
+            "Fun fact: le zèbre a des rayures."
+        ).forEach { broken -> assertTrue(broken, useCase(FakeAssistant { broken })() in FunFacts.FALLBACK) }
+    }
+
+    @Test
     fun `pas de reseau - anecdote de secours, sans erreur`() = runTest {
         val fact = useCase(FakeAssistant { throw IOException("pas de réseau") })()
         assertTrue(fact in FunFacts.FALLBACK)

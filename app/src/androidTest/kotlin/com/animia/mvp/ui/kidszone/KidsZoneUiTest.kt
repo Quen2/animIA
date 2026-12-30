@@ -8,7 +8,6 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.animia.mvp.ui.kidszone.decor.DecorState
 import com.animia.mvp.ui.kidszone.games.KidsGame
 import com.animia.mvp.ui.theme.AnimIATheme
 import com.animia.mvp.ui.theme.Universe
@@ -25,12 +24,12 @@ class KidsZoneUiTest {
     @Test
     fun ongletMemorySelectionneLeJeu() {
         var picked = KidsGame.QUIZ
-        // Les particules du décor s'animent sans fin : on avance l'horloge à la main.
+        // Les animations de changement de jeu : on avance l'horloge à la main.
         compose.mainClock.autoAdvance = false
         compose.setContent {
             var selected by remember { mutableStateOf(KidsGame.QUIZ) }
             AnimIATheme(Universe.KIDS) {
-                GameCard(selected, onSelect = { selected = it; picked = it }, decor = DecorState(), onTapAnimal = {})
+                GameCard(selected, onSelect = { selected = it; picked = it })
             }
         }
         compose.mainClock.advanceTimeBy(100)
@@ -46,22 +45,25 @@ class KidsZoneUiTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             AnimIATheme(Universe.KIDS) {
-                GameCard(KidsGame.SEEK, onSelect = {}, decor = DecorState(), onTapAnimal = {}, onPlay = { played++ })
+                GameCard(KidsGame.SEEK, onSelect = {}, onPlay = { played++ })
             }
         }
         compose.mainClock.advanceTimeBy(100)
-        compose.onNodeWithText("JOUER").performClick()
+        compose.onNodeWithText("Jouer ↗").performClick()
         assertEquals(1, played)
     }
 
     @Test
     fun bulleFunFactTransmise() {
         var tapped = 0
+        // Le décor en fond (particules) s'anime sans fin : on avance l'horloge à la main (spec US-45).
+        compose.mainClock.autoAdvance = false
         compose.setContent {
             AnimIATheme(Universe.KIDS) {
                 KidsZoneScreen(funFact = "Le savais-tu ? Test.", onFunFactTap = { tapped++ })
             }
         }
+        compose.mainClock.advanceTimeBy(100)
         compose.onNodeWithText("Le savais-tu ? Test.").performClick()
         assertEquals(1, tapped)
     }
