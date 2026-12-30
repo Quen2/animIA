@@ -69,7 +69,7 @@ fun GameCard(
                 .weight(1f)
                 .fillMaxHeight()
                 .clip(SQUARE)
-                .background(colors.primary.copy(alpha = 0.94f))
+                .background(colors.primary.copy(alpha = 0.88f))
                 .border(1.dp, colors.onPrimary.copy(alpha = 0.18f), SQUARE)
                 .padding(16.dp)
                 .pointerInput(selected) {
