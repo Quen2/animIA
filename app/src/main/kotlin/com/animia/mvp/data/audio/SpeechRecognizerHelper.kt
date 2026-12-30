@@ -3,6 +3,8 @@ package com.animia.mvp.data.audio
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -16,6 +18,20 @@ class SpeechRecognizerHelper(
 ) {
 
     private var recognizer: SpeechRecognizer? = null
+
+    // Certains appareils n'appellent jamais onError quand personne ne parle : on coupe nous-mêmes (spec US-41).
+    private val handler = Handler(Looper.getMainLooper())
+    private val silenceTimeout = Runnable {
+        if (recognizer != null) {
+            stop()
+            onError(NOTHING_HEARD)
+        }
+    }
+
+    private fun armTimeout() {
+        handler.removeCallbacks(silenceTimeout)
+        handler.postDelayed(silenceTimeout, SILENCE_TIMEOUT_MS)
+    }
 
     fun isAvailable(): Boolean = SpeechRecognizer.isRecognitionAvailable(context)
 
@@ -38,9 +54,11 @@ class SpeechRecognizerHelper(
         recognizer = sr
         onListeningChange(true)
         sr.startListening(intent)
+        armTimeout()
     }
 
     fun stop() {
+        handler.removeCallbacks(silenceTimeout)
         recognizer?.let {
             it.stopListening()
             it.cancel()
@@ -52,13 +70,14 @@ class SpeechRecognizerHelper(
 
     private fun buildListener(): RecognitionListener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {}
-        override fun onBeginningOfSpeech() {}
+        override fun onBeginningOfSpeech() = armTimeout()
         override fun onRmsChanged(rmsdB: Float) {}
         override fun onBufferReceived(buffer: ByteArray?) {}
         override fun onEndOfSpeech() {}
         override fun onEvent(eventType: Int, params: Bundle?) {}
 
         override fun onPartialResults(partialResults: Bundle?) {
+            armTimeout()
             partialResults
                 ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull()
@@ -69,12 +88,14 @@ class SpeechRecognizerHelper(
             val text = results
                 ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull()
+            handler.removeCallbacks(silenceTimeout)
             onListeningChange(false)
             recognizer = null
-            if (!text.isNullOrBlank()) onResult(text)
+            if (text.isNullOrBlank()) onError(NOTHING_HEARD) else onResult(text)
         }
 
         override fun onError(error: Int) {
+            handler.removeCallbacks(silenceTimeout)
             onListeningChange(false)
             recognizer = null
             onError(errorMessage(error))
@@ -82,15 +103,15 @@ class SpeechRecognizerHelper(
     }
 
     private fun errorMessage(code: Int): String = when (code) {
-        SpeechRecognizer.ERROR_AUDIO -> "Erreur audio"
-        SpeechRecognizer.ERROR_CLIENT -> "Erreur interne"
-        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Permission micro refusée"
-        SpeechRecognizer.ERROR_NETWORK -> "Erreur réseau"
-        SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Timeout réseau"
-        SpeechRecognizer.ERROR_NO_MATCH -> "Je n'ai rien compris, réessaie."
-        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Reconnaissance occupée"
-        SpeechRecognizer.ERROR_SERVER -> "Erreur serveur"
-        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Pas de parole détectée"
-        else -> "Erreur inconnue ($code)"   
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Autorise le micro dans les Réglages pour dicter."
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
+            "La dictée a besoin d'internet. Vérifie ta connexion."
+        SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> NOTHING_HEARD
+        else -> "La dictée n'a pas marché. Réessaie ou écris ta question."
+    }
+
+    companion object {
+        const val NOTHING_HEARD = "Je n'ai rien entendu. Touche le micro et parle près du téléphone."
+        private const val SILENCE_TIMEOUT_MS = 8_000L
     }
 }

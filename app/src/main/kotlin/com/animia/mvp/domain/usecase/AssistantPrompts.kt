@@ -46,6 +46,7 @@ object AssistantPrompts {
         Tu résumes un article scientifique pour le grand public, en français simple.
         Écris 2 ou 3 phrases courtes, 60 mots au maximum, sans jargon, sans titre ni liste, sans Markdown.
         N'utilise que les informations du résumé fourni ; n'invente rien.
+        Même si le résumé est court, reformule ce qu'il dit : ne réponds jamais que tu manques d'informations.
     """.trimIndent()
 
     /** Consigne de traduction des titres d'articles (spec US-34). */

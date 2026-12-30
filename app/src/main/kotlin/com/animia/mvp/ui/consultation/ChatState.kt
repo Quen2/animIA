@@ -49,6 +49,8 @@ data class ChatUiState(
     val inlineError: String? = null,
     /** « Réessayer » proposé sous [inlineError]. */
     val inlineCanRetry: Boolean = false,
+    /** Faux si la reconnaissance des cris ne marche pas sur cet appareil (spec US-41). */
+    val soundAvailable: Boolean = true,
     /** Article ouvert dans l'écran de détail (US-12), null si le fil est affiché. */
     val openedArticle: ArticleDetailState? = null
 ) {

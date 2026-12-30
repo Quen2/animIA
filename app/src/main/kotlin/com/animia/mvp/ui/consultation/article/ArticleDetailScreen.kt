@@ -151,7 +151,7 @@ private fun SummarySection(detail: ArticleDetailState) {
                 Text("  La chenille lit l'article…", color = AnimIATheme.colors.textMuted)
             }
             detail.summary != null -> Text(lightMarkdown(detail.summary), color = AnimIATheme.colors.text, fontSize = 15.sp, lineHeight = 22.sp)
-            else -> Text("Le résumé n'a pas pu être rédigé.", color = AnimIATheme.colors.textMuted)
+            else -> Text("Pas de résumé en français pour cet article : ouvre-le en entier.", color = AnimIATheme.colors.textMuted)
         }
     }
 }

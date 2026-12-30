@@ -21,6 +21,7 @@ import com.animia.mvp.domain.usecase.TranslateTitlesUseCase
 import com.animia.mvp.domain.usecase.FindQuestionSubjectUseCase
 import com.animia.mvp.domain.usecase.IdentifyAnimalFromPhotoUseCase
 import com.animia.mvp.domain.usecase.LoadAnimalKnowledgeUseCase
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,6 +58,17 @@ class ChatViewModel(
 
     private val _state = MutableStateFlow(ChatUiState())
     val state: StateFlow<ChatUiState> = _state.asStateFlow()
+
+    init {
+        // Charge le modèle des cris en arrière-plan : la tuile « Cri » est grisée s'il ne marche pas (spec US-41).
+        viewModelScope.launch(Dispatchers.Default) {
+            val available = runCatching { soundRecognizer.isAvailable }.getOrDefault(false)
+            if (!available) _state.update { it.copy(soundAvailable = false) }
+        }
+    }
+
+    /** Toucher « Cri » quand il est indisponible : on explique, sans demander le micro. */
+    fun explainSoundUnavailable() = fail(SOUND_UNAVAILABLE)
 
     // ---------- Question écrite ou dictée ----------
 
@@ -135,6 +147,7 @@ class ChatViewModel(
         viewModelScope.launch {
             try {
                 if (!soundRecognizer.isAvailable) {
+                    _state.update { it.copy(soundAvailable = false) }
                     appendMessage(ChatRole.ASSISTANT, SOUND_UNAVAILABLE, isInfo = true)
                     return@launch
                 }
@@ -151,7 +164,7 @@ class ChatViewModel(
             } catch (e: LinkageError) {
                 // Bibliothèque native du modèle absente (ex. émulateur x86_64)
                 appendMessage(ChatRole.ASSISTANT, SOUND_UNAVAILABLE, isInfo = true)
-                _state.update { it.copy(status = Status.IDLE) }
+                _state.update { it.copy(status = Status.IDLE, soundAvailable = false) }
             } catch (t: Throwable) {
                 fail(t, "Je n'ai pas pu écouter le cri.") { recordAnimalSound() }
             }
@@ -400,7 +413,8 @@ class ChatViewModel(
 
     companion object {
         const val NO_SOUND_ANSWER = "Je n'ai pas reconnu de cri d'animal. Approche-toi du son et réessaie."
-        const val SOUND_UNAVAILABLE = "La reconnaissance des cris n'est pas disponible sur cet appareil."
+        const val SOUND_UNAVAILABLE =
+            "La reconnaissance des cris ne marche pas sur ce téléphone. Prends plutôt l'animal en photo."
         const val NO_ANIMAL_ANSWER =
             "Je ne reconnais pas d'animal sur cette photo. Essaie avec une photo plus nette, l'animal bien au centre."
 

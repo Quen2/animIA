@@ -54,32 +54,8 @@ fun AnswerCard(
     onOpenArticles: () -> Unit
 ) {
     val shown = if (isExpanded) message.expandedContent ?: message.content else message.content
-    val colors = AnimIATheme.colors
     Column(Modifier.fillMaxWidth()) {
-        // La chenille au-dessus, la bulle sur toute la largeur : avec un texte agrandi,
-        // une colonne à gauche ne laissait que 3 ou 4 mots par ligne (spec US-40).
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Image(
-                painter = painterResource(R.drawable.mascot_book),
-                contentDescription = null,
-                modifier = Modifier.width(52.dp)
-            )
-            Text("La chenille répond", color = colors.soft, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-        }
-        Text(
-            text = lightMarkdown(shown),
-            color = colors.text,
-            fontSize = 16.sp,
-            lineHeight = 23.sp,
-            letterSpacing = 0.01.em,
-            modifier = Modifier
-                .padding(top = 6.dp)
-                .fillMaxWidth()
-                .semantics { contentDescription = "Réponse d'AnimIA : $shown" }
-                .background(colors.pale, AnswerBubbleShape)
-                .border(1.dp, colors.line, AnswerBubbleShape)
-                .padding(horizontal = 16.dp, vertical = 14.dp)
-        )
+        ChenilleSays(shown)
         // FlowRow : avec un texte agrandi, le 2e bouton passe à la ligne au lieu d'être écrasé (spec US-40).
         FlowRow(
             Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -89,6 +65,40 @@ fun AnswerCard(
             PillButton(if (isExpanded) "Moins de détails" else "Plus de détails", filled = true, onClick = onToggleDetails)
             if (articleCount > 0) PillButton("Articles ($articleCount) ↗", filled = false, onClick = onOpenArticles)
         }
+    }
+}
+
+/**
+ * La chenille au-dessus, la bulle sur toute la largeur : avec un texte agrandi,
+ * une colonne à gauche ne laissait que 3 ou 4 mots par ligne (spec US-40).
+ * Seule identité de l'app dans la conversation, réponses comme messages d'information (spec US-41).
+ */
+@Composable
+fun ChenilleSays(text: String, modifier: Modifier = Modifier, label: String = "La chenille répond") {
+    val colors = AnimIATheme.colors
+    Column(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Image(
+                painter = painterResource(R.drawable.mascot_book),
+                contentDescription = null,
+                modifier = Modifier.width(52.dp)
+            )
+            Text(label, color = colors.soft, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        }
+        Text(
+            text = lightMarkdown(text),
+            color = colors.text,
+            fontSize = 16.sp,
+            lineHeight = 23.sp,
+            letterSpacing = 0.01.em,
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .fillMaxWidth()
+                .semantics { contentDescription = "Réponse d'AnimIA : $text" }
+                .background(colors.pale, AnswerBubbleShape)
+                .border(1.dp, colors.line, AnswerBubbleShape)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+        )
     }
 }
 
