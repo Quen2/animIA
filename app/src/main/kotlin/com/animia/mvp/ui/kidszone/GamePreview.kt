@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -52,7 +51,7 @@ fun GamePreview(game: KidsGame, modifier: Modifier = Modifier) {
 private fun QuizPreview() {
     val on = AnimIATheme.colors.onPrimary
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Photo("renard roux", Modifier.weight(1f).fillMaxHeight(0.9f))
+        Photo("renard roux", Modifier.weight(1f))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Loup" to false, "Renard" to true, "Lynx" to false).forEach { (name, good) ->
                 Row(
@@ -127,7 +126,7 @@ private fun Photo(name: String, modifier: Modifier, shape: androidx.compose.ui.g
         model = url,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = modifier.aspectRatio(1f, matchHeightConstraintsFirst = true).clip(shape)
+        modifier = modifier.aspectRatio(1f).clip(shape)
             .background(AnimIATheme.colors.onPrimary.copy(alpha = 0.15f))
     )
 }

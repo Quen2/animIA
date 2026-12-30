@@ -40,6 +40,7 @@ class GetFunFactUseCase(
 
     companion object {
         const val MAX_CHARS = 220
+        private const val MIN_CHARS = 15
 
         /** Mots refusés (sans accents) : mieux vaut une anecdote de secours qu'un texte qui fait peur. */
         private val FORBIDDEN = listOf(
@@ -47,8 +48,15 @@ class GetFunFactUseCase(
             "danger", "peur", "attaque", "devore", "chasse", "proie", "blessure", "accouplement"
         )
 
+        /**
+         * Texte cassé renvoyé par le modèle (spec US-45) : retour à la ligne, parenthèses, Markdown,
+         * notes en anglais (« (Need correct) »), phrase inachevée.
+         */
+        private val BROKEN = Regex("""[\n()\[\]{}*#_]|\b(need|correct|note|the|fact)\b""", RegexOption.IGNORE_CASE)
+
         fun isSafeForKids(text: String): Boolean {
-            if (text.isBlank() || text.length > MAX_CHARS) return false
+            if (text.length < MIN_CHARS || text.length > MAX_CHARS) return false
+            if (BROKEN.containsMatchIn(text) || text.last() !in ".!?") return false
             val plain = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
             return FORBIDDEN.none { it in plain }
         }

@@ -89,7 +89,7 @@ private fun KidsBackdrop(habitat: Habitat) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(page.copy(alpha = 0.9f), page.copy(alpha = 0.55f), page.copy(alpha = 0.9f))))
+            .background(Brush.verticalGradient(listOf(page.copy(alpha = 0.85f), page.copy(alpha = 0.3f), page.copy(alpha = 0.15f), page.copy(alpha = 0.7f))))
     )
 }
 

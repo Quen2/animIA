@@ -56,11 +56,14 @@ class KidsZoneUiTest {
     @Test
     fun bulleFunFactTransmise() {
         var tapped = 0
+        // Le décor en fond (particules) s'anime sans fin : on avance l'horloge à la main (spec US-45).
+        compose.mainClock.autoAdvance = false
         compose.setContent {
             AnimIATheme(Universe.KIDS) {
                 KidsZoneScreen(funFact = "Le savais-tu ? Test.", onFunFactTap = { tapped++ })
             }
         }
+        compose.mainClock.advanceTimeBy(100)
         compose.onNodeWithText("Le savais-tu ? Test.").performClick()
         assertEquals(1, tapped)
     }
