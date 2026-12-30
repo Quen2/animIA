@@ -18,10 +18,10 @@ import com.animia.mvp.domain.model.Habitat
 
 private val Snow = Color.White.copy(alpha = 0.9f)
 private val LeafColors = listOf(Color(0xFFE8A33D), Color(0xFFC4572A), Color(0xFF7DBF5A))
-private val Cloud = Color.White.copy(alpha = 0.85f)
+private val Dust = Color(0xFFFFE6A3)
 
 /**
- * Particules du décor (spec US-17b) : flocons, feuilles ou nuages. Ne capte aucun toucher.
+ * Particules du décor (spec US-17b) : flocons, feuilles ou poussières dorées. Ne capte aucun toucher.
  * Rien n'est dessiné si les animations du système sont supprimées.
  */
 @Composable
@@ -35,7 +35,7 @@ fun DecorParticles(habitat: Habitat, modifier: Modifier = Modifier) {
             when (kind) {
                 ParticleKind.SNOW -> drawCircle(Snow, radius = p.size * size.width, center = Offset(p.x * size.width, p.y * size.height))
                 ParticleKind.LEAF -> drawLeaf(p, LeafColors[i % LeafColors.size])
-                ParticleKind.CLOUD -> drawCloud(p)
+                ParticleKind.DUST -> drawDust(p)
             }
         }
     }
@@ -49,14 +49,12 @@ private fun DrawScope.drawLeaf(p: Particle, color: Color) {
     }
 }
 
-private fun DrawScope.drawCloud(p: Particle) {
-    val r = p.size * size.width / 2
-    // La traversée va un peu au-delà des bords pour que le nuage entre et sorte en douceur.
-    val cx = p.x * (size.width + 4 * r) - 2 * r
-    val cy = p.y * size.height
-    drawCircle(Cloud, r, Offset(cx, cy))
-    drawCircle(Cloud, r * 0.75f, Offset(cx - r * 0.9f, cy + r * 0.2f))
-    drawCircle(Cloud, r * 0.8f, Offset(cx + r * 0.9f, cy + r * 0.15f))
+private fun DrawScope.drawDust(p: Particle) {
+    val center = Offset(p.x * size.width, p.y * size.height)
+    val r = p.size * size.width
+    val alpha = 0.25f + 0.75f * (p.angle / 360f)
+    drawCircle(Dust.copy(alpha = alpha * 0.35f), r * 2.6f, center)
+    drawCircle(Dust.copy(alpha = alpha), r, center)
 }
 
 /** Temps écoulé en secondes, mis à jour à chaque image. */

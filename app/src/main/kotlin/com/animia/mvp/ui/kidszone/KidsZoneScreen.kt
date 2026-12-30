@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.kidszone
 
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
@@ -27,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
@@ -76,21 +78,24 @@ fun KidsZoneScreen(
     }
 }
 
-/** Décor du milieu en fond (ciel, sol, particules) sous un voile de la couleur du jeu. */
+/**
+ * Décor vivant en fond (spec US-46) : photo animée, voile de la couleur du jeu (couvrant en haut
+ * pour le titre et en bas pour le Fun Fact, léger au centre), particules par-dessus le voile.
+ */
 @Composable
 private fun KidsBackdrop(habitat: Habitat) {
     val page = AnimIATheme.colors.background
-    Crossfade(habitat, label = "decor") { shown ->
+    Crossfade(habitat, animationSpec = tween(900), label = "decor") { shown ->
         Box(Modifier.fillMaxSize()) {
             DecorBackground(shown)
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Brush.verticalGradient(listOf(page.copy(alpha = 0.72f), page.copy(alpha = 0.08f), Color.Transparent, page.copy(alpha = 0.45f))))
+            )
             DecorParticles(shown)
         }
     }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(page.copy(alpha = 0.85f), page.copy(alpha = 0.3f), page.copy(alpha = 0.15f), page.copy(alpha = 0.7f))))
-    )
 }
 
 /** Pastille « • Kids Zone », version claire de la pastille de verre adulte. */

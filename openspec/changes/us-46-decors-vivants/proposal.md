@@ -7,7 +7,7 @@ fait « vieux SVG ». Il veut un décor vraiment vivant et beau.
 ## Ce qui change
 - Chaque milieu a une **vraie photo de paysage**, embarquée dans l'appli (pas de réseau) :
   forêt (fougères et hêtres, CC0), neige (chemin forestier enneigé, domaine public),
-  savane (Kilimandjaro et acacias depuis Amboseli, CC BY-SA 4.0). Fichiers WebP < 250 Ko chacun.
+  savane (Kilimandjaro et acacias depuis Amboseli, CC BY-SA 4.0). Fichiers WebP < 300 Ko chacun.
 - La photo **vit** : zoom et glissement lents en boucle (effet « Ken Burns »), halo de lumière
   qui respire, rayons de soleil dans la forêt.
 - Particules au-dessus : feuilles (forêt), flocons (neige), **poussières dorées** qui montent
