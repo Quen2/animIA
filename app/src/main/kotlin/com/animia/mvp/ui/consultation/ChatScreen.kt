@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.consultation
 
+import androidx.activity.compose.BackHandler
+import com.animia.mvp.ui.navigation.LocalPageActive
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.WindowInsets
@@ -167,6 +169,9 @@ fun ChatScreen(
 
     // Clavier ouvert : la barre du bas est cachée et la place manque, l'accueil se resserre.
     val keyboardOpen = WindowInsets.isImeVisible
+    // Retour pendant une conversation : on revient à l'accueil au lieu de quitter (spec US-44).
+    // Déclaré avant les pages Articles, qui gardent la priorité sur Retour quand elles sont ouvertes.
+    BackHandler(enabled = hasConversation && LocalPageActive.current) { viewModel.resetConversation() }
     Box(Modifier.fillMaxSize()) {
         ForestBackdrop()
         Column(

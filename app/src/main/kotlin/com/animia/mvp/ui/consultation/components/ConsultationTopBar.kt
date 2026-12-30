@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.animia.mvp.ui.theme.AnimIATheme
 
-/** Haut de l'Accueil (spec US-33, US-42) : roue dentée des Réglages à gauche, « Nouvelle question » à droite. */
+/** Haut de l'Accueil (spec US-33, US-44) : roue dentée des Réglages à gauche, « ← Accueil » à droite pendant une conversation. */
 @Composable
 fun ConsultationTopBar(onSettings: () -> Unit, onReset: (() -> Unit)?, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -23,8 +23,8 @@ fun ConsultationTopBar(onSettings: () -> Unit, onReset: (() -> Unit)?, modifier:
         }
         Spacer(Modifier.weight(1f))
         if (onReset != null) {
-            // Texte explicite : l'icône seule faisait penser à « recharger » (spec US-42).
-            PillButton("Nouvelle question", filled = false, onClick = onReset, modifier = Modifier.padding(end = 4.dp))
+            // « Nouvelle question » n'était pas compris comme un retour à l'accueil (spec US-44).
+            PillButton("← Accueil", filled = false, onClick = onReset, modifier = Modifier.padding(end = 4.dp))
         }
     }
 }
