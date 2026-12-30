@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.consultation.components
 
+import com.animia.mvp.ui.components.glass
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -95,8 +96,7 @@ fun ChenilleSays(text: String, modifier: Modifier = Modifier, label: String = "L
                 .padding(top = 6.dp)
                 .fillMaxWidth()
                 .semantics { contentDescription = "Réponse d'AnimIA : $text" }
-                .background(colors.pale, AnswerBubbleShape)
-                .border(1.dp, colors.line, AnswerBubbleShape)
+                .glass(AnswerBubbleShape, colors.pale, alpha = 0.6f)
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         )
     }

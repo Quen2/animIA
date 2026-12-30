@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.onboarding
 
+import com.animia.mvp.ui.components.GlassHost
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -51,8 +52,7 @@ import com.animia.mvp.ui.theme.AnimIATheme
 fun OnboardingScreen(onFinish: () -> Unit) {
     var step by rememberSaveable { mutableIntStateOf(0) }
     val flow = OnboardingFlow(current = step)
-    Box(Modifier.fillMaxSize()) {
-        ForestBackdrop()
+    GlassHost(Modifier.fillMaxSize(), backdrop = { ForestBackdrop() }) {
         Column(
             Modifier
                 .fillMaxSize()

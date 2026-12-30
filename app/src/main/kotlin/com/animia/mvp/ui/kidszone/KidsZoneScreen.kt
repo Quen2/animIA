@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.kidszone
 
+import com.animia.mvp.ui.components.glass
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -48,19 +49,17 @@ import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import com.animia.mvp.ui.theme.AnimIATheme
 
 /**
- * Accueil de la Kids Zone sur un écran (spec US-17, US-39, US-45) : décor du jeu en fond de page,
- * pastille et titre en deux tons, carré du jeu, carte Fun Fact. Même direction artistique que la
+ * Accueil de la Kids Zone sur un écran (spec US-17, US-39, US-45) : posé sur le décor du jeu
+ * (dessiné par l'onglet, spec US-47), pastille et titre en deux tons, carré du jeu, carte Fun Fact. Même direction artistique que la
  * partie adulte, dans les couleurs du jeu choisi ; rien ne défile.
  */
 @Composable
 fun KidsZoneScreen(
     funFact: String,
-    habitat: Habitat = Habitat.FORET,
     onFunFactTap: () -> Unit = {},
     card: @Composable (Modifier) -> Unit = {}
 ) {
     Box(Modifier.fillMaxSize()) {
-        KidsBackdrop(habitat)
         Column(
             Modifier
                 .fillMaxSize()
@@ -83,7 +82,7 @@ fun KidsZoneScreen(
  * pour le titre et en bas pour le Fun Fact, léger au centre), particules par-dessus le voile.
  */
 @Composable
-private fun KidsBackdrop(habitat: Habitat) {
+fun KidsBackdrop(habitat: Habitat) {
     val page = AnimIATheme.colors.background
     Crossfade(habitat, animationSpec = tween(900), label = "decor") { shown ->
         Box(Modifier.fillMaxSize()) {
@@ -104,8 +103,7 @@ private fun KidsChip(label: String) {
     val text = AnimIATheme.colors.text
     Row(
         Modifier
-            .background(text.copy(alpha = 0.08f), RoundedCornerShape(50))
-            .border(1.dp, text.copy(alpha = 0.2f), RoundedCornerShape(50))
+            .glass(RoundedCornerShape(50), Color.White, alpha = 0.3f, blur = 16.dp)
             .padding(horizontal = 12.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -138,8 +136,7 @@ private fun FunFactCard(text: String, onTap: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .background(colors.highlight.copy(alpha = 0.92f), shape)
-            .border(1.dp, colors.text.copy(alpha = 0.18f), shape)
+            .glass(shape, colors.highlight, alpha = 0.62f)
             .clickable(onClickLabel = "Nouvelle anecdote", onClick = onTap)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

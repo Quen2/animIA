@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.kidszone
 
+import androidx.compose.animation.core.animateFloatAsState
+import com.animia.mvp.ui.components.glass
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
@@ -68,9 +70,7 @@ fun GameCard(
             Modifier
                 .weight(1f)
                 .fillMaxHeight()
-                .clip(SQUARE)
-                .background(colors.primary.copy(alpha = 0.88f))
-                .border(1.dp, colors.onPrimary.copy(alpha = 0.18f), SQUARE)
+                .glass(SQUARE, colors.primary, alpha = 0.72f)
                 .padding(16.dp)
                 .pointerInput(selected) {
                     var drag = 0f
@@ -119,15 +119,11 @@ private fun PlayPill(onClick: () -> Unit, modifier: Modifier) {
 @Composable
 private fun SideTab(game: KidsGame, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val width by animateDpAsState(if (selected) 50.dp else 42.dp, label = "languette")
-    val tint by animateColorAsState(
-        if (selected) game.palette.primary else game.palette.primary.copy(alpha = 0.75f),
-        label = "couleur languette"
-    )
+    val opacity by animateFloatAsState(if (selected) 0.88f else 0.6f, label = "opacite languette")
     Box(
         modifier
             .width(width)
-            .clip(RoundedCornerShape(topStart = 18.dp, bottomStart = 18.dp))
-            .background(tint)
+            .glass(RoundedCornerShape(topStart = 18.dp, bottomStart = 18.dp), game.palette.primary, alpha = opacity, blur = 16.dp)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

@@ -1,5 +1,8 @@
 package com.animia.mvp.ui.kidszone
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import com.animia.mvp.ui.components.GlassHost
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -29,7 +32,8 @@ fun KidsZoneTab(selected: KidsGame, onSelect: (KidsGame) -> Unit) {
     var round by rememberSaveable { mutableIntStateOf(0) }
     val back = { playing = false }
 
-    KidsPalette(selected.palette) {
+    // Le décor du jeu reste en fond de l'accueil et des parties ; les panneaux le floutent (spec US-47).
+    KidsPalette(selected.palette) { GlassHost(Modifier.fillMaxSize(), backdrop = { KidsBackdrop(selected.habitat) }) {
         if (playing) {
             when (selected) {
                 KidsGame.QUIZ -> QuizScreen(viewModel(key = "quiz$round", factory = QuizViewModel.Factory), onBack = back)
@@ -43,10 +47,9 @@ fun KidsZoneTab(selected: KidsGame, onSelect: (KidsGame) -> Unit) {
             LaunchedEffect(Unit) { kids.newFact() }
             KidsZoneScreen(
                 funFact = funFact,
-                habitat = selected.habitat,
                 onFunFactTap = kids::newFact,
                 card = { modifier -> GameCard(selected, onSelect, modifier, onPlay = { round++; playing = true }) }
             )
         }
-    }
+    } }
 }

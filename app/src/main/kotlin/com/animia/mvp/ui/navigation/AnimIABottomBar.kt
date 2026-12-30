@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.navigation
 
+import dev.chrisbanes.haze.HazeState
+import com.animia.mvp.ui.components.glass
 import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -47,7 +49,9 @@ import com.animia.mvp.ui.theme.Universe
 fun AnimIABottomBar(
     current: TopLevelDestination,
     onSelect: (TopLevelDestination) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Fond flouté par la barre : les pages de l'appli (spec US-47). */
+    backdrop: HazeState? = null
 ) {
     val colors = barColors(current.universe)
     Box(
@@ -59,10 +63,8 @@ fun AnimIABottomBar(
     ) {
         Row(
             modifier = Modifier
-                .clip(PILL)
-                .background(colors.bar)
-                // Filet du verre (skill verdant-dusk-field, spec US-38) ; transparent côté Kids.
-                .border(1.dp, AnimIATheme.colors.lineStrong, PILL)
+                // Verre dépoli : floute la page qui passe derrière la barre (spec US-47).
+                .glass(PILL, colors.bar, alpha = colors.barAlpha, state = backdrop)
                 .height(BAR_HEIGHT)
                 .padding(horizontal = 6.dp)
                 .selectableGroup(),
@@ -107,16 +109,16 @@ private fun BarItem(destination: TopLevelDestination, selected: Boolean, colors:
     }
 }
 
-private class BarColors(val bar: Color, val icon: Color, val activePill: Color, val activeContent: Color)
+private class BarColors(val bar: Color, val barAlpha: Float, val icon: Color, val activePill: Color, val activeContent: Color)
 
 @Composable
 private fun barColors(universe: Universe): BarColors {
     val colors = AnimIATheme.colors
     return if (universe == Universe.KIDS) {
         // Barre dans la couleur du carré du jeu (maquette, spec US-39).
-        BarColors(bar = colors.primary, icon = colors.onPrimary, activePill = colors.background, activeContent = colors.text)
+        BarColors(bar = colors.primary, barAlpha = 0.72f, icon = colors.onPrimary, activePill = colors.background, activeContent = colors.text)
     } else {
-        BarColors(bar = Color(0xE60B0C09), icon = colors.text, activePill = Color.White, activeContent = colors.onPrimary)
+        BarColors(bar = Color(0xFF0B0C09), barAlpha = 0.6f, icon = colors.text, activePill = Color.White, activeContent = colors.onPrimary)
     }
 }
 
