@@ -25,11 +25,6 @@ data class AnimIATypography(
 ) {
     companion object {
         private val Rubik = FontFamily(Font(R.font.rubik_extrabold, FontWeight.ExtraBold))
-        private val JosefinSans = FontFamily(
-            Font(R.font.josefin_sans_regular, FontWeight.Normal),
-            Font(R.font.josefin_sans_medium, FontWeight.Medium),
-            Font(R.font.josefin_sans_semibold, FontWeight.SemiBold)
-        )
         /** Inter Tight (OFL) : grotesque fine du skill verdant-dusk-field (spec US-38). */
         private val InterTight = FontFamily(
             Font(R.font.inter_tight_regular, FontWeight.Normal),
@@ -55,12 +50,13 @@ data class AnimIATypography(
             game = Game
         )
 
+        /** Kids Zone : même police que la partie adulte, Inter Tight (spec US-45). */
         val Kids = AnimIATypography(
             appTitle = AppTitle,
-            title = style(JosefinSans, FontWeight.SemiBold, 20.sp),
-            subtitle = style(JosefinSans, FontWeight.Medium, 16.sp),
-            description = style(JosefinSans, FontWeight.Normal, 12.sp),
-            game = Game
+            title = style(InterTight, FontWeight.Medium, 20.sp).copy(letterSpacing = (-0.02).em),
+            subtitle = style(InterTight, FontWeight.Medium, 16.sp),
+            description = style(InterTight, FontWeight.Normal, 12.sp),
+            game = style(InterTight, FontWeight.Medium, 16.sp)
         )
     }
 }

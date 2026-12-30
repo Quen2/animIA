@@ -1,10 +1,17 @@
 package com.animia.mvp.ui.kidszone
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.border
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -13,7 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -34,26 +40,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.animia.mvp.ui.components.KidsButton
-import com.animia.mvp.ui.kidszone.decor.DecorStage
-import com.animia.mvp.ui.kidszone.decor.DecorState
-import com.animia.mvp.domain.model.KidsAnimal
-import com.animia.mvp.domain.model.KidsScenes
 import com.animia.mvp.ui.kidszone.games.KidsGame
 import com.animia.mvp.ui.theme.AnimIATheme
 import kotlin.math.abs
 
 /**
- * Carré du jeu, d'après la maquette (spec US-39) : une languette par jeu empilée à gauche, chacune
- * dans la couleur de son jeu ; dans le carré, l'aperçu du décor et le bouton JOUER.
- * Toucher une languette ou glisser sur l'aperçu change de jeu.
+ * Carré du jeu (spec US-39, US-45) : une languette par jeu empilée à gauche ; dans la carte à filet,
+ * le titre du jeu, son aperçu et le bouton pilule « Jouer ↗ ». Toucher une languette ou glisser
+ * sur la carte change de jeu.
  */
 @Composable
 fun GameCard(
     selected: KidsGame,
     onSelect: (KidsGame) -> Unit,
-    decor: DecorState,
-    onTapAnimal: (KidsAnimal) -> Unit,
     modifier: Modifier = Modifier,
     onPlay: () -> Unit = {}
 ) {
@@ -65,13 +64,14 @@ fun GameCard(
         ) {
             KidsGame.entries.forEach { game -> SideTab(game, game == selected, Modifier.weight(1f)) { onSelect(game) } }
         }
-        Box(
+        Column(
             Modifier
                 .weight(1f)
                 .fillMaxHeight()
                 .clip(SQUARE)
-                .background(colors.primary)
-                .padding(10.dp)
+                .background(colors.primary.copy(alpha = 0.94f))
+                .border(1.dp, colors.onPrimary.copy(alpha = 0.18f), SQUARE)
+                .padding(16.dp)
                 .pointerInput(selected) {
                     var drag = 0f
                     detectHorizontalDragGestures(
@@ -81,28 +81,37 @@ fun GameCard(
                     )
                 }
         ) {
-            Column(Modifier.fillMaxSize()) {
-                GameLabel(selected)
-                AnimatedContent(
-                    targetState = selected,
-                    transitionSpec = {
-                        val forward = targetState.ordinal > initialState.ordinal
-                        slideInHorizontally { if (forward) it else -it } togetherWith slideOutHorizontally { if (forward) -it else it }
-                    },
-                    label = "apercu",
-                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
-                ) { game ->
-                    DecorStage(KidsScenes.forHabitat(game.habitat), decor, onTapAnimal)
+            AnimatedContent(
+                targetState = selected,
+                transitionSpec = {
+                    val forward = targetState.ordinal > initialState.ordinal
+                    (slideInHorizontally { if (forward) it / 3 else -it / 3 } + fadeIn()) togetherWith fadeOut()
+                },
+                label = "apercu",
+                modifier = Modifier.weight(1f)
+            ) { game ->
+                Column {
+                    GameLabel(game)
+                    GamePreview(game, Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp))
                 }
             }
-            KidsButton(
-                "Jouer",
-                onClick = onPlay,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
-                containerColor = colors.action,
-                contentColor = colors.text
-            )
+            PlayPill(onPlay, Modifier.align(Alignment.End))
         }
+    }
+}
+
+/** Bouton pilule plein « Jouer ↗ », comme les boutons de la partie adulte (spec US-45). */
+@Composable
+private fun PlayPill(onClick: () -> Unit, modifier: Modifier) {
+    val colors = AnimIATheme.colors
+    Button(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(containerColor = colors.onPrimary, contentColor = colors.primary),
+        contentPadding = PaddingValues(horizontal = 26.dp, vertical = 12.dp),
+        modifier = modifier.heightIn(min = 48.dp)
+    ) {
+        Text("Jouer ↗", fontSize = 17.sp, fontWeight = FontWeight.Medium, style = AnimIATheme.typography.subtitle)
     }
 }
 
@@ -137,9 +146,15 @@ private fun SideTab(game: KidsGame, selected: Boolean, modifier: Modifier, onCli
 @Composable
 private fun GameLabel(game: KidsGame) {
     val colors = AnimIATheme.colors
-    Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 10.dp)) {
-        Text(game.title, color = colors.onPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold, style = AnimIATheme.typography.title)
-        Text(game.description, color = colors.onPrimary, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(game.title, color = colors.onPrimary, style = AnimIATheme.typography.title.copy(fontSize = 22.sp, lineHeight = 26.sp))
+        Text(
+            game.description,
+            color = colors.onPrimary.copy(alpha = 0.8f),
+            style = AnimIATheme.typography.subtitle.copy(fontSize = 14.sp, lineHeight = 18.sp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

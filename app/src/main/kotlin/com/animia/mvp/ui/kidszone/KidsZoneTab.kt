@@ -9,7 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.animia.mvp.ui.kidszone.decor.DecorViewModel
 import com.animia.mvp.ui.kidszone.games.KidsGame
 import com.animia.mvp.ui.kidszone.memory.MemoryScreen
 import com.animia.mvp.ui.kidszone.memory.MemoryViewModel
@@ -42,15 +41,11 @@ fun KidsZoneTab(selected: KidsGame, onSelect: (KidsGame) -> Unit) {
             val funFact by kids.funFact.collectAsState()
             // Nouvelle anecdote à chaque arrivée sur l'accueil Kids Zone (spec US-19).
             LaunchedEffect(Unit) { kids.newFact() }
-            val decor: DecorViewModel = viewModel(factory = DecorViewModel.Factory)
-            val decorState by decor.state.collectAsState()
-            LaunchedEffect(selected) { decor.show(selected.habitat) }
             KidsZoneScreen(
                 funFact = funFact,
+                habitat = selected.habitat,
                 onFunFactTap = kids::newFact,
-                card = { modifier ->
-                    GameCard(selected, onSelect, decorState, decor::tap, modifier, onPlay = { round++; playing = true })
-                }
+                card = { modifier -> GameCard(selected, onSelect, modifier, onPlay = { round++; playing = true }) }
             )
         }
     }
