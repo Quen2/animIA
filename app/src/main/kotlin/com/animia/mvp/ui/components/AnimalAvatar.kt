@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.components
 
+import com.animia.mvp.ui.components.mascot.MascotMood
+import com.animia.mvp.ui.components.mascot.AnimatedMascot
 import com.animia.mvp.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
@@ -44,7 +46,7 @@ fun AnimalAvatar(imageUrl: String?, size: Dp = 72.dp) {
                 contentScale = ContentScale.Crop
             )
         } else {
-            Mascot(size = size * 0.9f, withBackground = false)
+            AnimatedMascot(MascotMood.REPOS, size = size * 0.9f)
         }
     }
 }

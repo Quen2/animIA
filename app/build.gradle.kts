@@ -29,6 +29,10 @@ android {
         buildConfigField("String", "GROQ_API_KEY", "\"$groqApiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Téléphones récents (arm64) et émulateur (x86_64) : le moteur Rive pèse ~8 Mo par
+        // architecture, on n'embarque pas les deux autres (spec US-48).
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
 
     buildTypes {
@@ -96,6 +100,7 @@ dependencies {
     implementation(libs.accompanist.permissions)
     implementation(libs.coil.compose)
     implementation(libs.haze)
+    implementation(libs.rive)
 
     debugImplementation(libs.androidx.ui.tooling)
 

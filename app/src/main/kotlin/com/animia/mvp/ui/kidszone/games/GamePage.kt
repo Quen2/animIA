@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.kidszone.games
 
+import com.animia.mvp.ui.components.mascot.waitingMood
+import com.animia.mvp.ui.components.mascot.AnimatedMascot
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.animia.mvp.ui.components.glass
 import androidx.activity.compose.BackHandler
@@ -31,7 +33,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import com.animia.mvp.ui.navigation.LocalPageActive
 import com.animia.mvp.ui.theme.AnimIATheme
@@ -76,7 +77,7 @@ fun GamePage(title: String, onBack: () -> Unit, content: @Composable ColumnScope
 @Composable
 fun ColumnScope.GameWaiting(message: String, loading: Boolean) {
     Spacer(Modifier.height(40.dp))
-    Mascot(size = 160.dp, withBackground = false)
+    AnimatedMascot(waitingMood(loading), size = 160.dp)
     if (loading) CircularProgressIndicator(color = AnimIATheme.colors.primary, modifier = Modifier.size(28.dp))
     Text(message, style = AnimIATheme.typography.subtitle, color = AnimIATheme.colors.text, textAlign = TextAlign.Center)
 }

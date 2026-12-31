@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.kidszone
 
+import com.animia.mvp.ui.components.mascot.MascotMood
+import com.animia.mvp.ui.components.mascot.AnimatedMascot
 import com.animia.mvp.ui.components.glass
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedContent
@@ -142,7 +144,7 @@ private fun FunFactCard(text: String, onTap: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(painterResource(R.drawable.mascot_book), contentDescription = null, modifier = Modifier.size(48.dp))
+        AnimatedMascot(MascotMood.PARLE, size = 48.dp, book = true)
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text("Fun fact", color = colors.text.copy(alpha = 0.7f), fontSize = 13.sp, style = AnimIATheme.typography.description)
             AnimatedContent(

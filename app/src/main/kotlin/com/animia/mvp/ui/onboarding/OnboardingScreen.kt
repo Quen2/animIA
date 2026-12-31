@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.onboarding
 
+import com.animia.mvp.ui.components.mascot.MascotMood
+import com.animia.mvp.ui.components.mascot.AnimatedMascot
 import com.animia.mvp.ui.components.GlassHost
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -40,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.animia.mvp.ui.components.DialogBubble
 import com.animia.mvp.ui.components.DialogBubbleVariant
-import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.consultation.components.ForestBackdrop
 import com.animia.mvp.ui.consultation.components.PillButton
 import com.animia.mvp.ui.theme.AnimIATheme
@@ -91,7 +92,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             }
             Spacer(Modifier.weight(1f))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Mascot(size = 200.dp, withBackground = false)
+                AnimatedMascot(MascotMood.SALUE, size = 200.dp, tappable = true)
             }
             Spacer(Modifier.height(16.dp))
             PillButton(
