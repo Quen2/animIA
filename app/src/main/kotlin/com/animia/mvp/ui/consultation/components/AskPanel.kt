@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.consultation.components
 
+import com.animia.mvp.ui.components.glass
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.DropdownMenuItem
@@ -163,8 +164,7 @@ private fun RoundIcon(icon: ImageVector, description: String, onClick: () -> Uni
         onClick = onClick,
         modifier = Modifier
             .size(48.dp)
-            .background(if (active) colors.action else Color.White.copy(alpha = 0.10f), CircleShape)
-            .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+            .then(if (active) Modifier.background(colors.action, CircleShape) else Modifier.glass(CircleShape, Color.White, alpha = 0.12f, blur = 16.dp))
     ) {
         Icon(icon, contentDescription = description, tint = if (active) colors.onPrimary else colors.text)
     }
@@ -198,9 +198,7 @@ private fun IdentifyTile(
     Column(
         modifier
             .heightIn(min = 96.dp)
-            .clip(TILE)
-            .background(if (solid) colors.action else Color.White.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = if (solid) 0f else 0.18f), TILE)
+            .then(if (solid) Modifier.clip(TILE).background(colors.action) else Modifier.glass(TILE, Color.White, alpha = 0.1f))
             .clickable(role = Role.Button, onClick = onClick)
             .alpha(if (note != null) 0.5f else 1f)
             .padding(12.dp),
@@ -260,14 +258,15 @@ private fun QuestionField(onSend: (String) -> Unit, live: AskLiveState, focusSig
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .glass(RoundedCornerShape(28.dp), colors.neutral, alpha = 0.55f)
             .focusRequester(focusRequester),
         placeholder = { Text(placeholder, color = colors.textMuted, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         textStyle = AnimIATheme.typography.description.copy(color = colors.text, fontSize = 16.sp),
         maxLines = 4,
         shape = RoundedCornerShape(28.dp),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = colors.neutral,
-            unfocusedContainerColor = colors.neutral,
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             cursorColor = colors.primary
@@ -294,9 +293,7 @@ private fun ActionChip(label: String, icon: ImageVector, onClick: () -> Unit, mo
     Row(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .clip(CHIP)
-            .background(if (active) colors.action else Color.White.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = 0.18f), CHIP)
+            .then(if (active) Modifier.clip(CHIP).background(colors.action) else Modifier.glass(CHIP, Color.White, alpha = 0.1f, blur = 16.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

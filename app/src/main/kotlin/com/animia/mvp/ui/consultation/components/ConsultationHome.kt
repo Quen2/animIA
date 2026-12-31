@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.consultation.components
 
+import com.animia.mvp.ui.components.mascot.moodFor
+import com.animia.mvp.ui.components.mascot.AnimatedMascot
 import androidx.compose.ui.unit.em
 import com.animia.mvp.ui.components.TwoToneText
 import com.animia.mvp.ui.components.GlassChip
@@ -25,7 +27,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.animia.mvp.R
-import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.consultation.Status
 import com.animia.mvp.ui.theme.AnimIATheme
 
@@ -55,7 +56,7 @@ fun HomeIntro(status: Status, modifier: Modifier = Modifier, compact: Boolean = 
     Column(modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // Clavier ouvert : ni chenille ni pastille, le champ garde la place (spec US-40).
         if (!compact) {
-            Mascot(size = 130.dp, withBackground = false)
+            AnimatedMascot(moodFor(status), size = 130.dp, tappable = true)
             GlassChip("Shazam des animaux", Modifier.padding(top = 8.dp))
         }
         TwoToneText(

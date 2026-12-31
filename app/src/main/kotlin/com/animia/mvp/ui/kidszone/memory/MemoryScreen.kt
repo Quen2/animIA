@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.kidszone.memory
 
+import com.animia.mvp.ui.components.mascot.MascotMood
+import com.animia.mvp.ui.components.mascot.AnimatedMascot
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,7 +35,6 @@ import coil.compose.AsyncImage
 import com.animia.mvp.domain.usecase.MemoryCard
 import com.animia.mvp.domain.usecase.MemoryGame
 import com.animia.mvp.ui.components.KidsButton
-import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.kidszone.games.GamePage
 import com.animia.mvp.ui.kidszone.games.GameWaiting
 import com.animia.mvp.ui.kidszone.games.NEED_INTERNET
@@ -147,7 +148,7 @@ private fun CardTile(
 @Composable
 private fun ColumnScope.MemoryOver(game: MemoryGame, onReplay: () -> Unit, onBack: () -> Unit) {
     Spacer(Modifier.height(24.dp))
-    Mascot(size = 160.dp, withBackground = false)
+    AnimatedMascot(MascotMood.FETE, size = 160.dp, tappable = true)
     Text("Bravo, tu as trouvé les ${game.pairs} paires en ${game.tries} essais !",
         style = AnimIATheme.typography.title, color = AnimIATheme.colors.text, fontSize = 24.sp, textAlign = TextAlign.Center)
     KidsButton("Rejouer", onClick = onReplay)

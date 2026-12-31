@@ -53,8 +53,7 @@ fun ForestPage(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Box(Modifier.fillMaxSize()) {
-        ForestBackdrop()
+    GlassHost(Modifier.fillMaxSize(), backdrop = { ForestBackdrop() }) {
         Column(
             Modifier
                 .fillMaxSize()
