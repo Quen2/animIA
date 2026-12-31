@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.consultation.components
 
+import com.animia.mvp.ui.components.mascot.MascotMood
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -96,7 +97,12 @@ private fun UserBubble(message: ChatMessage, modifier: Modifier, showTime: Boole
 @Composable
 private fun AssistantBubble(message: ChatMessage, modifier: Modifier) {
     // Même identité que la réponse : la chenille (spec US-41).
-    ChenilleSays(message.content, modifier, label = if (message.isInfo) "La chenille" else "La chenille répond")
+    ChenilleSays(
+        message.content,
+        modifier,
+        label = if (message.isInfo) "La chenille" else "La chenille répond",
+        mood = if (message.isInfo) MascotMood.DESOLEE else MascotMood.PARLE
+    )
 }
 
 @Composable

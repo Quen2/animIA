@@ -1,5 +1,8 @@
 package com.animia.mvp.ui.kidszone.seek
 
+import com.animia.mvp.ui.components.mascot.MascotMood
+import com.animia.mvp.ui.components.mascot.AnimatedMascot
+import com.animia.mvp.ui.components.glass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
@@ -25,7 +28,6 @@ import androidx.compose.ui.unit.sp
 import com.animia.mvp.domain.model.KidsScenes
 import com.animia.mvp.domain.usecase.SeekFeedback
 import com.animia.mvp.ui.components.KidsButton
-import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.kidszone.decor.AnimalMedallion
 import com.animia.mvp.ui.kidszone.decor.DecorBackground
 import com.animia.mvp.ui.kidszone.decor.DecorParticles
@@ -89,7 +91,7 @@ private fun Board(state: SeekState, onTap: (com.animia.mvp.domain.model.KidsAnim
             fontSize = 18.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier
-                .background(AnimIATheme.colors.highlight, RoundedCornerShape(16.dp))
+                .glass(RoundedCornerShape(16.dp), AnimIATheme.colors.highlight, alpha = 0.7f)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite }
         )
@@ -99,7 +101,7 @@ private fun Board(state: SeekState, onTap: (com.animia.mvp.domain.model.KidsAnim
 @Composable
 private fun ColumnScope.SeekOver(tries: Int, total: Int, onReplay: () -> Unit, onBack: () -> Unit) {
     Spacer(Modifier.height(24.dp))
-    Mascot(size = 160.dp, withBackground = false)
+    AnimatedMascot(MascotMood.FETE, size = 160.dp, tappable = true)
     Text("Tu as trouvé les $total animaux en $tries essais !",
         style = AnimIATheme.typography.title, color = AnimIATheme.colors.text, fontSize = 24.sp, textAlign = TextAlign.Center)
     KidsButton("Rejouer", onClick = onReplay)

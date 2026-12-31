@@ -1,5 +1,8 @@
 package com.animia.mvp.ui.consultation.components
 
+import com.animia.mvp.ui.components.mascot.MascotMood
+import com.animia.mvp.ui.components.mascot.AnimatedMascot
+import com.animia.mvp.ui.components.glass
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -74,15 +77,16 @@ fun AnswerCard(
  * Seule identité de l'app dans la conversation, réponses comme messages d'information (spec US-41).
  */
 @Composable
-fun ChenilleSays(text: String, modifier: Modifier = Modifier, label: String = "La chenille répond") {
+fun ChenilleSays(
+    text: String,
+    modifier: Modifier = Modifier,
+    label: String = "La chenille répond",
+    mood: MascotMood = MascotMood.PARLE
+) {
     val colors = AnimIATheme.colors
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Image(
-                painter = painterResource(R.drawable.mascot_book),
-                contentDescription = null,
-                modifier = Modifier.width(52.dp)
-            )
+            AnimatedMascot(mood, size = 52.dp, book = true)
             Text(label, color = colors.soft, fontSize = 13.sp, fontWeight = FontWeight.Medium)
         }
         Text(
@@ -95,8 +99,7 @@ fun ChenilleSays(text: String, modifier: Modifier = Modifier, label: String = "L
                 .padding(top = 6.dp)
                 .fillMaxWidth()
                 .semantics { contentDescription = "Réponse d'AnimIA : $text" }
-                .background(colors.pale, AnswerBubbleShape)
-                .border(1.dp, colors.line, AnswerBubbleShape)
+                .glass(AnswerBubbleShape, colors.pale, alpha = 0.6f)
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         )
     }

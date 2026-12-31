@@ -285,6 +285,18 @@
 **État / notes** : 🆕 🎨 · à faire à la fin, quand tous les écrans existent. Les écarts relevés en route (cf. PR des US) sont listés ici au fil de l'eau.
 **Estimation** : 8 h · **Priorité** : 🟠
 
+### US-48 · Mascotte animée (Rive)
+**En tant qu'**utilisateur, **je veux** une chenille vivante qui réagit à ce qui se passe, **afin que** l'appli soit chaleureuse et que je comprenne son état d'un coup d'œil.
+**Écrans Figma** : `Mascotte`, `Dialog component` (la chenille actuelle reste la référence de style).
+**Critères d'acceptation**
+- [ ] Un seul composant `AnimatedMascot(humeur)` utilisé partout où la chenille apparaît.
+- [ ] 8 humeurs : repos, salue, écoute, réfléchit, parle, contente, désolée, fête, choisies selon l'état de l'appli.
+- [ ] Fichier Rive `res/raw/mascot.riv` joué s'il est présent (machine à états « Chenille », entrée nombre « humeur », déclencheur « toucher ») ; sinon la chenille actuelle animée en Compose.
+- [ ] Chenille fixe si « Supprimer les animations » est actif ; décrite pour TalkBack.
+- [ ] Brief Rive pour la designeuse : `docs/MASCOTTE-RIVE.md`.
+**État / notes** : 🆕 · audit et choix de Rive : `docs/AUDIT-MASCOTTE.md`. Le fichier `.riv` est à produire par la designeuse ou un·e freelance.
+**Estimation** : 4 h (code) + animation Rive à part · **Priorité** : 🟠
+
 ---
 
 ## ❓ Points à cadrer avant dev

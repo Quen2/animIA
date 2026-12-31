@@ -38,12 +38,15 @@ fun DialogBubble(
     val background = when (variant) {
         DialogBubbleVariant.DARK -> colors.primary
         DialogBubbleVariant.LIGHT -> colors.pale
-        DialogBubbleVariant.NIGHT -> colors.surface.copy(alpha = 0.92f)
+        DialogBubbleVariant.NIGHT -> colors.surface
     }
     Box(
         modifier = modifier
             .widthIn(min = 120.dp)
-            .background(background, BubbleShape())
+            .then(
+                if (variant == DialogBubbleVariant.NIGHT) Modifier.glass(BubbleShape(), background, alpha = 0.6f)
+                else Modifier.background(background, BubbleShape())
+            )
             .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp + TAIL_HEIGHT),
         contentAlignment = Alignment.Center
     ) {

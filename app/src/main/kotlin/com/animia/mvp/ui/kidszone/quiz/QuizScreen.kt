@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.kidszone.quiz
 
+import com.animia.mvp.ui.components.mascot.endOfGameMood
+import com.animia.mvp.ui.components.mascot.AnimatedMascot
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -31,7 +33,6 @@ import com.animia.mvp.ui.components.KidsButton
 import com.animia.mvp.ui.kidszone.games.GamePage
 import com.animia.mvp.ui.kidszone.games.GameWaiting
 import com.animia.mvp.ui.kidszone.games.NEED_INTERNET
-import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.theme.AnimIATheme
 
 private val RightGreen = Color(0xFF38AC6D)
@@ -105,7 +106,7 @@ private fun ChoiceButton(name: String, game: QuizGame, onAnswer: (String) -> Uni
 @Composable
 private fun ColumnScope.GameOver(game: QuizGame, onReplay: () -> Unit, onBack: () -> Unit) {
     Spacer(Modifier.height(24.dp))
-    Mascot(size = 160.dp, withBackground = false)
+    AnimatedMascot(endOfGameMood(game.score, game.questions.size), size = 160.dp, tappable = true)
     Text("${game.score} bonnes réponses sur ${game.questions.size}",
         style = AnimIATheme.typography.title, color = AnimIATheme.colors.text, fontSize = 26.sp, textAlign = TextAlign.Center)
     Text(QuizGame.encouragement(game.score, game.questions.size),

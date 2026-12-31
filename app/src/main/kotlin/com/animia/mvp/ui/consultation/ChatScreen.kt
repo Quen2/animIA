@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.consultation
 
+import com.animia.mvp.ui.components.GlassHost
 import androidx.activity.compose.BackHandler
 import com.animia.mvp.ui.navigation.LocalPageActive
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -172,8 +173,7 @@ fun ChatScreen(
     // Retour pendant une conversation : on revient à l'accueil au lieu de quitter (spec US-44).
     // Déclaré avant les pages Articles, qui gardent la priorité sur Retour quand elles sont ouvertes.
     BackHandler(enabled = hasConversation && LocalPageActive.current) { viewModel.resetConversation() }
-    Box(Modifier.fillMaxSize()) {
-        ForestBackdrop()
+    GlassHost(Modifier.fillMaxSize(), backdrop = { ForestBackdrop() }) {
         Column(
             Modifier
                 .fillMaxSize()

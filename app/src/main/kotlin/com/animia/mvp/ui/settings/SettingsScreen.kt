@@ -148,5 +148,8 @@ private val SOURCES = listOf(
     "Fiches et photos d'animaux : Wikipédia (licence CC BY-SA).",
     "Réponses : IA Groq.",
     "Reconnaissance hors ligne : modèles Google (MediaPipe, YAMNet).",
+    "Décor forêt : « Beech and ferns in Gullmarsskogen », W.carter, Wikimedia Commons (CC0).",
+    "Décor neige : « Forest road Slavne 2017 », George Chernilevsky, Wikimedia Commons (domaine public).",
+    "Décor savane : « Kilimanjaro from Amboseli », Sergey Pesterev, Wikimedia Commons (CC BY-SA 4.0).",
     "Polices Inter Tight, Rubik et Josefin Sans (licence SIL Open Font License)."
 )

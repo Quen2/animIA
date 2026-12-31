@@ -1,5 +1,9 @@
 package com.animia.mvp.ui.kidszone.games
 
+import com.animia.mvp.ui.components.mascot.waitingMood
+import com.animia.mvp.ui.components.mascot.AnimatedMascot
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.animia.mvp.ui.components.glass
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,19 +33,20 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.animia.mvp.ui.components.Mascot
 import com.animia.mvp.ui.navigation.LocalNavBarClearance
 import com.animia.mvp.ui.navigation.LocalPageActive
 import com.animia.mvp.ui.theme.AnimIATheme
 
-/** Page commune des jeux de la Kids Zone : fond au thème du jeu, flèche Retour, titre ; ne défile pas (spec US-35). */
+/**
+ * Page commune des jeux de la Kids Zone (spec US-35, US-47) : posée sur le décor animé du jeu, flèche
+ * Retour, titre, puis le jeu dans un grand panneau de verre dépoli ; ne défile pas.
+ */
 @Composable
 fun GamePage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     BackHandler(enabled = LocalPageActive.current, onBack = onBack)
     Column(
         Modifier
             .fillMaxSize()
-            .background(AnimIATheme.colors.background)
             .statusBarsPadding()
             .padding(horizontal = 20.dp)
             .padding(bottom = LocalNavBarClearance.current + 8.dp),
@@ -55,7 +60,16 @@ fun GamePage(title: String, onBack: () -> Unit, content: @Composable ColumnScope
             Text(title, style = AnimIATheme.typography.title, color = AnimIATheme.colors.text,
                 modifier = Modifier.semantics { heading() })
         }
-        content()
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .glass(RoundedCornerShape(28.dp), AnimIATheme.colors.background, alpha = 0.55f)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content
+        )
     }
 }
 
@@ -63,7 +77,7 @@ fun GamePage(title: String, onBack: () -> Unit, content: @Composable ColumnScope
 @Composable
 fun ColumnScope.GameWaiting(message: String, loading: Boolean) {
     Spacer(Modifier.height(40.dp))
-    Mascot(size = 160.dp, withBackground = false)
+    AnimatedMascot(waitingMood(loading), size = 160.dp)
     if (loading) CircularProgressIndicator(color = AnimIATheme.colors.primary, modifier = Modifier.size(28.dp))
     Text(message, style = AnimIATheme.typography.subtitle, color = AnimIATheme.colors.text, textAlign = TextAlign.Center)
 }
