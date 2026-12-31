@@ -106,6 +106,11 @@ US-32 : une fois tous les écrans faits, on compare chaque écran à Figma et on
 les autres US sont notés dans la carte US-32 plutôt que corrigés au fil de l'eau, sauf s'ils
 bloquent l'US en cours.
 
+### Étape 5 : mascotte animée (US-48)
+Audit (`docs/AUDIT-MASCOTTE.md`) : Rive retenu, comme Duolingo. Le code prépare un composant unique et ses
+8 humeurs, avec la chenille actuelle animée en attendant le fichier `.riv` ; la designeuse anime la
+chenille dans Rive à partir du brief `docs/MASCOTTE-RIVE.md`, puis on remplace le fichier.
+
 ## Planning indicatif
 
 | Semaine | Dev A | Dev B |
