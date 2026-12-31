@@ -95,6 +95,7 @@ dependencies {
 
     implementation(libs.accompanist.permissions)
     implementation(libs.coil.compose)
+    implementation(libs.haze)
 
     debugImplementation(libs.androidx.ui.tooling)
 

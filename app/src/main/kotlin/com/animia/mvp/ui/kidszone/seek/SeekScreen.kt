@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.kidszone.seek
 
+import com.animia.mvp.ui.components.glass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
@@ -89,7 +90,7 @@ private fun Board(state: SeekState, onTap: (com.animia.mvp.domain.model.KidsAnim
             fontSize = 18.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier
-                .background(AnimIATheme.colors.highlight, RoundedCornerShape(16.dp))
+                .glass(RoundedCornerShape(16.dp), AnimIATheme.colors.highlight, alpha = 0.7f)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite }
         )

@@ -37,16 +37,10 @@ object VerdantRadius {
 /** Fond translucide du verre posé sur une photo (--glass). */
 val VerdantGlass = Color(0x6B141611)
 
-/** Carte surface : fond --surface, filet --line, coins 20 dp. */
+/** Carte surface en verre dépoli (spec US-47) : flou du fond, teinte --surface, coins 20 dp. */
 @Composable
-fun Modifier.surfaceCard(radius: androidx.compose.ui.unit.Dp = VerdantRadius.Card): Modifier {
-    val colors = AnimIATheme.colors
-    val shape = RoundedCornerShape(radius)
-    return this
-        .clip(shape)
-        .background(colors.surface, shape)
-        .border(1.dp, colors.line, shape)
-}
+fun Modifier.surfaceCard(radius: androidx.compose.ui.unit.Dp = VerdantRadius.Card): Modifier =
+    glass(RoundedCornerShape(radius), AnimIATheme.colors.surface, alpha = 0.55f)
 
 /** Pastille de verre « • texte », au-dessus d'un titre. */
 @Composable
@@ -54,8 +48,7 @@ fun GlassChip(label: String, modifier: Modifier = Modifier) {
     val colors = AnimIATheme.colors
     Row(
         modifier
-            .background(VerdantGlass, RoundedCornerShape(50))
-            .border(1.dp, colors.lineStrong, RoundedCornerShape(50))
+            .glass(RoundedCornerShape(50), VerdantGlass.copy(alpha = 1f), alpha = 0.4f, blur = 16.dp)
             .padding(horizontal = 12.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically

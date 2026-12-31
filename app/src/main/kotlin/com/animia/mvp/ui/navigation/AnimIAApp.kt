@@ -1,5 +1,7 @@
 package com.animia.mvp.ui.navigation
 
+import dev.chrisbanes.haze.haze
+import dev.chrisbanes.haze.HazeState
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -18,6 +20,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -70,8 +73,9 @@ fun AnimIAApp() {
         val keyboardOpen = WindowInsets.isImeVisible
         val clearance = if (keyboardOpen) 0.dp else
             NavBarClearance + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val pagesGlass = remember { HazeState() }
         Box(Modifier.fillMaxSize()) {
-            CompositionLocalProvider(LocalNavBarClearance provides clearance) {
+            Box(Modifier.fillMaxSize().haze(pagesGlass)) { CompositionLocalProvider(LocalNavBarClearance provides clearance) {
                 HorizontalPager(
                     state = pager,
                     beyondViewportPageCount = pages.size - 1,
@@ -96,10 +100,10 @@ fun AnimIAApp() {
                         }
                     }
                 }
-            }
+            } }
             if (!showOnboarding && !keyboardOpen && !overlayOnPage) {
                 val bar = @Composable {
-                    AnimIABottomBar(current = current, onSelect = goTo, modifier = Modifier.align(Alignment.BottomCenter))
+                    AnimIABottomBar(current = current, onSelect = goTo, modifier = Modifier.align(Alignment.BottomCenter), backdrop = pagesGlass)
                 }
                 if (current == TopLevelDestination.KIDS_ZONE) KidsPalette(kidsGame.palette) { bar() } else bar()
             }

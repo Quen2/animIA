@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.consultation.components
 
+import com.animia.mvp.ui.components.glass
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
@@ -35,9 +36,7 @@ fun StatusIndicator(status: Status, modifier: Modifier = Modifier) {
     val colors = AnimIATheme.colors
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.surface.copy(alpha = 0.92f))
-            .border(1.dp, colors.line, RoundedCornerShape(20.dp))
+            .glass(RoundedCornerShape(20.dp), colors.surface, alpha = 0.6f)
             .semantics { liveRegion = LiveRegionMode.Polite }
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

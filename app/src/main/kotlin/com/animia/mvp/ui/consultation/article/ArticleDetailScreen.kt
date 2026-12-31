@@ -1,5 +1,6 @@
 package com.animia.mvp.ui.consultation.article
 
+import com.animia.mvp.ui.components.NoGlassBackdrop
 import com.animia.mvp.ui.consultation.components.PillButton
 import com.animia.mvp.ui.consultation.components.lightMarkdown
 import com.animia.mvp.ui.components.surfaceCard
@@ -75,7 +76,7 @@ fun ArticleDetailScreen(
         }
     }
     val colors = AnimIATheme.colors
-    Column(
+    NoGlassBackdrop { Column(
         Modifier
             .fillMaxSize()
             .background(colors.background)
@@ -117,7 +118,7 @@ fun ArticleDetailScreen(
             Spacer(Modifier.height(4.dp))
             PillButton("Lire l'article complet  ↗", filled = true, onClick = openLink, modifier = Modifier.fillMaxWidth())
         }
-    }
+    } }
 }
 
 @Composable
