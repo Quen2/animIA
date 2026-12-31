@@ -33,6 +33,18 @@ le fichier dans l'appli : aucun code à changer.
 - Transitions douces entre humeurs (0,2 à 0,4 s), pas de coupure nette.
 - La machine doit pouvoir **se reposer** (état stable) : Rive arrête alors de calculer, ce qui économise la batterie.
 
+## Construction recommandée (voir `docs/AUDIT-ANIMATION-MASCOTTE.md`)
+- **Calques parallèles** dans la machine `Chenille` : corps (piloté par `humeur`), tête/regard (variantes
+  mélangées pour ne jamais répéter le repos à l'identique), yeux (clignement indépendant, parfois double),
+  bouche (formes de bouche pendant PARLE), réactions (`toucher`).
+- **Squelette** : chaîne de 6 à 8 os le long du corps + maillage pour faire onduler les anneaux en vague
+  (de la queue vers la tête, décalage par anneau) ; os à part pour les lunettes ; contrainte IK pour le regard.
+- **Principes** : anticipation avant chaque saut, écrasement à volume constant, la tête et les lunettes
+  arrivent après le corps, ralentis partout, transitions de 0,2 à 0,4 s.
+- Clé sur toutes les propriétés animées dans chaque timeline.
+- Référence de timing et de jeu d'acteur : l'animation actuelle de l'appli (US-49) donne déjà les poses et
+  les durées de chaque humeur ; le fichier Rive doit faire au moins aussi bien, avec l'ondulation en plus.
+
 ## Accessibilité
 - Si le téléphone a « Supprimer les animations », l'appli n'utilise pas Rive et affiche la chenille fixe.
 - Pas de clignotement rapide (moins de 3 flashs par seconde).
